@@ -99,4 +99,4 @@ begin
   end loop;
 end $$;
 revoke all on all functions in schema kf_mail from public, anon, authenticated;
-select cron.schedule('kf-league-email','* * * * *','select kf_mail.dispatch()');
+select cron.schedule('kf-league-email','0 * * * *','select kf_mail.dispatch()');
