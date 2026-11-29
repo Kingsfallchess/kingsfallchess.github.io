@@ -653,7 +653,9 @@
   
   }
 
+  let secondChanceExpiryTimer=null;
   function renderSecondChance(group) {
+    if(secondChanceExpiryTimer!==null){clearInterval(secondChanceExpiryTimer);secondChanceExpiryTimer=null;}
     const old=availability.querySelector('.kf-second-chance');
     if(old) old.remove();
     const sc=group.second_chance;
@@ -667,7 +669,8 @@
     note.textContent=label('Choose new times for today. No penalty if you skip. Deadline: ','ساعت‌های جدید امروز را انتخاب کن. شرکت نکردن جریمه ندارد. مهلت: ')+new Date(sc.closes).toLocaleString();
     card.append(title,note);
     const step=30*60*1000;
-    const first=Math.ceil((Date.now()+16*60000)/step)*step;
+    const lead=15*60000;
+    const first=Math.ceil((Date.now()+lead)/step)*step;
     const end=Date.parse(sc.end);
     const opts=[];
     const fmt=new Intl.DateTimeFormat(leagueHourLocale(),{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
@@ -690,7 +693,8 @@
       const picked=new Set(opts.filter(t=>(sc.windows||[]).some(w=>Date.parse(w.start)<=t && Date.parse(w.end)>=t+step)));
       for(const t of opts){
         const lab=document.createElement('label');lab.style.cssText='display:flex;gap:6px;align-items:center;padding:8px;border:1px solid #a07a4c;border-radius:8px;font-size:12px;';
-        const input=document.createElement('input');input.type='checkbox';input.checked=picked.has(t);input.onchange=()=>{if(input.checked)picked.add(t);else picked.delete(t);};
+        lab.dataset.slotStart=String(t);
+        const input=document.createElement('input');input.type='checkbox';input.checked=picked.has(t);input.onchange=()=>{if(Date.now()+lead>t||Date.now()>=Date.parse(sc.closes)){input.checked=false;picked.delete(t);pruneExpired();return;}if(input.checked)picked.add(t);else picked.delete(t);};
         const txt=document.createElement('span');txt.textContent=fmt.format(new Date(t));
         if((sc.peers||[]).some(p=>(p.windows||[]).some(w=>Date.parse(w.start)<=t && Date.parse(w.end)>=t+step))) lab.style.background='#23563c';
         lab.append(input,txt);slots.append(lab);
@@ -698,12 +702,22 @@
       card.append(slots);
       const save=document.createElement('button');save.type='button';save.className='kf-league-save';save.textContent=label('Save second chance hours','ثبت ساعت شانس مجدد');
       const status=document.createElement('p');status.className='kf-league-save-status';status.setAttribute('role','status');
+      function pruneExpired(){
+        const now=Date.now();
+        if(!card.isConnected){clearInterval(expiryTimer);if(secondChanceExpiryTimer===expiryTimer)secondChanceExpiryTimer=null;return false;}
+        if(now>=Date.parse(sc.closes)){picked.clear();card.remove();clearInterval(expiryTimer);if(secondChanceExpiryTimer===expiryTimer)secondChanceExpiryTimer=null;return false;}
+        for(const lab of slots.querySelectorAll('[data-slot-start]')){const t=Number(lab.dataset.slotStart);if(t<now+lead){picked.delete(t);lab.remove();}}
+        if(!slots.querySelector('[data-slot-start]')){save.disabled=true;if(!slots.textContent)slots.textContent=label('No eligible time remains today.','زمان مجاز دیگری برای امروز باقی نمانده است.');return false;}
+        return true;
+      }
+      const expiryTimer=setInterval(pruneExpired,1000);secondChanceExpiryTimer=expiryTimer;
       save.onclick=async()=>{
+        if(!pruneExpired())return;
         save.disabled=true;status.textContent='';
         try{
           const windows=[];
           for(const t of [...picked].sort((a,b)=>a-b)){
-            if(t+step<=Date.now()+15*60000) continue;
+            if(t<Date.now()+lead) continue;
             const prev=windows[windows.length-1];
             if(prev && Date.parse(prev.end)===t)prev.end=new Date(t+step).toISOString();
             else windows.push({start:new Date(t).toISOString(),end:new Date(t+step).toISOString()});
@@ -715,7 +729,7 @@
             message.textContent=label('Second chance match scheduled: ','مسابقه شانس مجدد تشکیل شد: ')+new Date(res.data.starts).toLocaleString();
           }else{status.textContent=label('Saved. Waiting for an opponent.','ثبت شد. در انتظار حریف.');}
         }catch(_){status.textContent=label('Could not save. Refresh and try again.','ثبت نشد. رفرش کن و دوباره تلاش کن.');}
-        finally{save.disabled=false;}
+        finally{if(pruneExpired())save.disabled=false;}
       };
       card.append(save,status);
     }
