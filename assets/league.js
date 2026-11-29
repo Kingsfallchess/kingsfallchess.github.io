@@ -569,12 +569,22 @@
           const versus=document.createElement('div');
           versus.className='kf-schedule-versus';
           const winnerId=m.state==='won' && (m.winner===m.host || m.winner===m.guest) ? m.winner : null;
-          const makePlayer=(name,isMine,playerId)=>{
+          const makePlayer=(name,isMine,playerId,photo)=>{
             const player=document.createElement('div');
             player.className='kf-schedule-player'+(winnerId===playerId?' is-winner':(winnerId && playerId!==winnerId?' is-loser':''));
             const avatar=document.createElement('span');
             avatar.className='kf-schedule-avatar';
             avatar.textContent='♚';
+            if(typeof photo==='string' && /^https:\/\//i.test(photo)) {
+              const img=document.createElement('img');
+              img.alt=''; img.loading='lazy'; img.decoding='async'; img.referrerPolicy='no-referrer';
+              img.style.cssText='display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit;';
+              avatar.style.overflow='hidden';
+              img.addEventListener('load',()=>{avatar.replaceChildren(img);},{once:true});
+              img.addEventListener('error',()=>{avatar.textContent='♚';},{once:true});
+              img.src=photo;
+              avatar.replaceChildren(img);
+            }
             const title=document.createElement('strong');
             title.className='kf-schedule-player-name';
             title.textContent=name||label('Player','بازیکن');
@@ -596,7 +606,7 @@
           const vs=document.createElement('span');
           vs.className='kf-schedule-vs';
           vs.textContent='VS';
-          versus.append(makePlayer(m.home_name,m.host===currentUser?.id,m.host),vs,makePlayer(m.away_name,m.guest===currentUser?.id,m.guest));
+          versus.append(makePlayer(m.home_name,m.host===currentUser?.id,m.host,m.home_avatar),vs,makePlayer(m.away_name,m.guest===currentUser?.id,m.guest,m.away_avatar));
           const meta=document.createElement('div');
           meta.className='kf-schedule-details';
           const when=document.createElement('span');
