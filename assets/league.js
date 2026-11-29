@@ -723,6 +723,78 @@
     card.append(reload);
     const table=availability.querySelector('.kf-league-standings'); if(table)table.before(card);else availability.prepend(card);
   }
+
+  function renderLeagueChat(group) {
+    if(group.expelled || !group.group_id) return;
+    const room=document.createElement('details');
+    room.className='kf-league-card kf-league-chat';
+    room.style.cssText='margin:12px 0 18px;padding:14px;border-color:#967647;';
+    const heading=document.createElement('summary');
+    heading.style.cssText='cursor:pointer;font-weight:800;color:#ffe1a0;padding:4px;list-style-position:inside;';
+    heading.textContent=label('☏ League chat room','☏ چت‌روم لیگ');
+    const body=document.createElement('div');
+    body.style.cssText='display:grid;gap:10px;padding-top:12px;';
+    const hint=document.createElement('small');hint.textContent=label('Private to members of this league.','اختصاصی اعضای همین لیگ.');
+    const log=document.createElement('div');
+    log.setAttribute('role','log'); log.setAttribute('aria-label',label('League messages','پیام‌های لیگ'));
+    log.style.cssText='display:flex;flex-direction:column;gap:8px;min-height:100px;max-height:260px;overflow:auto;padding:8px;background:#160e1b;border-radius:10px;overscroll-behavior:contain;';
+    const status=document.createElement('small');status.setAttribute('role','status');status.style.color='#f5cdaa';
+    body.append(hint,log,status);
+    const owner=currentUser?.id;
+    let timer=null, busy=false, lastKey=null;
+    function stop(){if(timer!==null){clearTimeout(timer);timer=null;}}
+    function active(){return room.isConnected && room.open && !panel.hidden && !document.hidden && currentUser?.id===owner;}
+    function schedule(){stop();if(active())timer=setTimeout(load,5000);}
+    async function load(){
+      stop();
+      if(!active()||busy)return;
+      busy=true;
+      try{
+        const res=await sb.rpc('kf_league_chat_read',{group_key:group.group_id});
+        if(!active())return;
+        if(res.error)throw res.error;
+        const rows=Array.isArray(res.data)?res.data:[];
+        const key=JSON.stringify(rows.map(x=>[x.id,x.name]));
+        if(key!==lastKey){
+          const stick=lastKey===null||log.scrollHeight-log.scrollTop-log.clientHeight<60;
+          log.replaceChildren();
+          if(!rows.length){const empty=document.createElement('small');empty.textContent=label('No messages yet.','هنوز پیامی ارسال نشده است.');log.append(empty);}
+          for(const row of rows){
+            const bubble=document.createElement('div');const mine=row.sender===owner;
+            bubble.style.cssText='max-width:90%;padding:8px 10px;border-radius:10px;overflow-wrap:anywhere;white-space:pre-wrap;align-self:'+(mine?'flex-end;background:#23563c;':'flex-start;background:#392232;');
+            const who=document.createElement('strong');who.style.cssText='display:block;font-size:11px;color:#e8ca8c;';
+            who.textContent=(mine?label('You','شما'):row.name||label('Player','بازیکن'))+' · '+new Date(row.created_at).toLocaleTimeString(leagueHourLocale(),{hour:'2-digit',minute:'2-digit'});
+            const msg=document.createElement('div');msg.style.fontSize='13px';msg.textContent=row.body;
+            bubble.append(who,msg);log.append(bubble);
+          }
+          if(stick)log.scrollTop=log.scrollHeight;
+          lastKey=key;
+        }
+        status.textContent='';
+      }catch(_){if(active()){log.replaceChildren();lastKey=null;status.textContent=label('Chat unavailable. Refresh to try again.','چت در دسترس نیست. دوباره تلاش کن.');}}
+      finally{busy=false;schedule();}
+    }
+    if(!group.finished){
+      const form=document.createElement('form');form.style.cssText='display:flex;gap:8px;align-items:stretch;';
+      const input=document.createElement('input');input.type='text';input.maxLength=500;input.required=true;input.placeholder=label('Write a message…','پیام بنویس…');input.dir='auto';input.style.cssText='flex:1;min-width:0;border:1px solid #967647;border-radius:10px;padding:10px;background:#1e1423;color:#fff;font-size:16px;';
+      const send=document.createElement('button');send.type='submit';send.textContent=label('Send','ارسال');send.style.cssText='border:1px solid #d7b16a;border-radius:10px;padding:8px 14px;background:#e6bd70;color:#261a21;font-weight:800;';
+      form.append(input,send);body.append(form);
+      form.onsubmit=async e=>{
+        e.preventDefault();const value=input.value.trim();if(!value||!active()||send.disabled)return;
+        send.disabled=true;
+        try{
+          const res=await sb.rpc('kf_league_chat_send',{group_key:group.group_id,message:value});
+          if(res.error)throw res.error;
+          if(input.value.trim()===value)input.value='';
+          if(active()){await load();log.scrollTop=log.scrollHeight;}
+        }catch(_){status.textContent=label('Message not sent. Try again shortly.','پیام ارسال نشد؛ کمی بعد دوباره تلاش کن.');}
+        finally{send.disabled=false;}
+      };
+    }
+    room.append(heading,body);
+    room.addEventListener('toggle',()=>{if(room.open)void load();else stop();});
+    availability.prepend(room);
+  }
   function renderWindows(group) {
     stopLeagueCountdowns();
     availability.replaceChildren();
@@ -780,6 +852,7 @@
     availability.append(table);
     renderLeagueSchedule(group);
     renderSecondChance(group);
+    renderLeagueChat(group);
 
     if (!group.can_edit) return;
     const studio = document.createElement('div');
