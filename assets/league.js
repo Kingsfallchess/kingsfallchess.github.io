@@ -849,6 +849,12 @@
       playerName.className = 'kf-league-player-name';
       playerName.textContent = row.name;
       name.append(playerName);
+      if (!group.finished && Number.isInteger(row.entry_level)) {
+        const levelBadge = document.createElement('small');
+        levelBadge.textContent = label('Lv. ', 'سطح ') + row.entry_level;
+        levelBadge.style.cssText = 'display:inline-block;margin-inline-start:5px;color:#e9c77e;font-size:10px;white-space:nowrap;';
+        name.append(levelBadge);
+      }
       const points = tr.insertCell();
       points.className = 'kf-league-score';
       points.textContent = row.expelled ? '—' : row.points + label(' pts',' امتیاز');
@@ -1247,6 +1253,15 @@
     reload.textContent = label('Refresh', 'به‌روزرسانی');
     reload.onclick = () => refresh();
     header.append(title, reload);
+    const levels = roster.map(seat => Number(seat.level)).filter(lv => Number.isInteger(lv) && lv >= 1);
+    if (levels.length) {
+      const highest = Math.max(...levels);
+      const minimum = highest < 10 ? 1 : Math.floor(highest / 10) * 10 - 5;
+      const detail = document.createElement('small');
+      detail.style.cssText = 'display:block;margin:6px 0 10px;color:#e9c77e;';
+      detail.textContent = label('Highest level: ', 'بالاترین سطح: ') + highest + label(' · Minimum entry: ', ' · حداقل ورود: ') + minimum;
+      header.append(detail);
+    }
     const table = document.createElement('table');
     table.className = 'kf-league-standings';
     table.setAttribute('aria-label', title.textContent);
@@ -1259,6 +1274,12 @@
       name.style.overflowWrap = 'anywhere';
       if (seat) {
         name.textContent = (seat.name || label('Player', 'بازیکن')) + (seat.mine ? label(' (you)', ' (تو)') : '');
+        if (Number.isInteger(seat.level)) {
+          const lv = document.createElement('small');
+          lv.textContent = label('Lv. ', 'سطح ') + seat.level;
+          lv.style.cssText = 'display:inline-block;margin-inline-start:8px;color:#e9c77e;font-size:12px;';
+          name.append(lv);
+        }
         if (seat.mine) name.style.fontWeight = 'bold';
       } else {
         name.textContent = label('Open spot', 'جای خالی');
@@ -1320,7 +1341,7 @@
         panel.dir = window.kfGetLanguage?.() === 'fa' ? 'rtl' : 'ltr';
         message.textContent = joined
           ? label('Level ' + level + ' · Your place on the waiting list: ' + position + '. The 24-hour clock has not started.', 'سطح ' + level + ' · جایگاهت در صف پیش‌ثبت‌نام: ' + position + '. هنوز مهلت ۲۴ ساعته شروع نشده.')
-          : label('Pre-register for an 18-day league with ten players at your level. Missing an availability deadline before completing your games results in expulsion, loss of one level (minimum 1), and removal of all your league results.', 'پیش‌ثبت‌نام لیگ ۱۸ روزه با ده بازیکن هم‌سطح. انتخاب نکردن ساعت تا پایان مهلت، پیش از تکمیل بازی‌ها، باعث اخراج، سقوط یک سطح (حداقل سطح ۱) و حذف تمام نتایج لیگ شما می‌شود.');
+          : label('Pre-register for an 18-day league with ten players of compatible levels. The highest eligible group has priority. Missing an availability deadline before completing your games results in expulsion, loss of one level (minimum 1), and removal of all your league results.', 'پیش‌ثبت‌نام لیگ ۱۸ روزه با ده بازیکن دارای سطح‌های سازگار. اولویت با بالاترین گروه واجد شرایط است. انتخاب نکردن ساعت تا پایان مهلت، پیش از تکمیل بازی‌ها، باعث اخراج، سقوط یک سطح (حداقل سطح ۱) و حذف تمام نتایج لیگ شما می‌شود.');
         setLeagueAction(joined ? label('Leave waiting list', 'لغو پیش‌ثبت‌نام') : label('Pre-register', 'پیش‌ثبت‌نام'), level);
         button.onclick = () => refresh(joined ? 'leave' : 'join');
       }
