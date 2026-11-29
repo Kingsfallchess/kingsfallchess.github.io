@@ -228,9 +228,10 @@
 #vipPanelLeague .kf-league-standings tr.kf-h2h-one td:first-child,#vipPanelLeague .kf-league-standings tr.kf-h2h-one td:last-child{border-left-color:#98713b;border-right-color:#98713b}
 #vipPanelLeague .kf-league-standings tr.kf-h2h-done td{background:#30343c;border-top-color:#616873;border-bottom-color:#616873}
 #vipPanelLeague .kf-league-standings tr.kf-h2h-done td:first-child,#vipPanelLeague .kf-league-standings tr.kf-h2h-done td:last-child{border-left-color:#616873;border-right-color:#616873}
-#vipPanelLeague .kf-league-h2h-status{display:block;font-size:10px;font-weight:700;color:#dfc6a3;margin-bottom:5px;line-height:1.4;overflow-wrap:anywhere;unicode-bidi:plaintext}
+#vipPanelLeague .kf-league-player .kf-league-h2h-status{display:block;font-size:10px;font-weight:600;color:#dfc6a3;margin-bottom:5px;line-height:1.3;overflow-wrap:anywhere;unicode-bidi:plaintext}
+#vipPanelLeague .kf-league-player-name{display:block;overflow-wrap:anywhere}
 #vipPanelLeague .kf-h2h-one .kf-league-h2h-status{color:#ffe2a5}
-#vipPanelLeague .kf-h2h-done .kf-league-h2h-status{color:#a9e9bd;margin:0}
+#vipPanelLeague .kf-h2h-done .kf-league-h2h-status{color:#a9e9bd}
 `;
     document.head.appendChild(progressStyle);
   }
@@ -278,6 +279,24 @@
     const count = own ? 0 : (completedGames.get(playerId) || 0);
     row?.classList.toggle('kf-h2h-one', count === 1);
     row?.classList.toggle('kf-h2h-done', count === 2);
+    const nameCell = row?.querySelector('.kf-league-player');
+    if (nameCell) {
+      let progress = nameCell.querySelector('.kf-league-h2h-status');
+      if (own) {
+        progress?.remove();
+      } else {
+        if (!progress) {
+          progress = document.createElement('span');
+          progress.className = 'kf-league-h2h-status';
+          nameCell.prepend(progress);
+        }
+        progress.textContent = [
+          label('0/2 · No games played','۰ از ۲ · بدون مسابقه'),
+          label('1/2 · One game left','۱ از ۲ · یک مسابقه باقی مانده'),
+          label('✓ 2/2 · Both games complete','✓ ۲ از ۲ · رفت‌وبرگشت کامل')
+        ][count];
+      }
+    }
     return count;
   }
   function drawLeagueHourRows(rows) {
@@ -292,17 +311,7 @@
   function renderMemberHours(cell, windows, myWindows, playerId) {
     cell.replaceChildren();
     const count = applyHeadToHeadRow(cell.closest('tr'), playerId);
-    if (playerId !== currentUser?.id) {
-      const progress = document.createElement('span');
-      progress.className = 'kf-league-h2h-status';
-      progress.textContent = [
-        label('0/2 · No games played','۰ از ۲ · بدون مسابقه'),
-        label('1/2 · One game left','۱ از ۲ · یک مسابقه باقی مانده'),
-        label('✓ 2/2 · Both games complete','✓ ۲ از ۲ · رفت‌وبرگشت کامل')
-      ][count];
-      cell.append(progress);
-      if (count === 2) return;
-    }
+    if (count === 2) return;
     const title = document.createElement('span');
     title.className = 'kf-league-available-title';
     title.textContent = label('Chosen hours','ساعت‌های انتخابی');
@@ -650,7 +659,10 @@
       tr.insertCell().textContent = row.place;
       const name = tr.insertCell();
       name.className = 'kf-league-player';
-      name.textContent = row.name;
+      const playerName = document.createElement('span');
+      playerName.className = 'kf-league-player-name';
+      playerName.textContent = row.name;
+      name.append(playerName);
       const points = tr.insertCell();
       points.className = 'kf-league-score';
       points.textContent = row.points + label(' pts',' امتیاز');
