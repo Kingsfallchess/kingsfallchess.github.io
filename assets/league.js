@@ -220,6 +220,20 @@
 `;
     document.head.appendChild(leagueCtaStyle);
   }
+  if (!document.getElementById('kfLeagueHeadToHeadStyle')) {
+    const progressStyle = document.createElement('style');
+    progressStyle.id = 'kfLeagueHeadToHeadStyle';
+    progressStyle.textContent = `
+#vipPanelLeague .kf-league-standings tr.kf-h2h-one td{background:#48351c;border-top-color:#98713b;border-bottom-color:#98713b}
+#vipPanelLeague .kf-league-standings tr.kf-h2h-one td:first-child,#vipPanelLeague .kf-league-standings tr.kf-h2h-one td:last-child{border-left-color:#98713b;border-right-color:#98713b}
+#vipPanelLeague .kf-league-standings tr.kf-h2h-done td{background:#30343c;border-top-color:#616873;border-bottom-color:#616873}
+#vipPanelLeague .kf-league-standings tr.kf-h2h-done td:first-child,#vipPanelLeague .kf-league-standings tr.kf-h2h-done td:last-child{border-left-color:#616873;border-right-color:#616873}
+#vipPanelLeague .kf-league-h2h-status{display:block;font-size:10px;font-weight:700;color:#dfc6a3;margin-bottom:5px;line-height:1.4;overflow-wrap:anywhere;unicode-bidi:plaintext}
+#vipPanelLeague .kf-h2h-one .kf-league-h2h-status{color:#ffe2a5}
+#vipPanelLeague .kf-h2h-done .kf-league-h2h-status{color:#a9e9bd;margin:0}
+`;
+    document.head.appendChild(progressStyle);
+  }
   const population = document.createElement('p');
   population.className = 'kf-league-population';
   population.setAttribute('role', 'status');
@@ -245,12 +259,26 @@
   function updateCompletedGames(matches) {
     completedGames = new Map();
     const user = currentUser?.id;
+    const directions = new Map();
+    if (!user) return;
     for (const match of matches || []) {
       if (match.state !== 'won' && match.state !== 'draw') continue;
       if (match.host !== user && match.guest !== user) continue;
       const opponent = match.host === user ? match.guest : match.host;
-      completedGames.set(opponent, (completedGames.get(opponent) || 0) + 1);
+      if (!opponent || opponent === user) continue;
+      const bit = match.host === user ? 1 : 2;
+      directions.set(opponent, (directions.get(opponent) || 0) | bit);
     }
+    for (const [opponent, flags] of directions) {
+      completedGames.set(opponent, Number(Boolean(flags & 1)) + Number(Boolean(flags & 2)));
+    }
+  }
+  function applyHeadToHeadRow(row, playerId) {
+    const own = playerId === currentUser?.id;
+    const count = own ? 0 : (completedGames.get(playerId) || 0);
+    row?.classList.toggle('kf-h2h-one', count === 1);
+    row?.classList.toggle('kf-h2h-done', count === 2);
+    return count;
   }
   function drawLeagueHourRows(rows) {
     for (const row of rows) {
@@ -263,6 +291,18 @@
   }
   function renderMemberHours(cell, windows, myWindows, playerId) {
     cell.replaceChildren();
+    const count = applyHeadToHeadRow(cell.closest('tr'), playerId);
+    if (playerId !== currentUser?.id) {
+      const progress = document.createElement('span');
+      progress.className = 'kf-league-h2h-status';
+      progress.textContent = [
+        label('0/2 · No games played','۰ از ۲ · بدون مسابقه'),
+        label('1/2 · One game left','۱ از ۲ · یک مسابقه باقی مانده'),
+        label('✓ 2/2 · Both games complete','✓ ۲ از ۲ · رفت‌وبرگشت کامل')
+      ][count];
+      cell.append(progress);
+      if (count === 2) return;
+    }
     const title = document.createElement('span');
     title.className = 'kf-league-available-title';
     title.textContent = label('Chosen hours','ساعت‌های انتخابی');
@@ -615,6 +655,7 @@
       points.className = 'kf-league-score';
       points.textContent = row.points + label(' pts',' امتیاز');
       if(group.finished) {
+        applyHeadToHeadRow(tr, String(row.player));
         const level = tr.insertCell();
         level.className = 'kf-league-standing-level';
         level.textContent = label('Level ','سطح ') + row.next_level;
