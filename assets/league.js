@@ -230,20 +230,6 @@
   button.className = 'kf-league-cta';
   message.setAttribute('role', 'status');
   panel.replaceChildren(population, message, button);
-  const alerts = document.createElement('a');
-  const alertStatus = document.createElement('p');
-  alertStatus.setAttribute('role', 'status');
-  alerts.href = '/enable-league-push';
-  alerts.hidden = true;
-  alerts.onclick = () => {
-    alertStatus.textContent = label('Waiting for Android…', 'در انتظار پاسخ اندروید…');
-  };
-  panel.append(alerts, alertStatus);
-  window.addEventListener('kf-league-push-status', event => {
-    alertStatus.textContent = event.detail?.ok
-      ? label('Phone registered for league alerts.', 'گوشی برای اعلان لیگ ثبت شد.')
-      : label('Try enabling alerts again.', 'فعال‌سازی اعلان را دوباره امتحان کن.');
-  });
   const availability = document.createElement('div');
   panel.append(availability);
   const leagueHourLocale = () => window.kfGetLanguage?.() === 'fa' ? 'fa-IR' : 'en-GB';
@@ -1045,8 +1031,6 @@
     const request = ++sequence;
     population.hidden = true;
     availability.replaceChildren();
-    alerts.hidden = true;
-    alertStatus.textContent = '';
     button.disabled = true;
     button.hidden = true;
     button.classList.remove('is-secondary');
@@ -1064,8 +1048,6 @@
         const reply = await sb.rpc('kf_league_registration', { action });
         if (request !== sequence) return;
         if (reply.error) throw reply.error;
-        alerts.hidden = !navigator.userAgent.includes('KingsfallLeaguePush/1');
-        alerts.textContent = label('Enable phone alerts', 'فعال‌سازی اعلان گوشی');
         if (reply.data.group_id) {
           const board = await sb.rpc('kf_league_board');
           if (request!==sequence) return;
