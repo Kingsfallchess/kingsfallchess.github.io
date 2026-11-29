@@ -380,6 +380,8 @@
       displayedLeagueWindows = result.data.availability_by_player || {};
       ownLeagueWindows = Array.isArray(result.data.windows) ? result.data.windows : [];
       drawLeagueHourRows(rows);
+      renderSecondChance(result.data);
+      renderLeagueSchedule(result.data);
       if (status?.isConnected) status.textContent = label('Times updated.', 'ساعت‌ها به‌روز شدند.');
     } catch (_) {
       if (status?.isConnected) {
@@ -495,6 +497,7 @@
           drawLeagueHourRows(availability.querySelectorAll('tr[data-kf-league-player]'));
           updateLeagueScores(reply.data);
           renderLeagueSchedule(reply.data);
+          renderSecondChance(reply.data);
         } catch(_) {
           scheduleFeedback.textContent=label('Could not refresh results.','دریافت نتایج ناموفق بود.');
           scheduleFeedback.classList.add('is-error');
@@ -649,6 +652,77 @@
       startLeagueCountdowns();
   
   }
+
+  function renderSecondChance(group) {
+    const old=availability.querySelector('.kf-second-chance');
+    if(old) old.remove();
+    const sc=group.second_chance;
+    if(!sc || !sc.can_edit || Date.now()>=Date.parse(sc.closes)) return;
+    const card=document.createElement('section');
+    card.className='kf-league-card kf-second-chance';
+    card.style.cssText='margin:12px 0;border-color:#d6ac62;display:grid;gap:12px;';
+    const title=document.createElement('h3');
+    title.textContent=label('♛ Second Chance · Day '+sc.day,'♛ شانس مجدد · روز '+sc.day);
+    const note=document.createElement('p');
+    note.textContent=label('Choose new times for today. No penalty if you skip. Deadline: ','ساعت‌های جدید امروز را انتخاب کن. شرکت نکردن جریمه ندارد. مهلت: ')+new Date(sc.closes).toLocaleString();
+    card.append(title,note);
+    const step=30*60*1000;
+    const first=Math.ceil((Date.now()+16*60000)/step)*step;
+    const end=Date.parse(sc.end);
+    const opts=[];
+    const fmt=new Intl.DateTimeFormat(leagueHourLocale(),{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+    for(let t=first;t+step<=end;t+=step) opts.push(t);
+    const peers=document.createElement('div');
+    peers.style.cssText='font-size:12px;color:#f1d3a2;display:grid;gap:5px;';
+    const peerTitle=document.createElement('strong');peerTitle.textContent=label('Available opponents','حریف‌های بدون مسابقه');
+    peers.append(peerTitle);
+    for(const p of sc.peers||[]){
+      const row=document.createElement('div');
+      row.textContent=(p.name||label('Player','بازیکن'))+' — '+((p.windows||[]).map(w=>fmt.format(new Date(w.start))+' – '+fmt.format(new Date(w.end))).join('، ')||label('Not selected','ثبت نشده'));
+      peers.append(row);
+    }
+    card.append(peers);
+    if(!opts.length || !(sc.peers||[]).length){
+      const empty=document.createElement('p');empty.textContent=label('No eligible time or opponent remains today.','زمان یا حریف واجد شرایط دیگری برای امروز باقی نمانده است.');card.append(empty);
+    }else{
+      const slots=document.createElement('div');
+      slots.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:7px;max-height:210px;overflow:auto;';
+      const picked=new Set(opts.filter(t=>(sc.windows||[]).some(w=>Date.parse(w.start)<=t && Date.parse(w.end)>=t+step)));
+      for(const t of opts){
+        const lab=document.createElement('label');lab.style.cssText='display:flex;gap:6px;align-items:center;padding:8px;border:1px solid #a07a4c;border-radius:8px;font-size:12px;';
+        const input=document.createElement('input');input.type='checkbox';input.checked=picked.has(t);input.onchange=()=>{if(input.checked)picked.add(t);else picked.delete(t);};
+        const txt=document.createElement('span');txt.textContent=fmt.format(new Date(t));
+        if((sc.peers||[]).some(p=>(p.windows||[]).some(w=>Date.parse(w.start)<=t && Date.parse(w.end)>=t+step))) lab.style.background='#23563c';
+        lab.append(input,txt);slots.append(lab);
+      }
+      card.append(slots);
+      const save=document.createElement('button');save.type='button';save.className='kf-league-save';save.textContent=label('Save second chance hours','ثبت ساعت شانس مجدد');
+      const status=document.createElement('p');status.className='kf-league-save-status';status.setAttribute('role','status');
+      save.onclick=async()=>{
+        save.disabled=true;status.textContent='';
+        try{
+          const windows=[];
+          for(const t of [...picked].sort((a,b)=>a-b)){
+            if(t+step<=Date.now()+15*60000) continue;
+            const prev=windows[windows.length-1];
+            if(prev && Date.parse(prev.end)===t)prev.end=new Date(t+step).toISOString();
+            else windows.push({start:new Date(t).toISOString(),end:new Date(t+step).toISOString()});
+          }
+          const res=await sb.rpc('kf_league_second_chance',{day_no:sc.day,windows});
+          if(res.error)throw res.error;
+          if(res.data?.matched){
+            await refresh();
+            message.textContent=label('Second chance match scheduled: ','مسابقه شانس مجدد تشکیل شد: ')+new Date(res.data.starts).toLocaleString();
+          }else{status.textContent=label('Saved. Waiting for an opponent.','ثبت شد. در انتظار حریف.');}
+        }catch(_){status.textContent=label('Could not save. Refresh and try again.','ثبت نشد. رفرش کن و دوباره تلاش کن.');}
+        finally{save.disabled=false;}
+      };
+      card.append(save,status);
+    }
+    const reload=document.createElement('button');reload.type='button';reload.className='kf-league-refresh-hours';reload.textContent=label('↻ Refresh second chance','↻ رفرش شانس مجدد');reload.onclick=async()=>{reload.disabled=true;try{const reply=await sb.rpc('kf_league_board');if(reply.error||!reply.data)throw Error();if(!reply.data.second_chance){await refresh();return;}renderSecondChance(reply.data);}catch(_){reload.disabled=false;}};
+    card.append(reload);
+    const table=availability.querySelector('.kf-league-standings'); if(table)table.before(card);else availability.prepend(card);
+  }
   function renderWindows(group) {
     stopLeagueCountdowns();
     availability.replaceChildren();
@@ -705,6 +779,7 @@
     }
     availability.append(table);
     renderLeagueSchedule(group);
+    renderSecondChance(group);
 
     if (!group.can_edit) return;
     const studio = document.createElement('div');
