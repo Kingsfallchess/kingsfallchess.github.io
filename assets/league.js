@@ -257,6 +257,15 @@
   let displayedLeagueWindows = {};
   let ownLeagueWindows = [];
   let completedGames = new Map();
+  let expelledPlayers = new Set();
+  function updateExpelledPlayers(group) { expelledPlayers = new Set((group.standings||[]).filter(r=>r.expelled).map(r=>String(r.player))); }
+  function showExpelledRow(row, id) {
+    const expelled=expelledPlayers.has(String(id));
+    row.classList.toggle('kf-expelled',expelled);
+    if(expelled) { row.style.color='#ff9696'; row.style.background='#561d29'; } else { row.style.color=''; row.style.background=''; }
+    if(expelled) { row.classList.remove('kf-h2h-one','kf-h2h-done'); const cell=row.querySelector('.kf-league-player'); if(cell){ let status=cell.querySelector('.kf-league-h2h-status'); if(!status){status=document.createElement('span');status.className='kf-league-h2h-status';cell.prepend(status);} status.textContent=label('Expelled','اخراج‌شده'); status.style.color='#ff9696'; } }
+    return expelled;
+  }
   function updateCompletedGames(matches) {
     completedGames = new Map();
     const user = currentUser?.id;
@@ -275,6 +284,7 @@
     }
   }
   function applyHeadToHeadRow(row, playerId) {
+    if(showExpelledRow(row,playerId)) return 0;
     const own = playerId === currentUser?.id;
     const count = own ? 0 : (completedGames.get(playerId) || 0);
     row?.classList.toggle('kf-h2h-one', count === 1);
@@ -310,6 +320,7 @@
   }
   function renderMemberHours(cell, windows, myWindows, playerId) {
     cell.replaceChildren();
+    if(showExpelledRow(cell.closest('tr'),playerId)) return;
     const count = applyHeadToHeadRow(cell.closest('tr'), playerId);
     if (count === 2) return;
     const title = document.createElement('span');
@@ -363,7 +374,9 @@
       if (result.error || !result.data) throw result.error || new Error('No league board');
       if (currentUser?.id !== user || panel.hidden) return;
       if (!rows[0].isConnected) return;
-      updateCompletedGames(result.data.matches);
+      updateExpelledPlayers(result.data);
+       if(result.data.expelled || result.data.finished || Array.from(rows).some(row=>row.classList.contains('kf-expelled')!==expelledPlayers.has(row.dataset.kfLeaguePlayer))) { await refresh(); return; }
+       updateCompletedGames(result.data.matches);
       displayedLeagueWindows = result.data.availability_by_player || {};
       ownLeagueWindows = Array.isArray(result.data.windows) ? result.data.windows : [];
       drawLeagueHourRows(rows);
@@ -445,9 +458,9 @@
     for (const standing of group.standings) {
       const row=oldRows.get(String(standing.player));
       if (!row) continue;
-      if (row.cells[0]) row.cells[0].textContent=standing.place;
+      if (row.cells[0]) row.cells[0].textContent=standing.expelled?'—':standing.place;
       const score=row.querySelector('.kf-league-score');
-      if (score) score.textContent=standing.points+label(' pts',' امتیاز');
+      if (score) score.textContent=standing.expelled?'—':standing.points+label(' pts',' امتیاز');
       table.append(row);
     }
   }
@@ -476,6 +489,8 @@
           const reply=await sb.rpc('kf_league_board');
           if(reply.error || !reply.data || reply.data.group_id!==group.group_id) throw reply.error||new Error('Invalid league board');
           if(panel.hidden || !scheduleWrap.isConnected) return;
+          updateExpelledPlayers(reply.data);
+          if(reply.data.expelled || reply.data.finished!==group.finished || Array.from(availability.querySelectorAll('tr[data-kf-league-player]')).some(row=>row.classList.contains('kf-expelled')!==expelledPlayers.has(row.dataset.kfLeaguePlayer))) { await refresh(); return; }
           updateCompletedGames(reply.data.matches);
           drawLeagueHourRows(availability.querySelectorAll('tr[data-kf-league-player]'));
           updateLeagueScores(reply.data);
@@ -627,6 +642,7 @@
   function renderWindows(group) {
     stopLeagueCountdowns();
     availability.replaceChildren();
+    updateExpelledPlayers(group);
     updateCompletedGames(group.matches);
     displayedLeagueWindows = group.availability_by_player || {};
     ownLeagueWindows = Array.isArray(group.windows) ? group.windows : [];
@@ -656,7 +672,7 @@
     for (const row of group.standings || []) {
       const tr = table.insertRow();
       tr.dataset.kfLeaguePlayer = String(row.player);
-      tr.insertCell().textContent = row.place;
+      tr.insertCell().textContent = row.expelled ? '—' : row.place;
       const name = tr.insertCell();
       name.className = 'kf-league-player';
       const playerName = document.createElement('span');
@@ -665,7 +681,7 @@
       name.append(playerName);
       const points = tr.insertCell();
       points.className = 'kf-league-score';
-      points.textContent = row.points + label(' pts',' امتیاز');
+      points.textContent = row.expelled ? '—' : row.points + label(' pts',' امتیاز');
       if(group.finished) {
         applyHeadToHeadRow(tr, String(row.player));
         const level = tr.insertCell();
@@ -1114,7 +1130,9 @@
             const ownFinalLevel = group.standings?.find(row => row.player === currentUser?.id)?.next_level;
             setLeagueAction(label('Join next league','ثبت‌نام لیگ بعد'), ownFinalLevel);
             button.onclick=()=>refresh('join');
-          } else if(!group.can_edit) {
+          } else if(group.expelled) {
+             message.textContent=label('You were expelled for not selecting availability.','به دلیل انتخاب نکردن ساعت از لیگ اخراج شدی.');
+           } else if(!group.can_edit) {
             message.textContent=label('Registration closed. See your schedule below.','ثبت‌نام بسته شد. برنامهٔ بازی‌ها را ببین.');
           }
           renderWindows(group);
@@ -1130,7 +1148,7 @@
         panel.dir = window.kfGetLanguage?.() === 'fa' ? 'rtl' : 'ltr';
         message.textContent = joined
           ? label('Level ' + level + ' · Your place on the waiting list: ' + position + '. The 24-hour clock has not started.', 'سطح ' + level + ' · جایگاهت در صف پیش‌ثبت‌نام: ' + position + '. هنوز مهلت ۲۴ ساعته شروع نشده.')
-          : label('Pre-register for an 18-day league with ten players at your level.', 'پیش‌ثبت‌نام لیگ ۱۸ روزه با ده بازیکن هم‌سطح.');
+          : label('Pre-register for an 18-day league with ten players at your level. Missing an availability deadline before completing your games results in expulsion, loss of one level (minimum 1), and removal of all your league results.', 'پیش‌ثبت‌نام لیگ ۱۸ روزه با ده بازیکن هم‌سطح. انتخاب نکردن ساعت تا پایان مهلت، پیش از تکمیل بازی‌ها، باعث اخراج، سقوط یک سطح (حداقل سطح ۱) و حذف تمام نتایج لیگ شما می‌شود.');
         setLeagueAction(joined ? label('Leave waiting list', 'لغو پیش‌ثبت‌نام') : label('Pre-register', 'پیش‌ثبت‌نام'), level);
         button.onclick = () => refresh(joined ? 'leave' : 'join');
       }
