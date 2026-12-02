@@ -99,13 +99,18 @@ async function refresh(force=false){
  const publicMatch=publicTitle();
  const nearStart=e?.status==="scheduled"&&Date.parse(e.starts_at)-serverNow()<10000;
  const nearBreakEnd=e?.status==="live"&&publicMatch?.status==="ready"&&Date.parse(publicMatch.ready_at)-serverNow()<10000;
- const delay=urgent?1000:nearStart||nearBreakEnd?3000:e?.status==="live"?5000:15000;
+ const contenderUrgent=!!uid&&((e?.status==="registration"&&e.registered&&Date.parse(e.registration_closes_at)-serverNow()<30000)||(e?.status==="contenders"&&(e.series||[]).some(s=>s.stage==="contender"&&[s.a?.id,s.b?.id].includes(uid)&&["ready","active"].includes(s.status))));
+ const delay=urgent||contenderUrgent?1000:nearStart||nearBreakEnd?3000:e?.status==="live"?5000:15000;
  if(busy||(!force&&uid===requestUser&&Date.now()-lastFetch<delay))return;
  busy=true;lastFetch=Date.now();requestUser=uid;
  try{const data=await rpc("kf_wc_state");if(!data||uid!==userId())return;
  offset=Date.parse(data.server_now)-Date.now();state=data;failures=0;render();if(!dialog.hidden)renderBracket();
  const match=myTitle();
  if(match?.status==="active"&&match.active_game_id){dialog.hidden=true;await kfEnterTitleGame(match.active_game_id);}
+ const contender=event()?.status==="contenders"&&(event().series||[]).find(s=>s.stage==="contender"&&s.status==="active"&&s.active_game_id&&[s.a?.id,s.b?.id].includes(uid));
+ if(contender&&contender.active_game_id!==onlineGameId&&(!onlineGameId||onlineGame?.status!=="active")&&uid===userId()){
+  dialog.hidden=true;currentGameIsRoulette=false;hideCelebration();await loadOnlineGame(contender.active_game_id,true);
+ }
  }catch(e){failures++;if(!state)panel.hidden=true;}finally{busy=false}
 }
 function registrationRemaining(e){return Math.max(0,Math.ceil((Date.parse(e?.registration_closes_at)-serverNow())/1000))||0}
@@ -373,6 +378,6 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh(tr
 sb.auth.onAuthStateChange(()=>{setTimeout(()=>refresh(true),0)});
 window.addEventListener("online",()=>refresh(true));
 window.addEventListener("pageshow",()=>refresh(true));
-timer=setInterval(()=>{if(document.hidden)return;countdown();if(!onlineGameId||event()?.status==="live"||titleParticipant())refresh();if(owner()&&adminCard.open&&["contenders","live"].includes(event()?.status)&&Date.now()-auditLast>=5000)loadAudits();},1000);
+timer=setInterval(()=>{if(document.hidden)return;countdown();if(!onlineGameId||onlineGame?.status!=="active"||event()?.status==="live"||event()?.status==="contenders"||titleParticipant())refresh();if(owner()&&adminCard.open&&["contenders","live"].includes(event()?.status)&&Date.now()-auditLast>=5000)loadAudits();},1000);
 refresh(true);
 })();
