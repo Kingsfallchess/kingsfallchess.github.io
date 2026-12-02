@@ -9,7 +9,15 @@ create table kf_wc.belt (
  holder uuid references auth.users(id) on delete set null,
  updated_at timestamptz not null default now()
 );
-insert into kf_wc.belt(singleton) values(true);
+-- Founding champion explicitly designated by the project owner.
+-- Resolve the verified account, fail closed if it no longer exists.
+do $
+begin
+ if not exists(select 1 from auth.users where id='cc80cc38-f476-4edd-8efc-45e2722f3c4f'::uuid and deleted_at is null and is_anonymous is not true) then
+  raise exception 'Founding champion account missing';
+ end if;
+ insert into kf_wc.belt(singleton,holder) values(true,'cc80cc38-f476-4edd-8efc-45e2722f3c4f'::uuid);
+end $;
 create table kf_wc.cycles (
  id uuid primary key default gen_random_uuid(),
  status text not null default 'registration' check(status in ('registration','contenders','challenger_ready','scheduled','live','completed','cancelled')),
