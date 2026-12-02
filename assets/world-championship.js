@@ -23,7 +23,7 @@ document.head.appendChild(style);
 const panel=document.createElement("section");panel.id="kfWc";panel.hidden=true;host.prepend(panel);
 const dialog=document.createElement("div");dialog.id="kfWcDialog";dialog.hidden=true;dialog.setAttribute("role","dialog");dialog.setAttribute("aria-modal","true");dialog.setAttribute("aria-label","Championship contenders");document.body.appendChild(dialog);
 const adminCard=document.createElement("details");adminCard.id="kfWcAdmin";adminCard.hidden=true;admin.appendChild(adminCard);
-let state=null,offset=0,busy=false,failures=0,timer=null,lastFetch=0;
+let state=null,offset=0,busy=false,failures=0,timer=null,lastFetch=0,requestUser=null;
 const belt="assets/world-championship-belt.svg";
 const fa=()=>document.documentElement.lang==="fa"||document.body.dir==="rtl"||localStorage.getItem("kf_android_ui_language_v1")==="fa";
 const tr=(a,b)=>fa()?b:a;
@@ -37,8 +37,20 @@ const image=(src,cls,alt)=>{const img=el("img",cls);img.alt=alt||"";img.src=src;
 function safeAvatar(p){return p&&typeof p.avatar==="string"&&/^https:\/\//i.test(p.avatar)?p.avatar:(typeof defaultAvatar==="function"?defaultAvatar():belt)}
 function player(p,label){const d=el("div","wc-player");d.append(image(safeAvatar(p),"",""),el("small","",label),el("strong","",p?.name||"—"));return d}
 async function rpc(name,args){const r=await sb.rpc(name,args||{});if(r.error)throw r.error;return r.data}
-async function refresh(force=false){if(busy||(!force&&Date.now()-lastFetch<15000))return;busy=true;try{const data=await rpc("kf_wc_state");if(!data)return;offset=Date.parse(data.server_now)-Date.now();state=data;failures=0;lastFetch=Date.now();render();if(!dialog.hidden)renderBracket();}catch(e){failures++;if(!state)panel.hidden=true;}finally{busy=false}}
-function countdown(){const e=event(),clock=panel.querySelector(".wc-clock");if(!clock||!e?.starts_at)return;const s=Math.max(0,Math.ceil((Date.parse(e.starts_at)-serverNow())/1000));const vals=[Math.floor(s/86400),Math.floor(s/3600)%24,Math.floor(s/60)%60,s%60];clock.querySelectorAll("strong").forEach((n,i)=>n.textContent=String(vals[i]).padStart(2,"0"));if(s===0&&e.status==="scheduled")refresh()}
+function myTitle(){return event()?.series?.find(s=>s.stage==="title"&&userId()&&[s.a?.id,s.b?.id].includes(userId()))}
+function titleParticipant(){const e=event();return !!(userId()&&e&&[e.champion?.id,e.challenger?.id].includes(userId())&&["live","scheduled"].includes(e.status))}
+async function refresh(force=false){
+ const uid=userId(),title=myTitle(),e=event(),urgent=titleParticipant()&&((e.status==="scheduled"&&Date.parse(e.starts_at)-serverNow()<10000)||(e.status==="live"&&(!title||title.status==="ready"&&Date.parse(title.ready_at)-serverNow()<10000||title.status==="active"&&(!onlineGameId||onlineGame?.status!=="active"))));
+ const delay=urgent?1000:15000;
+ if(busy||(!force&&uid===requestUser&&Date.now()-lastFetch<delay))return;
+ busy=true;lastFetch=Date.now();requestUser=uid;
+ try{const data=await rpc("kf_wc_state");if(!data||uid!==userId())return;
+ offset=Date.parse(data.server_now)-Date.now();state=data;failures=0;render();if(!dialog.hidden)renderBracket();
+ const match=myTitle();
+ if(match?.status==="active"&&match.active_game_id){dialog.hidden=true;await kfEnterTitleGame(match.active_game_id);}
+ }catch(e){failures++;if(!state)panel.hidden=true;}finally{busy=false}
+}
+function countdown(){const next=panel.querySelector(".wc-break"),s0=myTitle();if(next&&s0?.ready_at){const n=Math.max(0,Math.ceil((Date.parse(s0.ready_at)-serverNow())/1000));next.textContent=tr("Next game in ","بازی بعدی تا ")+Math.floor(n/60)+":"+String(n%60).padStart(2,"0");}const e=event(),clock=panel.querySelector(".wc-clock");if(!clock||!e?.starts_at)return;const s=Math.max(0,Math.ceil((Date.parse(e.starts_at)-serverNow())/1000));const vals=[Math.floor(s/86400),Math.floor(s/3600)%24,Math.floor(s/60)%60,s%60];clock.querySelectorAll("strong").forEach((n,i)=>n.textContent=String(vals[i]).padStart(2,"0"));if(s===0&&e.status==="scheduled")refresh()}
 function render(){
  panel.replaceChildren();if(!state||!state.holder&&!event()){panel.hidden=true;return}panel.hidden=false;
  const e=event(),live=e?.status==="live",scheduled=e?.status==="scheduled";
@@ -46,6 +58,8 @@ function render(){
  const players=el("div","wc-players");players.append(player(e?.champion||state.holder,tr("CHAMPION","قهرمان")));
  if(e?.challenger){players.append(el("strong","wc-vs","VS"),player(e.challenger,tr("CHALLENGER","مدعی")))}panel.append(players);
  if(scheduled||live){panel.append(el("p","","BEST OF 5 · 5+0 BLITZ"));if(scheduled){panel.append(el("div","",new Date(e.starts_at).toLocaleString()));const clock=el("div","wc-clock");for(const label of ["DAYS","HOURS","MIN","SEC"]){const d=el("div");d.append(el("strong","","00"),el("small","",label));clock.append(d)}panel.append(clock);countdown()}else{panel.append(el("p","",tr("All other matches are temporarily suspended.","سایر مسابقات موقتاً متوقف هستند.")),el("strong","",tr("Tonight, only one King will reign.","امشب فقط یک پادشاه فرمانروایی خواهد کرد.")))}}
+ const mine=myTitle();if(live&&mine?.status==="ready")panel.append(el("p","wc-break",""));
+ countdown();
  if(e?.status==="registration"){panel.append(el("p","",tr("Contenders Tournament · Top 50 eligible","تورنمنت مدعیان · ۵۰ نفر برتر")),el("p","",String(e.registered_count)+" / 50"));if(e.eligible)panel.append(button(e.registered?tr("Cancel registration","لغو ثبت‌نام"):tr("Register","ثبت‌نام"),async()=>{await rpc("kf_wc_register",{p_join:!e.registered});await refresh(true)}))}
  if(e)panel.append(button(tr("Championship bracket","جدول قهرمانی"),()=>{dialog.hidden=false;renderBracket()}));
  if(live&&typeof window.kfWcWatchOpen==="function")panel.append(button(tr("Watch championship live","تماشای زنده قهرمانی"),()=>window.kfWcWatchOpen()));
@@ -53,7 +67,7 @@ function render(){
 }
 function score(s,id){return (s.games||[]).reduce((sum,g)=>sum+(g.result==="draw"?.5:g.result==="white"&&g.white===id||g.result==="black"&&g.black===id?1:0),0)}
 function renderBracket(){const e=event();dialog.replaceChildren();const shell=el("div","wc-shell"),head=el("div","wc-head");head.append(el("h2","",tr("Championship","قهرمانی")),button("×",()=>{dialog.hidden=true}));shell.append(head);dialog.append(shell);if(!e){shell.append(el("p","",tr("No active event","رویداد فعالی وجود ندارد")));return}const rounds=new Map();for(const s of e.series||[]){const key=s.stage==="title"?"Final · Best of 5":"Round "+s.round+" · Best of 3";if(!rounds.has(key))rounds.set(key,[]);rounds.get(key).push(s)}
- for(const [label,series] of rounds){const section=el("div","wc-round");section.append(el("h3","",label));for(const s of series){const row=el("div","wc-match"),names=el("div");const a=el("div",s.winner===s.a?.id?"wc-winner":"",s.a?.name||"—"),b=el("div",s.winner===s.b?.id?"wc-winner":"",s.b?.name||"BYE");names.append(a,b);row.append(names,el("strong","wc-score",score(s,s.a?.id)+" – "+score(s,s.b?.id)));if(s.b&&[s.a?.id,s.b?.id].includes(userId())&&["ready","active"].includes(s.status)){row.append(button(tr("Play","بازی"),async()=>{const gid=await rpc("kf_wc_join_series",{p_series:s.id});dialog.hidden=true;currentGameIsRoulette=false;await loadOnlineGame(gid,false)}))}else row.append(el("small","",s.status));section.append(row)}shell.append(section)}
+ for(const [label,series] of rounds){const section=el("div","wc-round");section.append(el("h3","",label));for(const s of series){const row=el("div","wc-match"),names=el("div");const a=el("div",s.winner===s.a?.id?"wc-winner":"",s.a?.name||"—"),b=el("div",s.winner===s.b?.id?"wc-winner":"",s.b?.name||"BYE");names.append(a,b);row.append(names,el("strong","wc-score",score(s,s.a?.id)+" – "+score(s,s.b?.id)));if(s.b&&[s.a?.id,s.b?.id].includes(userId())&&(s.stage==="title"?s.status==="active":["ready","active"].includes(s.status))){row.append(button(tr("Play","بازی"),async()=>{const gid=await rpc("kf_wc_join_series",{p_series:s.id});dialog.hidden=true;currentGameIsRoulette=false;if(s.stage==="title")await kfEnterTitleGame(gid);else await loadOnlineGame(gid,false)}))}else row.append(el("small","",s.status));section.append(row)}shell.append(section)}
  if(!rounds.size)shell.append(el("p","",tr("Awaiting tournament start","در انتظار آغاز تورنمنت")));
 }
 function renderAdmin(){adminCard.hidden=!owner();if(adminCard.hidden)return;const e=event();if(adminCard.contains(document.activeElement))return;const wasOpen=adminCard.open;adminCard.replaceChildren(el("summary","","World Championship"));adminCard.open=wasOpen;
@@ -66,6 +80,8 @@ function badges(){const id=state?.holder?.id;document.querySelectorAll(".wc-badg
 window.kfWcRefresh=()=>refresh(true);window.kfWcBadgeRefresh=badges;
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh(true)});
 sb.auth.onAuthStateChange(()=>{setTimeout(()=>refresh(true),0)});
-timer=setInterval(()=>{if(document.hidden)return;countdown();if(!onlineGameId||event()?.status==="live")refresh();},1000);
+window.addEventListener("online",()=>refresh(true));
+window.addEventListener("pageshow",()=>refresh(true));
+timer=setInterval(()=>{if(document.hidden)return;countdown();if(!onlineGameId||event()?.status==="live"||titleParticipant())refresh();},1000);
 refresh(true);
 })();
