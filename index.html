@@ -2684,7 +2684,7 @@ async function startKingsfall(){
   const kingsfallChunks = ["assets/core-start.js","assets/vip.js?v=ea7092ff","assets/core-game.js?v=0ef7b40c","assets/analysis.js?v=c4a3fd5","assets/core-final.js?v=vip-grants1","assets/chat.js","assets/i18n.js?v=fa1"];
   for(const source of kingsfallChunks) await loadScript(source);
   await loadScript("assets/world-championship-watch.js?v=e28b32b9").catch(console.warn);
-  await loadScript("assets/world-championship.js?v=91ff8dfb").catch(console.warn);
+  await loadScript("assets/world-championship.js?v=ed53b4f6").catch(console.warn);
   if(window.kfIsNativeApp) loadScript("assets/game-music.js?v=2").catch(()=>{});
 }
 const notice = document.getElementById("kfTabMessage");
