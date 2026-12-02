@@ -97,6 +97,7 @@ header.topnav{
 html.kf-native-app #navAdmin,html.kf-native-app #pageAdmin{display:none!important;visibility:hidden!important;pointer-events:none!important}
 .topnav-right{display:flex;gap:8px;align-items:center;flex:none}
 #buyTokensBtn{display:inline-flex;align-items:center;justify-content:center;gap:4px;flex:none;white-space:nowrap;min-height:32px;padding:6px 9px;border:1px solid #f1d38b;border-radius:8px;background:linear-gradient(145deg,#f3d48f,#cda257);color:#241b0e;font:800 11px/1.1 inherit;font-family:inherit;font-size:11px;font-weight:800;cursor:pointer;box-shadow:0 2px 6px #0003}
+#buyTokensBtn [hidden]{display:none!important}
 #buyTokensBtn:focus-visible{outline:2px solid #f7dfa8;outline-offset:2px}
 #buyTokensBtn svg{display:block;width:14px;height:14px;flex:none}
 #tokenShopDialog{max-width:380px;color:var(--text);border:1px solid var(--gold);text-align:center}
@@ -1934,7 +1935,7 @@ body.kf-wc-title #gfsTopHumil,body.kf-wc-title #gfsBotHumil{display:none!importa
       </nav>
     </div>
     <div class="topnav-right">
-      <button id="buyTokensBtn" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 8h8M12 8v8"/></svg><span>Buy Tokens</span></button>
+      <button id="buyTokensBtn" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 8h8M12 8v8"/></svg><span id="tokenBuyLabel">Buy Tokens</span><span id="tokenBalanceLabel" hidden style="font-variant-numeric:tabular-nums"></span></button>
       <img id="avatarThumb" alt="Profile photo" title="Open profile">
       <span id="profileFlagBadge" aria-label="Country flag"></span>
       <span id="userBadge"></span>
@@ -2823,7 +2824,7 @@ async function startKingsfall(){
     }
   }
   window.Chess = KingsfallChess;
-  const kingsfallChunks = ["assets/core-start.js","assets/vip.js?v=theme-pay-20261202","assets/core-game.js?v=theme-pay-20261202","assets/analysis.js?v=c4a3fd5","assets/core-final.js?v=f1dd2f22","assets/chat.js","assets/i18n.js?v=233d9c07"];
+  const kingsfallChunks = ["assets/core-start.js","assets/vip.js?v=wallet-header-20261202","assets/core-game.js?v=theme-pay-20261202","assets/analysis.js?v=c4a3fd5","assets/core-final.js?v=wallet-header-20261202","assets/chat.js","assets/i18n.js?v=wallet-header-20261202"];
   for(const source of kingsfallChunks) await loadScript(source);
   await loadScript("assets/world-championship-watch.js?v=2ff237f2").catch(console.warn);
   await loadScript("assets/world-championship.js?v=801640b2").catch(console.warn);

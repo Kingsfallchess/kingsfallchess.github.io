@@ -435,6 +435,55 @@ $("accountGateRetry").addEventListener("click",async function(){
   }
 });
 $("accountGateSignOut").addEventListener("click",function(){$("signOut").click();});
+// The header wallet is read-only and scoped to the current authenticated session.
+var headerTokenUserId=null,headerTokenBalance=0,headerTokenRevision=0;
+function paintHeaderTokenBalance(){
+  const button=$("buyTokensBtn"),label=$("tokenBuyLabel"),count=$("tokenBalanceLabel");
+  if(!button||!label||!count)return;
+  const hasBalance=headerTokenBalance>0;
+  label.hidden=hasBalance;
+  count.hidden=!hasBalance;
+  count.textContent=hasBalance?headerTokenBalance.toLocaleString("en-US"):"";
+  if(hasBalance){
+    const fa=window.kfGetLanguage?.()==="fa";
+    button.setAttribute("aria-label",fa?count.textContent+" توکن؛ خرید توکن بیشتر":count.textContent+" Tokens; buy more");
+  }else button.removeAttribute("aria-label");
+}
+window.kfPaintTokenBalance=paintHeaderTokenBalance;
+function setHeaderTokenUser(user){
+  const id=user&&!user.is_anonymous?user.id:null;
+  if(id===headerTokenUserId)return;
+  headerTokenUserId=id;
+  headerTokenBalance=0;
+  ++headerTokenRevision;
+  paintHeaderTokenBalance();
+}
+async function refreshHeaderTokenBalance(){
+  const userId=headerTokenUserId;
+  if(!userId||!sb)return;
+  const revision=++headerTokenRevision;
+  try{
+    const r=await sb.rpc("kf_my_token_balance");
+    if(revision!==headerTokenRevision||userId!==headerTokenUserId)return;
+    const value=Number(r.data);
+    if(r.error||r.data===null||!Number.isSafeInteger(value)||value<0)return;
+    headerTokenBalance=value;
+    paintHeaderTokenBalance();
+  }catch(e){/* Retain only the last verified balance for this session. */}
+}
+window.kfRefreshTokenBalance=refreshHeaderTokenBalance;
+window.kfUpdateTokenBalance=function(userId,balance){
+  const value=Number(balance);
+  if(!userId||userId!==headerTokenUserId||balance==null||!Number.isSafeInteger(value)||value<0)return;
+  ++headerTokenRevision;
+  headerTokenBalance=value;
+  paintHeaderTokenBalance();
+};
+document.addEventListener("visibilitychange",function(){if(!document.hidden)refreshHeaderTokenBalance();});
+window.addEventListener("focus",refreshHeaderTokenBalance);
+setInterval(function(){
+  if(!document.hidden&&!document.body.classList.contains("game-focus"))refreshHeaderTokenBalance();
+},60000);
 function applyAuthUser(user){
   if(window.kfAdoptAccountLanguage)window.kfAdoptAccountLanguage(user);
   var isGuest=!!(user && user.is_anonymous);
@@ -1315,6 +1364,8 @@ function initApp(){
 
   /* Auth state change */
   sb.auth.onAuthStateChange(function(event,session){
+    setHeaderTokenUser(session?.user||null);
+    if(event==="INITIAL_SESSION"||event==="SIGNED_IN"||event==="TOKEN_REFRESHED")setTimeout(refreshHeaderTokenBalance,0);
     kfTrackGuest(session);
     if(event === "PASSWORD_RECOVERY"){
       // Legacy recovery links may still return to the home page.

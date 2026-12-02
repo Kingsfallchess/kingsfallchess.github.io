@@ -225,6 +225,7 @@
       "#drawDialog","#reportDialog","#humilDialog","#kfChatPage"].forEach(function(selector) {
         visit(document.querySelector(selector));
       });
+    window.kfPaintTokenBalance?.();
     var authSelect = document.getElementById("kfAuthLanguage");
     var profileSelect = document.getElementById("kfProfileLanguage");
     [authSelect, profileSelect].forEach(function(select) {

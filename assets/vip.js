@@ -215,6 +215,7 @@ $("vipThemePay").onclick=async function(){
     if(r.error)throw r.error;
     if(r.data?.active!==true)throw Error("Subscription not active");
     vipPaintSubscription(r.data);
+    window.kfUpdateTokenBalance?.(pending.userId,r.data.balance);
     $("vipThemeDialog").close();
     vipSaveAppearance(pending.choice);
     vipScheduleExpiry(r.data,pending.userId);
