@@ -7,7 +7,7 @@ alter table public.kf_games add column is_championship boolean not null default 
 
 -- Match window is authoritative on the game server, not a client timer.
 create function kf_wc.window_locked() returns boolean
-language sql volatile set search_path='' as $
+language sql volatile set search_path='' as $$
  select exists(select 1 from kf_wc.cycles where status in ('scheduled','live','completed')
  and starts_at is not null and clock_timestamp()>=starts_at-interval '15 minutes'
  and (clock_timestamp()<starts_at+interval '75 minutes' or status='live'))
@@ -135,10 +135,7 @@ end $$;
 create function kf_wc.on_game_end() returns trigger
 language plpgsql security definer set search_path='' as $$
 begin
- if new.status='completed' then
-  perform kf_wc.record_contender_result(new.id);
-  perform kf_wc.record_title_result(new.id);
- elsif new.status='cancelled' then
+ if new.status='cancelled' then
   -- Unexpected cancellation requires review; never invent a winner.
   perform 1 from kf_wc.cycles c join kf_wc.series s on s.cycle_id=c.id join kf_wc.series_games x on x.series_id=s.id
    where x.game_id=new.id for update of c;
@@ -216,18 +213,38 @@ begin
  return kf_wc.create_or_recover_game(p_series);
 end $$;
 
+-- Wait for committed audit jobs before advancing a series. The last move's
+-- audit job is inserted in the same transaction as the completed game,
+-- after the game trigger, so do not advance inside that trigger.
+create function kf_wc.audited_results() returns setof uuid
+language sql stable set search_path='' as $$
+ select g.id from kf_wc.series_games x
+ join kf_wc.series s on s.id=x.series_id
+ join kf_wc.cycles c on c.id=s.cycle_id
+ join public.kf_games g on g.id=x.game_id
+ where x.result is null and s.status='active' and c.status in ('contenders','live')
+ and g.status='completed' and g.is_championship
+ and not exists(select 1 from kf_audit.move_jobs j where j.game_id=g.id
+ and (j.status<>'passed' or (j.clock_snapshot is not null and j.clock_audit_status<>'passed')))
+$$;
+
 -- Server scheduler entry point; no public access.
 create function public.kf_wc_tick() returns void
 language plpgsql security definer set search_path='' as $$
-declare sid uuid;
+declare sid uuid; gid uuid;
 begin
  -- Do not take the global matchmaking lock on idle ticks.
  if not exists(select 1 from kf_wc.cycles where status='registration' and registration_closes_at<=clock_timestamp())
  and not exists(select 1 from kf_wc.cycles where status='scheduled' and starts_at<=now())
  and not exists(select 1 from kf_wc.series s join kf_wc.cycles c on c.id=s.cycle_id
- where c.status='live' and s.stage='title' and s.status='ready' and s.ready_at<=now()) then return; end if;
+ where c.status='live' and s.stage='title' and s.status='ready' and s.ready_at<=now())
+ and not exists(select 1 from kf_wc.audited_results()) then return; end if;
  if not pg_try_advisory_xact_lock(72941026) then return; end if;
  perform kf_wc.start_due_contenders();
+ for gid in select * from kf_wc.audited_results() loop
+  perform kf_wc.record_contender_result(gid);
+  perform kf_wc.record_title_result(gid);
+ end loop;
  perform kf_wc.open_title_if_due();
  select s.id into sid from kf_wc.series s join kf_wc.cycles c on c.id=s.cycle_id
  where c.status='live' and s.stage='title' and s.status='ready' and s.ready_at<=now() limit 1;
