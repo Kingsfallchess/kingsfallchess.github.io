@@ -17,6 +17,8 @@
     "Guest": "مهمان",
     "Get VIP": "دریافت VIP",
     "Themes": "تم‌ها",
+    "Buy Tokens": "خرید توکن",
+    "Token purchases are coming soon. Payments are not available yet.": "خرید توکن به‌زودی فعال می‌شود. در حال حاضر امکان پرداخت وجود ندارد.",
     "WELCOME TO KINGSFALL": "به کینگزفال خوش آمدید",
     "Create your account": "ساخت حساب کاربری",
     "Create account": "ساخت حساب",
@@ -219,7 +221,7 @@
     document.documentElement.classList.toggle("kf-fa", language === "fa");
     document.documentElement.lang = language === "fa" ? "fa" : "en";
     ["header.topnav","#pageHome","#pageTable","#pageHonors","#pageVip",
-      "#authDialog","#profileDialog","#tournDialog","#promotionDialog",
+      "#authDialog","#profileDialog","#tokenShopDialog","#tournDialog","#promotionDialog",
       "#drawDialog","#reportDialog","#humilDialog","#kfChatPage"].forEach(function(selector) {
         visit(document.querySelector(selector));
       });
