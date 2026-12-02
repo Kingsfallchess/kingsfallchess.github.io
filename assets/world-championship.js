@@ -155,7 +155,7 @@ async function refresh(force=false){
  const nearStart=e?.status==="scheduled"&&Date.parse(e.starts_at)-serverNow()<10000;
  const nearBreakEnd=e?.status==="live"&&publicMatch?.status==="ready"&&Date.parse(publicMatch.ready_at)-serverNow()<10000;
  const contenderUrgent=!!uid&&((e?.status==="registration"&&e.registered&&Date.parse(e.registration_closes_at)-serverNow()<30000)||(e?.status==="contenders"&&(e.series||[]).some(s=>s.stage==="contender"&&[s.a?.id,s.b?.id].includes(uid)&&["ready","active"].includes(s.status))));
- const delay=urgent||contenderUrgent?1000:nearStart||nearBreakEnd?3000:e?.status==="live"?5000:15000;
+ const delay=urgent||contenderUrgent?1000:nearStart||nearBreakEnd?3000:e?.status==="live"&&publicMatch?.status==="ready"?10000:e?.status==="live"?5000:15000;
  if(busy||(!force&&uid===requestUser&&Date.now()-lastFetch<delay))return;
  busy=true;lastFetch=Date.now();requestUser=uid;
  try{const data=await rpc("kf_wc_state");if(!data||uid!==userId())return;
