@@ -1921,7 +1921,6 @@ body.kf-wc-title #gfsTopHumil,body.kf-wc-title #gfsBotHumil{display:none!importa
       <span id="userBadge"></span>
       <button class="btn" id="signIn">Sign In</button>
       <button class="btn gold" id="signUp">Sign Up</button>
-      <button class="btn" id="signOut" hidden>Sign Out</button>
     </div>
   </header>
   <div class="page" id="pageVipOffer">
@@ -2310,6 +2309,7 @@ body.kf-wc-title #gfsTopHumil,body.kf-wc-title #gfsBotHumil{display:none!importa
       <details id="kfMusicCredits" style="font-size:12px;color:var(--muted);margin-top:6px"><summary id="kfMusicCreditsTitle">Music credits</summary><ul id="kfMusicCreditList"></ul></details>
     </section>
     <button class="btn gold submit" type="submit" id="profileSave">Save profile</button>
+    <button class="btn" id="signOut" type="button" style="width:100%;margin-top:10px" hidden>Sign Out</button>
     <div id="profileMessage"></div>
   </form>
 </dialog>
@@ -2681,7 +2681,7 @@ async function startKingsfall(){
     }
   }
   window.Chess = KingsfallChess;
-  const kingsfallChunks = ["assets/core-start.js","assets/vip.js?v=ea7092ff","assets/core-game.js?v=0ef7b40c","assets/analysis.js?v=c4a3fd5","assets/core-final.js?v=vip-grants1","assets/chat.js","assets/i18n.js?v=fa1"];
+  const kingsfallChunks = ["assets/core-start.js","assets/vip.js?v=ea7092ff","assets/core-game.js?v=0ef7b40c","assets/analysis.js?v=c4a3fd5","assets/core-final.js?v=bb196dbe","assets/chat.js","assets/i18n.js?v=fa1"];
   for(const source of kingsfallChunks) await loadScript(source);
   await loadScript("assets/world-championship-watch.js?v=e28b32b9").catch(console.warn);
   await loadScript("assets/world-championship.js?v=9d917184").catch(console.warn);
