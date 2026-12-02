@@ -19,6 +19,9 @@ body.game-focus #kfChampionPair{display:none!important}
 #pageHome.kf-wc-event-home #championBanner{display:none!important}
 #pageHome:not(.kf-wc-event-home) #kfChampionPair > #kfWc:not([hidden]),
 #pageHome:not(.kf-wc-event-home) #kfChampionPair > #championBanner.show{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;margin:8px 0;padding:9px 5px;gap:4px;min-height:132px;border-radius:12px}
+/* Compact Home showcase only: preserve the full-screen live championship design. */
+#pageHome:not(.kf-wc-event-home) #kfChampionPair > #kfWc{background:none;border:0;box-shadow:none;border-radius:0;color:var(--text,#f6ead3)}
+#pageHome:not(.kf-wc-event-home) #kfWc.wc-idle .wc-player small{display:none}
 #pageHome:not(.kf-wc-event-home) #kfWc .wc-kicker{display:none}
 #pageHome:not(.kf-wc-event-home) #kfWc h2{font-size:clamp(11px,3vw,16px);line-height:1.2;letter-spacing:0;margin:0;overflow-wrap:anywhere}
 #pageHome:not(.kf-wc-event-home) #kfWc .wc-belt{width:min(106px,76%);margin:2px auto}
@@ -113,6 +116,7 @@ function render(){
  host.classList.toggle("kf-wc-event-home",event()?.status==="live");
  panel.replaceChildren();if(!state||!state.holder&&!event()){panel.hidden=true;return}panel.hidden=false;
  const e=event(),live=e?.status==="live",scheduled=e?.status==="scheduled";
+ panel.classList.toggle("wc-idle",!e);
  panel.append(el("div","wc-kicker",live?"CHAMPIONSHIP NIGHT":"KINGSFALL MAIN EVENT"),el("h2","",tr("WORLD CHAMPIONSHIP","قهرمانی جهان کینگزفال")),image(belt,"wc-belt","Kingsfall championship belt"));
  const players=el("div","wc-players");players.append(player(e?.champion||state.holder,tr("CHAMPION","قهرمان")));
  if(e?.challenger){players.append(el("strong","wc-vs","VS"),player(e.challenger,tr("CHALLENGER","مدعی")))}panel.append(players);
