@@ -2496,6 +2496,7 @@ function updateFirstMoveDeadlineUI(){
   if(!normal || !fullscreen) return;
 
   function hide(){ normal.hidden = true; fullscreen.hidden = true; }
+  if(onlineGame?.is_championship_title){ hide(); return; }
   if(currentGameIsRoulette && rouletteOpeningAnimating){ hide(); return; }
   if(!onlineGame || onlineGame.status !== "active" || !currentUser){ hide(); return; }
 
