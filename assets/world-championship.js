@@ -73,7 +73,9 @@ async function refresh(force=false){
  if(match?.status==="active"&&match.active_game_id){dialog.hidden=true;await kfEnterTitleGame(match.active_game_id);}
  }catch(e){failures++;if(!state)panel.hidden=true;}finally{busy=false}
 }
-function countdown(){const next=panel.querySelector(".wc-break-clock"),s0=publicTitle();if(next&&s0?.ready_at){const n=Math.max(0,Math.ceil((Date.parse(s0.ready_at)-serverNow())/1000));const vals=[Math.floor(n/60),n%60];next.querySelectorAll("strong").forEach((el,i)=>el.textContent=String(vals[i]).padStart(2,"0"));}const e=event(),clock=panel.querySelector(".wc-start-clock");if(!clock||!e?.starts_at)return;const s=Math.max(0,Math.ceil((Date.parse(e.starts_at)-serverNow())/1000));const vals=[Math.floor(s/86400),Math.floor(s/3600)%24,Math.floor(s/60)%60,s%60];clock.querySelectorAll("strong").forEach((n,i)=>n.textContent=String(vals[i]).padStart(2,"0"));if(s===0&&e.status==="scheduled")refresh()}
+function registrationRemaining(e){return Math.max(0,Math.ceil((Date.parse(e?.registration_closes_at)-serverNow())/1000))||0}
+function registrationClock(e){const n=registrationRemaining(e);return [Math.floor(n/3600),Math.floor(n/60)%60,n%60].map(v=>String(v).padStart(2,"0")).join(":")}
+function countdown(){const reg=panel.querySelector(".wc-registration-clock"),re=event();if(reg&&re?.status==="registration"){reg.textContent=registrationClock(re);if(registrationRemaining(re)===0){panel.querySelector(".wc-register-button")?.setAttribute("disabled","");refresh()}}const next=panel.querySelector(".wc-break-clock"),s0=publicTitle();if(next&&s0?.ready_at){const n=Math.max(0,Math.ceil((Date.parse(s0.ready_at)-serverNow())/1000));const vals=[Math.floor(n/60),n%60];next.querySelectorAll("strong").forEach((el,i)=>el.textContent=String(vals[i]).padStart(2,"0"));}const e=event(),clock=panel.querySelector(".wc-start-clock");if(!clock||!e?.starts_at)return;const s=Math.max(0,Math.ceil((Date.parse(e.starts_at)-serverNow())/1000));const vals=[Math.floor(s/86400),Math.floor(s/3600)%24,Math.floor(s/60)%60,s%60];clock.querySelectorAll("strong").forEach((n,i)=>n.textContent=String(vals[i]).padStart(2,"0"));if(s===0&&e.status==="scheduled")refresh()}
 function render(){
  host.classList.toggle("kf-wc-event-home",event()?.status==="live");
  panel.replaceChildren();if(!state||!state.holder&&!event()){panel.hidden=true;return}panel.hidden=false;
@@ -97,7 +99,7 @@ function render(){
   }else if(title.status==="active")panel.append(el("div","wc-game-number wc-live-label",tr("LIVE GAME","بازی در حال برگزاری")+" · "+Math.min(finished+1,5)+" / 5"));
  }
  countdown();
- if(e?.status==="registration"){panel.append(el("p","",tr("Contenders Tournament · Top 50 eligible","تورنمنت مدعیان · ۵۰ نفر برتر")),el("p","",String(e.registered_count)+" / 50"));if(e.eligible)panel.append(button(e.registered?tr("Cancel registration","لغو ثبت‌نام"):tr("Register","ثبت‌نام"),async()=>{await rpc("kf_wc_register",{p_join:!e.registered});await refresh(true)}))}
+ if(e?.status==="registration"){panel.append(el("p","",tr("Contenders Tournament · Top 50 eligible","تورنمنت مدعیان · ۵۰ نفر برتر")),el("p","",String(e.registered_count)+" / 50"),el("small","",tr("REGISTRATION CLOSES IN","زمان باقی‌مانده ثبت‌نام")),el("strong","wc-registration-clock",registrationClock(e)));if(e.eligible){const register=button(e.registered?tr("Cancel registration","لغو ثبت‌نام"):tr("Register","ثبت‌نام"),async()=>{await rpc("kf_wc_register",{p_join:!e.registered});await refresh(true)},registrationRemaining(e)===0);register.classList.add("wc-register-button");panel.append(register)}}
  if(live&&typeof window.kfWcWatchOpen==="function"){const watch=button(tr("Watch championship live","تماشای زنده قهرمانی"),()=>window.kfWcWatchOpen());watch.classList.add("wc-watch-main");panel.append(watch);}
  if(e)panel.append(button(tr("Championship bracket","جدول قهرمانی"),()=>{dialog.hidden=false;renderBracket()}));
  renderAdmin();badges();
@@ -109,7 +111,7 @@ function renderBracket(){const e=event();dialog.replaceChildren();const shell=el
 }
 function renderAdmin(){adminCard.hidden=!owner();if(adminCard.hidden)return;const e=event();if(adminCard.contains(document.activeElement))return;const wasOpen=adminCard.open;adminCard.replaceChildren(el("summary","","World Championship"));adminCard.open=wasOpen;
  if(!e)adminCard.append(button("Open contenders registration",async()=>{await rpc("kf_wc_open_registration");await refresh(true)}));
- if(e?.status==="registration")adminCard.append(button("Start contenders",async()=>{if(!confirm("Close registration and start the contenders tournament?"))return;await rpc("kf_wc_start_contenders");await refresh(true)}));
+ if(e?.status==="registration")adminCard.append(el("p","","Registration closes automatically: "+new Date(e.registration_closes_at).toLocaleString()));
  if(e&&["challenger_ready","scheduled"].includes(e.status)){const dt=el("input");dt.type="datetime-local";dt.setAttribute("aria-label","Local championship start time");if(e.starts_at){const d=new Date(e.starts_at);dt.value=new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16)}adminCard.append(el("p","","Coordinate by email; choose local date and time."),dt,button("Save championship date",async()=>{if(!dt.value)throw Error("Choose date and time");await rpc("kf_wc_schedule",{p_starts_at:new Date(dt.value).toISOString()});await refresh(true)}))}
  if(e&&["registration","challenger_ready","scheduled"].includes(e.status))adminCard.append(button("Cancel event",async()=>{if(!confirm("Cancel championship event?"))return;await rpc("kf_wc_cancel");await refresh(true)}));
 }
