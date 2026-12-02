@@ -8,9 +8,9 @@ alter table public.kf_games add column is_championship boolean not null default 
 -- Match window is authoritative on the game server, not a client timer.
 create function kf_wc.window_locked() returns boolean
 language sql stable set search_path='' as $$
- select exists(select 1 from kf_wc.cycles where status in ('scheduled','live')
- and starts_at is not null and now()>=starts_at-interval '10 minutes'
- and (now()<starts_at+interval '60 minutes' or status='live'))
+ select exists(select 1 from kf_wc.cycles where status in ('scheduled','live','completed')
+ and starts_at is not null and now()>=starts_at-interval '15 minutes'
+ and (now()<starts_at+interval '75 minutes' or status='live'))
 $$;
 
 -- Private game mapping is installed before inserting the game. A direct
@@ -148,7 +148,7 @@ declare c kf_wc.cycles%rowtype;
 begin
  select * into c from kf_wc.cycles where status='scheduled' and starts_at<=now() for update;
  if not found then return; end if;
- if c.starts_at+interval '60 minutes'<=now() then return; end if;
+ if c.starts_at+interval '75 minutes'<=now() then return; end if;
  if exists(select 1 from public.kf_games where status='active') then return; end if;
  if c.champion is null or c.challenger is null then return; end if;
  insert into kf_wc.series(cycle_id,stage,round_no,match_no,player_a,player_b,best_of,status,ready_at)
