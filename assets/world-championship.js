@@ -36,6 +36,23 @@ body:not(.game-focus) #pageHome.kf-wc-event-home > :not(#kfChampionPair){display
 #kfChampionPair{display:block}
 body.game-focus #kfChampionPair{display:none!important}
 #pageHome.kf-wc-event-home #championBanner,#pageHome.kf-wc-scheduled #championBanner{display:none!important}
+/* Compact countdown card only; the live championship keeps its full-screen layout. */
+#pageHome.kf-wc-scheduled #kfWc{width:55%;min-width:0;max-width:440px;margin:12px auto;padding:10px 7px;border-radius:12px}
+#pageHome.kf-wc-scheduled #kfWc .wc-kicker{font-size:8px;letter-spacing:1px}
+#pageHome.kf-wc-scheduled #kfWc h2{font-size:clamp(12px,3.3vw,20px);line-height:1.2;margin:5px 0}
+#pageHome.kf-wc-scheduled #kfWc .wc-belt{width:min(180px,83%);margin:7px auto}
+#pageHome.kf-wc-scheduled #kfWc .wc-players{gap:4px;margin:8px 0}
+#pageHome.kf-wc-scheduled #kfWc .wc-player img{width:clamp(30px,10vw,50px);height:clamp(30px,10vw,50px);display:block;margin:0 auto 3px}
+#pageHome.kf-wc-scheduled #kfWc .wc-player small{display:block;font-size:8px;line-height:1.2}
+#pageHome.kf-wc-scheduled #kfWc .wc-player strong{font-size:11px;line-height:1.3}
+#pageHome.kf-wc-scheduled #kfWc .wc-vs{font-size:13px}
+#pageHome.kf-wc-scheduled #kfWc p{font-size:10px;margin:8px 0}
+#pageHome.kf-wc-scheduled #kfWc>div:not([class]){font-size:11px}
+#pageHome.kf-wc-scheduled #kfWc .wc-clock{gap:3px;margin:8px auto}
+#pageHome.kf-wc-scheduled #kfWc .wc-clock div{min-width:0;padding:5px 1px;border-radius:5px}
+#pageHome.kf-wc-scheduled #kfWc .wc-clock strong{font-size:clamp(12px,4vw,20px)}
+#pageHome.kf-wc-scheduled #kfWc .wc-clock small{font-size:7px}
+#pageHome.kf-wc-scheduled #kfWc>.wc-btn{max-width:100%;margin:4px 0;padding:7px 5px;font-size:11px}
 #kfWcHonors{box-sizing:border-box;margin:0 0 16px;padding:4px 0 14px;text-align:center;color:var(--text);border-bottom:1px solid var(--line2);background:none;box-shadow:none}
 #kfWcHonors .wc-players{display:flex;justify-content:center;align-items:center;gap:14px;margin:6px 0 0}
 #kfWcHonors .wc-player{flex:0 1 auto;min-width:0}
