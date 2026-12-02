@@ -49,6 +49,7 @@ body.game-focus #kfChampionPair{display:none!important}
 #pageHome.kf-wc-scheduled #kfWc .wc-vs{font-size:11px;line-height:1}
 #pageHome.kf-wc-scheduled #kfWc .wc-scheduled-meta{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:3px 10px;margin:5px 0;font-size:10px;line-height:1.3}
 #pageHome.kf-wc-scheduled #kfWc .wc-scheduled-meta time{color:#f6ead3}
+#pageHome.kf-wc-scheduled #kfWc .wc-persian-match-date{display:inline-flex;align-items:center;gap:5px;direction:ltr;white-space:nowrap;unicode-bidi:isolate}
 #pageHome.kf-wc-scheduled #kfWc .wc-clock{gap:5px;margin:4px auto}
 #pageHome.kf-wc-scheduled #kfWc .wc-clock div{min-width:0;padding:5px 2px;border-radius:6px;display:flex;align-items:baseline;justify-content:center;gap:3px}
 #pageHome.kf-wc-scheduled #kfWc .wc-clock strong{font-size:17px;line-height:1.1}
@@ -167,6 +168,16 @@ picker.addEventListener("close", () => { formRequest++; });
 const wcLocalZone=()=>Intl.DateTimeFormat().resolvedOptions().timeZone;
 const wcDateLocale=()=>wcLocalZone()==="Asia/Tehran"?"fa-IR-u-ca-persian":fa()?"fa-IR-u-ca-gregory":"en-GB-u-ca-gregory";
 const slotLabel=t=>new Date(t).toLocaleString(wcDateLocale(),{dateStyle:"medium",timeStyle:"short",hour12:false,timeZone:wcLocalZone()});
+function scheduledDateNode(value){
+ const t=el("time");t.dateTime=value;
+ if(wcLocalZone()!=="Asia/Tehran"){t.textContent=slotLabel(value);return t;}
+ const d=new Date(value),zone=wcLocalZone();
+ const parts=new Intl.DateTimeFormat("fa-IR-u-ca-persian",{day:"numeric",month:"long",timeZone:zone}).formatToParts(d);
+ const day=parts.find(p=>p.type==="day")?.value||"",month=parts.find(p=>p.type==="month")?.value||"";
+ const date=el("bdi","",day+" "+month);date.dir="rtl";
+ const hour=el("bdi","",new Intl.DateTimeFormat("en-GB",{hour:"numeric",minute:"2-digit",hourCycle:"h23",timeZone:zone}).format(d).replace(/^0(?=\d:)/,""));hour.dir="ltr";
+ t.classList.add("wc-persian-match-date");t.dir="ltr";t.append(date,el("span","","·"),hour);return t;
+}
 const timeLabel = t => new Date(t).toLocaleTimeString(undefined,{hour:"2-digit",minute:"2-digit",timeZoneName:"short"});
 function invitation(e) {
  const uid = userId();
@@ -317,7 +328,7 @@ function render(){
  const beltImage=panel.querySelector(".wc-belt"),versus=players.querySelector(".wc-vs");
  if(beltImage&&versus){const center=el("div","wc-center-belt");versus.replaceWith(center);center.append(beltImage,versus);}
  }panel.append(players);
- if(scheduled||live){if(scheduled){const meta=el("div","wc-scheduled-meta");const date=el("time","",slotLabel(e.starts_at));date.dateTime=e.starts_at;meta.append(el("span","","BEST OF 5 · 5+0 BLITZ"),date);panel.append(meta);const clock=el("div","wc-clock wc-start-clock");for(const label of ["DAYS","HOURS","MIN","SEC"]){const d=el("div");d.append(el("strong","","00"),el("small","",label));clock.append(d)}panel.append(clock);countdown()}else{panel.append(el("p","","BEST OF 5 · 5+0 BLITZ"));panel.append(el("p","",tr("All other matches are temporarily suspended.","سایر مسابقات موقتاً متوقف هستند.")),el("strong","",tr("Tonight, only one King will reign.","امشب فقط یک پادشاه فرمانروایی خواهد کرد.")))}}
+ if(scheduled||live){if(scheduled){const meta=el("div","wc-scheduled-meta");const date=scheduledDateNode(e.starts_at);meta.append(el("span","","BEST OF 5 · 5+0 BLITZ"),date);panel.append(meta);const clock=el("div","wc-clock wc-start-clock");for(const label of ["DAYS","HOURS","MIN","SEC"]){const d=el("div");d.append(el("strong","","00"),el("small","",label));clock.append(d)}panel.append(clock);countdown()}else{panel.append(el("p","","BEST OF 5 · 5+0 BLITZ"));panel.append(el("p","",tr("All other matches are temporarily suspended.","سایر مسابقات موقتاً متوقف هستند.")),el("strong","",tr("Tonight, only one King will reign.","امشب فقط یک پادشاه فرمانروایی خواهد کرد.")))}}
  const title=publicTitle();
  if(live&&title){
   const tally=el("div","wc-series-score");tally.setAttribute("aria-label",tr("Current series score","نتیجه فعلی سری"));
