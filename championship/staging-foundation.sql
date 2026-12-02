@@ -48,11 +48,13 @@ create table kf_wc.series (
  best_of integer not null,
  status text not null default 'waiting' check(status in ('waiting','ready','active','completed','tie_pending')),
  winner uuid references auth.users(id),
+ disqualified_player uuid references auth.users(id),
  ready_at timestamptz,
  unique(cycle_id,stage,round_no,match_no),
  check((stage='contender' and best_of=3) or (stage='title' and best_of=5)),
  check(player_a is null or player_b is null or player_a<>player_b),
- check(winner is null or winner=player_a or winner=player_b)
+ check(winner is null or winner=player_a or winner=player_b),
+ constraint wc_disqualified_is_participant check(disqualified_player is null or disqualified_player in (player_a,player_b))
 );
 create table kf_wc.series_games (
  series_id uuid not null references kf_wc.series(id),
@@ -123,6 +125,7 @@ revoke all on function kf_wc.player(uuid) from public, anon, authenticated;
 create function public.kf_wc_state() returns jsonb
 language sql stable security definer set search_path='' as $$
  select jsonb_build_object('server_now',now(),'holder',kf_wc.player(b.holder),
+ 'last_result',(select jsonb_build_object('winner',kf_wc.player(s.winner),'disqualified',kf_wc.player(s.disqualified_player),'recorded_at',h.recorded_at) from kf_wc.belt_history h join kf_wc.series s on s.cycle_id=h.cycle_id and s.stage='title' order by h.recorded_at desc limit 1),
  'event',case when c.id is not null then jsonb_build_object('id',c.id,'status',c.status,
  'champion',kf_wc.player(c.champion),'challenger',kf_wc.player(c.challenger),'starts_at',c.starts_at,
  'registration_closes_at',c.registration_closes_at,
@@ -130,8 +133,9 @@ language sql stable security definer set search_path='' as $$
  'eligible',exists(select 1 from kf_wc.eligible e where e.cycle_id=c.id and e.player_id=auth.uid()),
  'registered',exists(select 1 from kf_wc.eligible e where e.cycle_id=c.id and e.player_id=auth.uid() and e.registered_at is not null),
  'series',coalesce((select jsonb_agg(jsonb_build_object('id',s.id,'stage',s.stage,'round',s.round_no,'match',s.match_no,
- 'a',kf_wc.player(s.player_a),'b',kf_wc.player(s.player_b),'status',s.status,'winner',s.winner,'best_of',s.best_of,
- 'ready_at',s.ready_at,'active_game_id',case when s.stage='title' and s.status='active' and auth.uid() in (s.player_a,s.player_b) then (select game_id from kf_wc.series_games where series_id=s.id and result is null order by game_no desc limit 1) else null end,
+ 'a',kf_wc.player(s.player_a),'b',kf_wc.player(s.player_b),'status',s.status,'winner',s.winner,'best_of',s.best_of,'disqualified_player',s.disqualified_player,
+ 'awaiting_audit',s.status='active' and exists(select 1 from kf_wc.series_games sg join public.kf_games gg on gg.id=sg.game_id where sg.series_id=s.id and sg.result is null and gg.status='completed'),
+ 'ready_at',s.ready_at,'active_game_id',case when s.stage='title' and s.status='active' and auth.uid() in (s.player_a,s.player_b) then (select game_id from kf_wc.series_games where series_id=s.id and result is null and exists(select 1 from public.kf_games gg where gg.id=game_id and gg.status='active') order by game_no desc limit 1) else null end,
  'games',coalesce((select jsonb_agg(jsonb_build_object('number',g.game_no,'white',g.white_id,'black',g.black_id,'result',g.result) order by g.game_no) from kf_wc.series_games g where g.series_id=s.id),'[]'::jsonb)) order by s.stage,s.round_no,s.match_no)
  from kf_wc.series s where s.cycle_id=c.id),'[]'::jsonb)) else null end)
  from kf_wc.belt b left join lateral (select * from kf_wc.cycles where status not in ('completed','cancelled') order by created_at desc limit 1) c on true
