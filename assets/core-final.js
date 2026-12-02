@@ -1676,71 +1676,52 @@ function kfRefreshVisibleAdminSecurity(){
   loadAdminPlayerReports();
  }
 }
-var adminVipRequest = 0;
-async function loadAdminVipMembers(){
- var card = $("adminVipCard"), list = $("adminVipMembers"), request = ++adminVipRequest;
- if (!card || !card.open) return;
- list.replaceChildren();
- if (!currentUser || currentUser.id !== adminOwnerId) return;
- var fa = window.kfGetLanguage?.() === "fa";
- list.textContent = fa ? "در حال دریافت اعضا…" : "Loading members…";
- try {
-  var result = await sb.rpc("kf_admin_vip_members");
-  if (request !== adminVipRequest || !card.open || currentUser?.id !== adminOwnerId) return;
-  if (result.error || !Array.isArray(result.data)) throw Error();
-  var members = result.data;
-  list.replaceChildren();
-  if (!members.length) list.textContent = fa ? "هنوز عضو VIP ثبت نشده است." : "No VIP members yet.";
-  members.forEach(function(member){
-   var row = document.createElement("div");
-   row.className = "admin-user";
-   var days = member.days_remaining;
-   var duration = days === null ? (fa ? "دائمی" : "Permanent") :
-     (fa ? days.toLocaleString("fa-IR") + " روز باقی‌مانده" : days + (days === 1 ? " day left" : " days left"));
-   row.textContent = member.name + " · " + duration;
-   list.append(row);
-  });
- } catch {
-  if (request === adminVipRequest) list.textContent = fa ? "دریافت فهرست ممکن نشد. دوباره تلاش کنید." : "Could not load VIP members. Please refresh.";
- }
-}
-if ($("adminVipCard")) $("adminVipCard").addEventListener("toggle", loadAdminVipMembers);
-if ($("adminVipGrant")) {
- function vipGrantText(en, fa){return window.kfGetLanguage?.() === "fa" ? fa : en;}
- $("adminVipCard").addEventListener("toggle",function(){
-  $("vipGrantPlayerLabel").textContent=vipGrantText("Username, email or player ID","نام کاربری، ایمیل یا شناسهٔ بازیکن");
-  $("vipGrantPlanLabel").textContent=vipGrantText("Subscription","مدت اشتراک");
-  $("vipGrantMonth").textContent=vipGrantText("One month","یک‌ماهه");
-  $("vipGrantPermanent").textContent=vipGrantText("Permanent","دائمی");
-  $("vipGrantSubmit").textContent=vipGrantText("Activate VIP","فعال‌سازی VIP");
+// Token package pricing is saved by an owner-authorized RPC.
+var tokenPriceRequest=0;
+var tokenPriceFields=["tokenIR20","tokenIR50","tokenINTL20","tokenINTL50"];
+function tokenAdminText(en,fa){return window.kfGetLanguage?.()==="fa"?fa:en;}
+function paintTokenPrices(rows){
+ if(!Array.isArray(rows)||rows.length!==4)throw Error("Invalid price list");
+ tokenPriceFields.forEach(function(id){
+  var field=$(id),row=rows.find(function(r){return r.region===field.dataset.region&&r.tokens===Number(field.dataset.tokens);});
+  if(!row)throw Error("Missing price");
+  field.value=row.amount==null?"":String(row.amount);
  });
- $("adminVipGrant").addEventListener("submit",async function(event){
-  event.preventDefault();
-  var submit=$("vipGrantSubmit"),status=$("vipGrantStatus");
-  if(submit.disabled || currentUser?.id!==adminOwnerId)return;
-  var player=$("vipGrantPlayer").value.trim(),plan=$("vipGrantPlan").value;
-  if(!player){$("vipGrantPlayer").focus();return;}
-  submit.disabled=true;
-  status.textContent="";
-  try {
-   var result=await sb.rpc("kf_admin_grant_vip",{player,plan});
-   if(result.error)throw result.error;
-   status.textContent=result.data+" · "+(plan==="month"?vipGrantText("Monthly VIP activated","اشتراک یک‌ماهه فعال شد"):vipGrantText("Permanent VIP activated","اشتراک دائمی فعال شد"));
-   this.reset();
-   await loadAdminVipMembers();
-  } catch(error){
-   var messages={
-    "Player not found":["Player not found.","بازیکن پیدا نشد."],
-    "Ambiguous player":["Multiple matches. Enter the player ID.","چند حساب پیدا شد. شناسهٔ بازیکن را وارد کنید."],
-    "Already permanent":["This player already has permanent VIP.","این بازیکن از قبل VIP دائمی دارد."]
-   };
-   status.textContent=vipGrantText(...(messages[error.message]||["Could not activate VIP. Please retry.","فعال‌سازی ممکن نشد. دوباره تلاش کنید."]));
-  } finally {submit.disabled=false;}
+}
+async function loadAdminTokenPrices(){
+ var card=$("adminTokensCard"),form=$("adminTokenPrices"),status=$("tokenPricesStatus"),save=$("tokenPricesSave"),request=++tokenPriceRequest;
+ if(!card||!card.open||currentUser?.id!==adminOwnerId)return;
+ if(form.dataset.saving==="1"||form.dataset.dirty==="1")return;
+ save.disabled=true;
+ status.textContent=tokenAdminText("Loading prices…","در حال دریافت قیمت‌ها…");
+ try{
+  var r=await sb.rpc("kf_admin_token_prices");
+  if(request!==tokenPriceRequest||currentUser?.id!==adminOwnerId||form.dataset.dirty==="1")return;
+  if(r.error)throw r.error;
+  paintTokenPrices(r.data);form.dataset.loaded="1";save.disabled=false;status.textContent="";
+ }catch(e){if(request===tokenPriceRequest){form.dataset.loaded="0";status.textContent=tokenAdminText("Could not load prices. Close and reopen Tokens to retry.","دریافت قیمت‌ها ممکن نشد. بخش توکن‌ها را دوباره باز کنید.");}}
+}
+if($("adminTokensCard")){
+ $("adminTokensCard").addEventListener("toggle",function(){if(this.open)loadAdminTokenPrices();});
+ $("adminTokenPrices").addEventListener("input",function(){this.dataset.dirty="1";});
+ $("adminTokenPrices").addEventListener("submit",async function(e){
+  e.preventDefault();
+  var form=this,save=$("tokenPricesSave"),status=$("tokenPricesStatus");
+  if(save.disabled||form.dataset.loaded!=="1"||currentUser?.id!==adminOwnerId)return;
+  var vals=tokenPriceFields.map(function(id){var v=$(id).value.trim();return v===""?null:Number(v);});
+  if(vals.some(function(n,i){return n!==null&&(!Number.isFinite(n)||n<=0||n>1000000000||(i<2&&!Number.isInteger(n)));})){status.textContent=tokenAdminText("Enter valid positive prices.","قیمت مثبت و معتبر وارد کنید.");return;}
+  save.disabled=true;form.dataset.saving="1";status.textContent=tokenAdminText("Saving…","در حال ذخیره…");
+  try{
+   var r=await sb.rpc("kf_admin_set_token_prices",{p_ir20:vals[0],p_ir50:vals[1],p_intl20:vals[2],p_intl50:vals[3]});
+   if(r.error)throw r.error;
+   paintTokenPrices(r.data);form.dataset.dirty="0";status.textContent=tokenAdminText("Prices saved.","قیمت‌ها ذخیره شدند.");
+  }catch(e){status.textContent=tokenAdminText("Save failed. Please retry.","ذخیره انجام نشد. دوباره تلاش کنید.");}
+  finally{form.dataset.saving="0";save.disabled=false;}
  });
 }
 async function loadAdminPanel(){
  if(!currentUser||currentUser.id!==adminOwnerId)return;
- if ($("adminVipCard")?.open) loadAdminVipMembers();
+ if ($("adminTokensCard")?.open) loadAdminTokenPrices();
  kfRefreshVisibleAdminSecurity();
  $("adminUsers").innerHTML='<div class="admin-loading">Loading registered users…</div>';
  $("adminFeatures").innerHTML='<div class="admin-loading">Loading features…</div>';
