@@ -61,14 +61,15 @@ begin
  end if;
 end $$;
 
--- Actual draws score 0.5 each. Only a tied three-game series uses the
--- live Overall leaderboard ordering (score descending, UUID ascending).
+-- Actual draws score 0.5 each. Use the live Overall leaderboard ordering
+-- after game two to skip a mathematically unnecessary third game, and
+-- after game three to resolve an equal final score.
 -- p_game must identify an already finalized server-side game.
 create function kf_wc.record_contender_result(p_game uuid)
 returns void language plpgsql set search_path='' as $$
 declare cid uuid; sid uuid; s kf_wc.series%rowtype;
  g public.kf_games%rowtype; a_score numeric; b_score numeric; w uuid;
- resolved text; idx integer; games_done integer;
+ resolved text; idx integer; games_done integer; higher_rank uuid;
 begin
  select x.series_id,y.cycle_id into sid,cid from kf_wc.series_games x
  join kf_wc.series y on y.id=x.series_id where x.game_id=p_game and y.stage='contender';
@@ -90,17 +91,23 @@ begin
  coalesce(sum(case when result='draw' then 0.5 when (result='white' and white_id=s.player_b) or (result='black' and black_id=s.player_b) then 1 else 0 end),0),
  count(*) filter(where result is not null)
  into a_score,b_score,games_done from kf_wc.series_games where series_id=s.id;
- if (games_done=2 and (a_score=2 or b_score=2)) or games_done=3 then
-  if a_score>b_score then w:=s.player_a;
-  elsif b_score>a_score then w:=s.player_b;
-  else
-   -- Match the site's current kf_leaderboard_page('overall') ordering.
-   select u.id into w from auth.users u
-   left join public.kf_player_stats ps on ps.user_id=u.id
-   where u.id in (s.player_a,s.player_b)
-   order by coalesce(ps.wins,0)::bigint+coalesce(ps.bt_wins,0)+20::bigint*coalesce(ps.tournament_wins,0) desc,u.id asc
-   limit 1;
+ if (games_done=2 and abs(a_score-b_score)=1) or (games_done=3 and a_score=b_score) then
+  -- Same ordering as kf_leaderboard_page('overall').
+  select u.id into higher_rank from auth.users u
+  left join public.kf_player_stats ps on ps.user_id=u.id
+  where u.id in (s.player_a,s.player_b)
+  order by coalesce(ps.wins,0)::bigint+coalesce(ps.bt_wins,0)+20::bigint*coalesce(ps.tournament_wins,0) desc,u.id asc
+  limit 1;
+ end if;
+ if games_done=2 then
+  if a_score=2 or (a_score=1.5 and higher_rank=s.player_a) then w:=s.player_a;
+  elsif b_score=2 or (b_score=1.5 and higher_rank=s.player_b) then w:=s.player_b;
   end if;
+ elsif games_done=3 then
+  w:=case when a_score>b_score then s.player_a when b_score>a_score then s.player_b else higher_rank end;
+  if w is null then raise exception 'Cannot resolve contender rank'; end if;
+ end if;
+ if w is not null then
   update kf_wc.series set status='completed',winner=w where id=s.id;
   perform kf_wc.advance_round(cid,s.round_no);
  else
