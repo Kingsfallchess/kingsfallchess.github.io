@@ -1923,6 +1923,7 @@ async function loadOnlineGame(id, skipIntro){
     return;
   }
   var data = res.data;
+  if(data.is_roulette||data.is_bloodblade)kfRefreshFeaturePack().catch(()=>{});
   if(data.is_championship_title){
     if(!currentUser||![data.white_id,data.black_id].includes(currentUser.id))return;
     if(kfWcJoiningId!==id)return kfEnterTitleGame(id);
@@ -3897,6 +3898,86 @@ async function applyRouletteOpening(opening, firstMoveAtMs, serverOffsetMs){
   // Hold the final automatic position until the exact server clock anchor.
   await waitForRouletteServerTime(firstMoveAtMs + opening.moves.length * 800, serverOffsetMs);
 }
+
+/* Shared Roulette / Bloodblade 10-game pass. Server owns all credits. */
+var kfFeaturePackBusy=false,kfFeaturePackState=null,kfFeaturePackRevision=0;
+function kfFeaturePackPaint(){
+  const state=kfFeaturePackState;
+  for(const id of ["rouletteBtn","bloodbladeBtn"]){
+    const button=$(id);if(!button)continue;
+    let label=button.querySelector(".kf-feature-pack-count");
+    if(!label){
+      label=document.createElement("span");
+      label.className="kf-feature-pack-count";
+      label.style.cssText="display:block;color:var(--gold,#d6af60);font-size:11px;font-weight:700;margin-top:3px";
+      const text=button.querySelector(".rb-text,.bloodblade-text");
+      (text||button).appendChild(label);
+    }
+    label.textContent=state&&state.userId===currentUser?.id
+      ? (state.remaining>0?vipText(state.remaining+" games remaining",state.remaining+" بازی باقی مانده"):vipText("10 games · 1 Token","۱۰ بازی · ۱ توکن"))
+      :vipText("10 games · 1 Token","۱۰ بازی · ۱ توکن");
+  }
+}
+async function kfRefreshFeaturePack(){
+ const user=currentUser,rev=++kfFeaturePackRevision;
+ if(!user||user.is_anonymous){kfFeaturePackState=null;kfFeaturePackPaint();return null;}
+ const r=await sb.rpc("kf_feature_pack_status");
+ if(rev!==kfFeaturePackRevision||currentUser?.id!==user.id)return null;
+ if(r.error)throw r.error;
+ if(!Number.isInteger(r.data?.remaining)||r.data.remaining<0||r.data.remaining>10)throw Error("Invalid feature balance");
+ kfFeaturePackState={...r.data,userId:user.id};kfFeaturePackPaint();return kfFeaturePackState;
+}
+function kfFeaturePackDialog(state){
+ return new Promise(resolve=>{
+  let d=document.createElement("dialog");
+  d.style.cssText="max-width:360px;width:calc(100% - 32px);padding:24px;text-align:center;border:1px solid var(--gold,#cda257);border-radius:16px;background:var(--panel,#151515);color:var(--text,#eee)";
+  const title=document.createElement("h2");title.textContent=vipText("Roulette & Bloodblade","رولت و بلاد بلید");title.style.color="var(--gold,#d6af60)";
+  const msg=document.createElement("p");msg.textContent=vipText("Pay 1 Token to unlock 10 games shared between Roulette and Bloodblade.","با پرداخت ۱ توکن، ۱۰ بازی مشترک رولت و بلاد بلید دریافت کنید.");
+  const bal=document.createElement("p");bal.textContent=vipText("Your balance: "+state.balance+" Tokens","موجودی شما: "+state.balance+" توکن");
+  const pay=document.createElement("button");pay.type="button";pay.className="btn gold";pay.style.cssText="width:100%;margin:12px 0";pay.textContent=Number(state.balance)>0?vipText("Pay 1 Token","پرداخت ۱ توکن"):vipText("Buy Tokens","خرید توکن");
+  const cancel=document.createElement("button");cancel.type="button";cancel.className="btn";cancel.style.width="100%";cancel.textContent=vipText("Cancel","لغو");
+  let choice=false;
+  pay.onclick=()=>{choice=Number(state.balance)>0?"pay":"shop";d.close();};
+  cancel.onclick=()=>d.close();
+  d.addEventListener("close",()=>{d.remove();resolve(choice);},{once:true});
+  d.append(title,msg,bal,pay,cancel);document.body.appendChild(d);d.showModal();
+ });
+}
+async function kfEnsureFeaturePack(user){
+ if(!user||user.is_anonymous){openAuth("signin");return false;}
+ if(kfFeaturePackBusy)return false;
+ kfFeaturePackBusy=true;
+ try{
+  const state=await kfRefreshFeaturePack();
+  if(!state||currentUser?.id!==user.id)return false;
+  if(state.remaining>0)return true;
+  const choice=await kfFeaturePackDialog(state);
+  if(currentUser?.id!==user.id)return false;
+  if(choice==="shop"){$("buyTokensBtn")?.click();return false;}
+  if(choice!=="pay")return false;
+  const storageKey="kf_feature_pack_request:"+user.id;
+  let request=null;try{request=localStorage.getItem(storageKey);}catch(e){}
+  if(!request){request=crypto.randomUUID();try{localStorage.setItem(storageKey,request);}catch(e){}}
+  const r=await sb.rpc("kf_buy_feature_pack",{p_request:request});
+  if(r.error)throw r.error;
+  try{localStorage.removeItem(storageKey);}catch(e){}
+  if(currentUser?.id!==user.id)return false;
+  window.kfUpdateTokenBalance?.(user.id,r.data.balance);
+  kfFeaturePackState={...r.data,userId:user.id};kfFeaturePackPaint();
+  return Number(r.data.remaining)>0;
+ }catch(e){toast(/insufficient tokens/i.test(e?.message||"")?vipText("Not enough Tokens.","توکن کافی ندارید."):vipText("Could not verify or purchase the game pack. Try again.","بررسی یا خرید بسته بازی ممکن نشد. دوباره تلاش کنید."),"error");return false;}
+ finally{kfFeaturePackBusy=false;}
+}
+sb?.auth.onAuthStateChange(function(event,session){
+ if(["INITIAL_SESSION","SIGNED_IN","SIGNED_OUT","TOKEN_REFRESHED"].includes(event)){
+  ++kfFeaturePackRevision;kfFeaturePackState=null;
+  setTimeout(()=>{kfFeaturePackPaint();kfRefreshFeaturePack().catch(()=>{});},0);
+ }
+});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)kfRefreshFeaturePack().catch(()=>{});});
+document.addEventListener("click",e=>{if(e.target.closest?.("#pageHome,#pageVip"))kfFeaturePackPaint();});
+setTimeout(()=>{kfFeaturePackPaint();kfRefreshFeaturePack().catch(()=>{});},1000);
+
 async function startRoulette(){
   if(kfFeatureFlags.roulette===false){say("Roulette is temporarily disabled.",{info:true});return;}
   if(computerTimer){ clearTimeout(computerTimer); computerTimer = null; }
@@ -3907,6 +3988,7 @@ async function startRoulette(){
   var session = sess.data && sess.data.session ? sess.data.session : null;
   if(!session){ openAuth("signin"); say("Sign in before using Roulette.", {silentToast: true}); return; }
   currentUser = session.user;
+  if(!await kfEnsureFeaturePack(session.user))return;
   humilApplied = false;
   humilChosenType = null;
   humilSelecting = false;
@@ -3944,6 +4026,7 @@ async function startBloodblade(){
  var sess=await sb.auth.getSession(),session=sess.data&&sess.data.session;
  if(!session){openAuth("signin");say("Sign in before Bloodblade.",{silentToast:true});return;}
  currentUser=session.user;
+ if(!await kfEnsureFeaturePack(session.user))return;
  if(computerTimer){clearTimeout(computerTimer);computerTimer=null;}
  computerMode=false;document.body.classList.remove("computer-mode");
  humilApplied=false;humilChosenType=null;humilSelecting=false;
