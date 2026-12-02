@@ -8,6 +8,18 @@ const style=document.createElement("style");
 style.textContent=`
 .wc-availability{max-width:min(94vw,620px);max-height:85vh;overflow:auto;background:#18191b;color:#f6ead3;border:1px solid #d5b674;border-radius:12px;padding:1rem}.wc-availability::backdrop{background:#000a}.wc-slot-grid,.wc-proposals{display:flex;flex-wrap:wrap;gap:.45rem;margin:.75rem 0}.wc-slot-grid label,.wc-proposals span{padding:.35rem;border:1px solid #777;border-radius:.3rem}.wc-common{background:#195236!important;color:white!important}.wc-slot-grid input{width:auto}.wc-invite-notice[hidden]{display:none}
 
+#wcScheduledDialog{box-sizing:border-box;width:min(410px,calc(100% - 28px));max-height:88dvh;overflow:auto;margin:auto;padding:24px 20px 20px;text-align:center;background:radial-gradient(ellipse at 50% 0%,#343023 0%,#171c26 45%,#10141c 100%);color:#f3e8d1;border:1px solid #d5b674;border-radius:20px;box-shadow:0 20px 70px #000b}
+#wcScheduledDialog::backdrop{background:#05080dd9;backdrop-filter:blur(5px)}
+#wcScheduledDialog .wc-confirm-belt{display:block;width:min(200px,70%);height:auto;margin:8px auto 16px}
+#wcScheduledDialog .wc-confirm-kicker{display:block;color:#d5b674;font:700 10px/1.5 system-ui,sans-serif;letter-spacing:2px;text-transform:uppercase}
+#wcScheduledDialog h2{color:#f4d28c;font:700 clamp(20px,5vw,26px)/1.2 Georgia,serif;margin:8px 0 12px}
+#wcScheduledDialog .wc-confirm-copy{font-size:14px;line-height:1.55;color:#d7d4ca;margin:0 auto 18px}
+#wcScheduledDialog .wc-confirm-date{border:1px solid #8e754a;border-radius:12px;background:#d5b6740c;padding:15px 10px;margin:0 0 20px;display:grid;gap:7px}
+#wcScheduledDialog .wc-confirm-date small{font-size:11px;letter-spacing:.6px;color:#c7af78}
+#wcScheduledDialog .wc-confirm-date strong{font-size:20px;line-height:1.5;color:#f8da97;font-variant-numeric:tabular-nums}
+#wcScheduledDialog .wc-confirm-actions{display:grid;gap:9px}
+#wcScheduledDialog .wc-confirm-actions button{margin:0;width:100%;min-height:44px;border-radius:9px;font-size:13px}
+#wcScheduledDialog .wc-confirm-secondary{background:transparent;color:#e4c78c;border:1px solid #77674a}
 .wc-availability .wc-day-select{display:block;width:100%;box-sizing:border-box;padding:12px;border:1px solid #a68b57;border-radius:8px;background:#282c32;color:#f6ead3;font:inherit;min-height:44px}
 .wc-availability .wc-slot-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;max-height:42dvh;overflow-y:auto;padding:3px}
 .wc-availability .wc-time-slot{display:block;width:100%;min-height:44px;box-sizing:border-box;background:#292d34;color:#f6ead3;border:1px solid #71674e;border-radius:7px;padding:8px 3px;font:600 14px/1.2 inherit;font-family:inherit;font-size:14px;cursor:pointer;touch-action:manipulation;pointer-events:auto;-webkit-tap-highlight-color:transparent;font-variant-numeric:tabular-nums}
@@ -149,6 +161,20 @@ function invitation(e) {
  const key = e.id + uid;
  if (inviteLink && openedFor !== key) {openedFor = key;openAvailability();}
 }
+function showScheduledConfirmation(startsAt){
+ let modal=document.getElementById("wcScheduledDialog");
+ if(!modal){
+  modal=el("dialog");modal.id="wcScheduledDialog";modal.setAttribute("aria-labelledby","wcScheduledTitle");document.body.append(modal);
+  modal.addEventListener("click",ev=>{if(ev.target!==modal)return;const r=modal.getBoundingClientRect();if(ev.clientX<r.left||ev.clientX>r.right||ev.clientY<r.top||ev.clientY>r.bottom)modal.close();});
+ }
+ const title=el("h2","",tr("WORLD CHAMPIONSHIP SCHEDULED","زمان قهرمانی جهان قطعی شد"));title.id="wcScheduledTitle";
+ const when=el("div","wc-confirm-date");when.append(el("small","",tr("MATCH START · LOCAL TIME","شروع مسابقه · ساعت محلی")),el("strong","",slotLabel(startsAt)),el("small","",wcLocalZone()));
+ const actions=el("div","wc-confirm-actions");
+ const view=button(tr("VIEW EVENT","مشاهده رویداد"),async()=>{modal.close();if(typeof showPage==="function")showPage("home");await refresh(true);panel.scrollIntoView({behavior:"smooth",block:"start"});});
+ const close=button(tr("CLOSE","بستن"),()=>modal.close());close.classList.add("wc-confirm-secondary");actions.append(view,close);
+ modal.replaceChildren(image(belt,"wc-confirm-belt","Kingsfall championship belt"),el("small","wc-confirm-kicker",tr("KINGSFALL MAIN EVENT","رویداد اصلی کینگزفال")),title,el("p","wc-confirm-copy",tr("The championship match has been officially scheduled.","زمان مسابقه قهرمانی جهان به‌صورت رسمی تعیین شد.")),when,actions);
+ if(!modal.open)modal.showModal();
+}
 async function openAvailability() {
  const uid=userId(), cycle=event()?.id, request=++formRequest;
  picker.dataset.player=uid;picker.dataset.cycle=cycle;
@@ -184,7 +210,7 @@ async function openAvailability() {
    submitting=true;grid.querySelectorAll("button").forEach(b=>b.disabled=true);
    try{const result=await rpc("kf_wc_submit_availability_auto",{p_slots:[...selected].map(t=>new Date(t).toISOString()),p_preferred:preferred===null?null:new Date(preferred).toISOString()});
     if(request!==formRequest)return;
-    if(result?.scheduled){picker.close();await refresh(true);alert(tr("Championship scheduled: ","زمان فینال قطعی شد: ")+slotLabel(result.starts_at));return;}
+    if(result?.scheduled){picker.close();showScheduledConfirmation(result.starts_at);await refresh(true);return;}
     await refreshOpponent();if(request===formRequest)saved.textContent=tr("Your availability is saved.","زمان‌های شما ثبت شد.");
    }finally{submitting=false;grid.querySelectorAll("button").forEach(b=>b.disabled=false);}
   }
