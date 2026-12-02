@@ -10,7 +10,35 @@ style.textContent=`
 #kfWc{background:linear-gradient(145deg,#535b65,#343b44);border:1px solid #d5b674;border-radius:16px;margin:12px 0;padding:16px;text-align:center;color:#f6ead3;box-shadow:0 6px 24px #0005}
 /* Only replace Home content while the authoritative event is live. Keep the
    normal DOM mounted, so its listeners and state survive automatic restoration. */
-body:not(.game-focus) #pageHome.kf-wc-event-home > :not(#kfWc){display:none!important}
+body:not(.game-focus) #pageHome.kf-wc-event-home > :not(#kfChampionPair){display:none!important}
+#kfChampionPair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:stretch}
+#kfChampionPair > #kfWc{grid-column:1;min-width:0;box-sizing:border-box}
+#kfChampionPair > #championBanner{grid-column:2;min-width:0;box-sizing:border-box}
+body.game-focus #kfChampionPair{display:none!important}
+#pageHome.kf-wc-event-home #kfChampionPair{display:block}
+#pageHome.kf-wc-event-home #championBanner{display:none!important}
+#pageHome:not(.kf-wc-event-home) #kfChampionPair > #kfWc:not([hidden]),
+#pageHome:not(.kf-wc-event-home) #kfChampionPair > #championBanner.show{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;margin:8px 0;padding:9px 5px;gap:4px;min-height:132px;border-radius:12px}
+#pageHome:not(.kf-wc-event-home) #kfWc .wc-kicker{display:none}
+#pageHome:not(.kf-wc-event-home) #kfWc h2{font-size:clamp(11px,3vw,16px);line-height:1.2;letter-spacing:0;margin:0;overflow-wrap:anywhere}
+#pageHome:not(.kf-wc-event-home) #kfWc .wc-belt{width:min(106px,76%);margin:2px auto}
+#pageHome:not(.kf-wc-event-home) #kfWc .wc-players{width:100%;margin:0;gap:3px}
+#pageHome:not(.kf-wc-event-home) #kfWc .wc-player img{width:36px;height:36px}
+#pageHome:not(.kf-wc-event-home) #kfWc .wc-player strong{font-size:clamp(10px,2.7vw,13px);line-height:1.2}
+#pageHome:not(.kf-wc-event-home) #kfWc .wc-player small{font-size:9px}
+#pageHome:not(.kf-wc-event-home) #kfWc .wc-vs{font-size:11px}
+#pageHome:not(.kf-wc-event-home) #kfWc p{margin:0;font-size:11px;overflow-wrap:anywhere}
+#pageHome:not(.kf-wc-event-home) #kfWc .wc-clock{width:100%;gap:2px;margin:2px 0}
+#pageHome:not(.kf-wc-event-home) #kfWc .wc-clock div{min-width:0;padding:4px 1px}
+#pageHome:not(.kf-wc-event-home) #kfWc .wc-clock strong{font-size:14px}
+#pageHome:not(.kf-wc-event-home) #kfWc .wc-clock small{font-size:7px}
+#pageHome:not(.kf-wc-event-home) #kfWc .wc-btn{max-width:100%;font-size:11px;line-height:1.2;padding:7px 5px;margin:2px 0;white-space:normal;overflow-wrap:anywhere}
+#pageHome:not(.kf-wc-event-home) #championBanner .champion-trophy{font-size:27px}
+#pageHome:not(.kf-wc-event-home) #championBanner img{width:36px;height:36px}
+#pageHome:not(.kf-wc-event-home) #championBanner .champion-info{flex:0 1 auto;width:100%}
+#pageHome:not(.kf-wc-event-home) #championBanner .champion-label{font-size:10px;line-height:1.2;letter-spacing:.3px}
+#pageHome:not(.kf-wc-event-home) #championBanner .champion-name{font-size:clamp(10px,2.7vw,13px);line-height:1.2;white-space:normal;overflow-wrap:anywhere}
+#pageHome:not(.kf-wc-event-home) #championBanner .champion-sub{font-size:10px;line-height:1.2}
 #pageHome.kf-wc-event-home.active{min-height:calc(100vh - 150px);min-height:calc(100dvh - 150px)}
 #pageHome.kf-wc-event-home #kfWc{box-sizing:border-box;min-height:calc(100vh - 150px);min-height:calc(100dvh - 150px);width:100%;margin:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:clamp(16px,4vw,36px);background:radial-gradient(ellipse at 50% 20%,#68717d 0%,#454e59 46%,#343b44 100%)}
 #pageHome.kf-wc-event-home #kfWc .wc-players{width:min(100%,680px);direction:ltr;gap:clamp(10px,4vw,42px)}
@@ -40,7 +68,10 @@ body:not(.game-focus) #pageHome.kf-wc-event-home > :not(#kfWc){display:none!impo
 .wc-audit-card{border:1px solid #9a8b70;border-radius:8px;padding:10px;margin:8px 0;overflow-wrap:anywhere}.wc-audit-card p{margin:6px 0}.wc-dq{display:block;color:#ffb5ab;font-weight:800;font-size:12px}.wc-audit-wait{color:#efce87;font-size:12px;font-weight:700}
 `;
 document.head.appendChild(style);
-const panel=document.createElement("section");panel.id="kfWc";panel.hidden=true;host.prepend(panel);
+const pair=document.createElement("div");pair.id="kfChampionPair";host.prepend(pair);
+const panel=document.createElement("section");panel.id="kfWc";panel.hidden=true;pair.append(panel);
+const regularChampion=document.getElementById("championBanner");
+if(regularChampion)pair.append(regularChampion);
 const dialog=document.createElement("div");dialog.id="kfWcDialog";dialog.hidden=true;dialog.setAttribute("role","dialog");dialog.setAttribute("aria-modal","true");dialog.setAttribute("aria-label","Championship contenders");document.body.appendChild(dialog);
 const adminCard=document.createElement("details");adminCard.id="kfWcAdmin";adminCard.hidden=true;admin.appendChild(adminCard);
 let state=null,offset=0,busy=false,failures=0,timer=null,lastFetch=0,requestUser=null;
