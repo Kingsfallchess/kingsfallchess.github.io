@@ -18,12 +18,12 @@ function mount(){
  #kfWcWatch .wc-watch-player{padding:8px 0;font-weight:bold;overflow-wrap:anywhere}
  #kfWcWatch .wc-watch-clock{flex:none;padding:6px 12px;border-radius:6px;background:#454e59;border:1px solid #9a8b70;font-size:20px;font-variant-numeric:tabular-nums;direction:ltr}
  #kfWcWatch .wc-watch-clock.running{background:#dec48a;color:#343b44;border-color:#ffe0a2}
- #kfWcWatch .wc-watch-board{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));aspect-ratio:1;direction:ltr;border:3px solid #404650;border-radius:5px;overflow:hidden}
- #kfWcWatch .wc-watch-cell{position:relative;display:grid;place-items:center;min-width:0;min-height:0;pointer-events:none}
+ #kfWcWatch .wc-watch-board{box-sizing:border-box;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));width:100%;height:auto;aspect-ratio:1 / 1;min-width:0;min-height:0;gap:0;direction:ltr;border:3px solid #404650;border-radius:5px;overflow:hidden}
+ #kfWcWatch .wc-watch-cell{box-sizing:border-box;position:relative;display:block;width:100%;height:100%;min-width:0;min-height:0;margin:0;padding:0;overflow:hidden;pointer-events:none}
  #kfWcWatch .wc-watch-cell.light{background:linear-gradient(135deg,#dec48a,#cfaf70)}
  #kfWcWatch .wc-watch-cell.dark{background:linear-gradient(135deg,#68717d,#58616d)}
- #kfWcWatch .wc-watch-cell svg{width:94%;height:94%;display:block}
- #kfWcWatch .wc-watch-cell small{position:absolute;font-size:9px;line-height:1;font-weight:bold;color:#343b44}
+ #kfWcWatch .wc-watch-cell>svg.piece{position:absolute;inset:3%;width:94%;height:94%;max-width:94%;max-height:94%;min-width:0;min-height:0;display:block;margin:0;object-fit:contain;pointer-events:none}
+ #kfWcWatch .wc-watch-cell small{position:absolute;z-index:1;margin:0;padding:0;font-size:clamp(7px,2vw,9px);line-height:1;font-weight:bold;color:#343b44;pointer-events:none}
  #kfWcWatch .wc-watch-cell.dark small{color:#f5dc9a}
  #kfWcWatch .wc-watch-caption{text-align:center;margin:8px 0;color:#ffe0a2;font-weight:bold}
  #kfWcWatch .wc-watch-status{font-size:11px;color:#d0d4da;text-align:center}
