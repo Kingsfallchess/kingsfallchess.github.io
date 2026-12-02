@@ -1,13 +1,24 @@
 -- Install after staging-foundation.sql and game-integration.sql.
 begin;
 -- Half-open reserved interval: 15 minutes before, 75 minutes after.
+-- Same reservation source for scheduling, validation and the league UI.
+-- During a live overrun, reserve through the next half-hour cell; the
+-- rolling end is stable between half-hour boundaries. Completed overruns
+-- retain their actual end for rejecting historical overlaps.
+create function kf_wc.reserved_windows()
+returns table(block_start timestamptz,block_end timestamptz)
+language sql stable set search_path='' as $$
+ select c.starts_at-interval '15 minutes',
+ greatest(c.starts_at+interval '75 minutes',
+   case when c.status='live' then
+      to_timestamp(ceil(extract(epoch from statement_timestamp())/1800)*1800)+interval '30 minutes'
+   else h.recorded_at end)
+ from kf_wc.cycles c left join kf_wc.belt_history h on h.cycle_id=c.id
+ where c.status in ('scheduled','live','completed') and c.starts_at is not null
+$$;
 create function kf_wc.overlaps_reserved(a timestamptz,b timestamptz) returns boolean
 language sql stable set search_path='' as $$
- select exists(select 1 from kf_wc.cycles c where c.status in ('scheduled','live','completed')
- and c.starts_at is not null and a < c.starts_at+interval '75 minutes'
- and b > c.starts_at-interval '15 minutes')
- or exists(select 1 from kf_wc.cycles c where c.status='live'
- and c.starts_at is not null and b>c.starts_at-interval '15 minutes' and a<=now())
+ select exists(select 1 from kf_wc.reserved_windows() w where a<w.block_end and b>w.block_start)
 $$;
 
 -- Strip reserved half-hour cells from older selections and the worker feed.
@@ -134,7 +145,7 @@ begin
     'mode',me.mode,
     'style',me.style,
     'windows',kf_wc.league_safe_windows(me.windows),
-    'championship_blocks',coalesce((select jsonb_agg(jsonb_build_object('start',starts_at-interval '15 minutes','end',starts_at+interval '75 minutes')) from kf_wc.cycles where status in ('scheduled','live','completed') and starts_at+interval '75 minutes'>now()),'[]'::jsonb),
+    'championship_blocks',coalesce((select jsonb_agg(jsonb_build_object('start',block_start,'end',block_end) order by block_start) from kf_wc.reserved_windows() where block_end>now()),'[]'::jsonb),
     'expelled',me.expelled_at is not null,
     'second_chance',case when kf_league.second_eligible(g.id,me.user_id,g.round_no) and not g.finished then jsonb_build_object(
       'day',g.round_no,'closes',cutoff-interval '30 minutes','end',cutoff,
@@ -222,5 +233,51 @@ AS $function$
     false
   )
 $function$;
+CREATE OR REPLACE FUNCTION kf_league.tick()
+ RETURNS void
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+declare g kf_league.groups; f kf_league.fixtures; k uuid;
+begin
+ -- Match the lock order of all other league scheduling writers.
+ if not pg_try_advisory_xact_lock(72941027) then return; end if;
+ for g in select * from kf_league.groups where not finished and deadline+round_no*interval '24 hours'<=now()
+ and (retry_at is null or retry_at<=now()) for update skip locked loop
+ if g.round_no<18 then
+   perform kf_league.expel_missing(g.id);
+   if (select count(*) from kf_league.members where group_id=g.id and expelled_at is null)<2 or (not exists(select 1 from kf_league.valid_fixtures where gid=g.id and state in ('scheduled','playing')) and (select count(*) from kf_league.valid_fixtures where gid=g.id and state in ('won','draw')) >= (select count(*)*(count(*)-1) from kf_league.members where group_id=g.id and expelled_at is null)) then
+     update kf_league.groups set round_no=18,ticket=null,retry_at=null where id=g.id;
+     g.round_no:=18;
+   end if;
+ end if;
+ if g.round_no<18 then
+ k:=gen_random_uuid();
+ update kf_league.groups set ticket=k,retry_at=now()+interval '2 minutes' where id=g.id;
+ perform net.http_post(url:='https://pjurtwipcrwzyofrbqkb.supabase.co/functions/v1/kf-league-schedule',body:=jsonb_build_object('key',k),headers:=jsonb_build_object('Content-Type','application/json','x-kf-worker-proof',kf_league.worker_signature('schedule',k)),timeout_milliseconds:=20000);
+ elsif not exists(select 1 from kf_league.fixtures where gid=g.id and state in('scheduled','playing')) then
+ insert into kf_league.final_table(gid,player,name,points,place,next_level,expelled) select g.id,r.player,r.name,r.points,r.place,greatest(1,m.entry_level+case when r.place<=5 then 1 else -1 end),false from kf_league.ranks(g.id) r join kf_league.members m on m.group_id=g.id and m.user_id=r.player;
+ insert into kf_league.final_table(gid,player,name,points,place,next_level,expelled) select g.id,m.user_id,coalesce(u.raw_user_meta_data->>'username','Player'),0,(select count(*) from kf_league.members where group_id=g.id and expelled_at is null)+row_number() over(order by m.lot),greatest(1,m.entry_level-1),true from kf_league.members m join auth.users u on u.id=m.user_id where m.group_id=g.id and m.expelled_at is not null;
+ insert into kf_league.levels(user_id,level) select player,next_level from kf_league.final_table where gid=g.id
+ on conflict(user_id) do update set level=excluded.level;
+ update kf_league.groups set finished=true,finished_at=clock_timestamp() where id=g.id;
+ end if;
+ end loop;
+ for f in select * from kf_league.fixtures where state='scheduled' and starts<=now() order by starts for update skip locked loop
+ -- Do not start or expire any scheduled fixture during the actual blackout.
+ if kf_wc.window_locked() then exit; end if;
+ if f.starts < now()-interval '2 minutes' then update kf_league.fixtures set state='cancelled' where id=f.id; continue; end if;
+ insert into public.kf_games(id,white_id,black_id,white_username,black_username,white_avatar,black_avatar,white_wins,black_wins,status,is_roulette,is_bloodblade)
+ select f.id,a.id,b.id,coalesce(a.raw_user_meta_data->>'username','Player'),coalesce(b.raw_user_meta_data->>'username','Player'),
+ a.raw_user_meta_data->>'avatar_url',b.raw_user_meta_data->>'avatar_url',coalesce(sa.wins,0),coalesce(sb.wins,0),'active',f.mode='roulette',f.mode='bloodblade'
+ from auth.users a join auth.users b on b.id=f.guest left join public.kf_player_stats sa on sa.user_id=a.id left join public.kf_player_stats sb on sb.user_id=b.id where a.id=f.host;
+ update kf_league.fixtures set state=case when exists(select 1 from public.kf_games where id=f.id) then 'playing' else 'cancelled' end where id=f.id;
+ end loop;
+ update public.kf_games game set status='cancelled',completed_at=now(),updated_at=now() from kf_league.fixtures stale
+ where game.id=stale.id and stale.mode='roulette' and stale.state='playing' and game.status='active' and game.roulette_opening_applied_at is null and game.created_at<now()-interval '1 minute';
+end $function$;
+
+revoke all on function kf_wc.reserved_windows() from public,anon,authenticated;
 revoke all on function kf_wc.overlaps_reserved(timestamptz,timestamptz),kf_wc.league_safe_windows(jsonb),kf_wc.guard_league_fixture() from public,anon,authenticated;
 commit;
