@@ -1962,6 +1962,7 @@ body.kf-wc-title #gfsTopHumil,body.kf-wc-title #gfsBotHumil{display:none!importa
       <div id="vipColorChoices" class="vip-choices" role="group" aria-label="Chess piece colors"></div>
       <h3>Live preview</h3>
       <div id="vipPreviewBoard" class="vip-preview-board" aria-label="Preview of selected pieces and board theme"></div>
+      <p id="vipSubscriptionStatus" style="text-align:center;color:var(--gold2);margin:16px 0 0" role="status" aria-live="polite"></p>
       <div class="vip-studio-actions"><button class="btn gold" id="vipApply" type="button">Apply my style</button><button class="btn" id="vipReset" type="button">Reset to default</button></div>
       <p class="vip-studio-note">Choices are saved on this device only. They affect appearance, not moves, clocks, or match results.</p>
       </div>
@@ -2302,6 +2303,14 @@ body.kf-wc-title #gfsTopHumil,body.kf-wc-title #gfsBotHumil{display:none!importa
     <div class="switch" id="authForgotWrap"><button type="button" id="authForgot">Forgot password?</button></div>
   </form>
 </div>
+<dialog id="vipThemeDialog" aria-labelledby="vipThemeTitle" style="max-width:380px;color:var(--text);border:1px solid var(--gold);text-align:center;padding:24px">
+  <h2 id="vipThemeTitle" style="color:var(--gold2);margin:0 0 12px"></h2>
+  <p id="vipThemeMessage" style="line-height:1.6"></p>
+  <p id="vipThemeBalance" style="color:var(--gold2);font-weight:700"></p>
+  <p id="vipThemeError" role="alert" style="color:#ffb4a9;line-height:1.5"></p>
+  <button class="btn gold" id="vipThemePay" type="button" style="width:100%;margin-bottom:10px">Pay 5 Tokens</button>
+  <button class="btn" id="vipThemeCancel" type="button" style="width:100%">Cancel</button>
+</dialog>
 <dialog id="tokenShopDialog" aria-labelledby="tokenShopTitle">
   <div class="token-shop-content">
     <h2 id="tokenShopTitle">Buy Tokens</h2>
@@ -2814,7 +2823,7 @@ async function startKingsfall(){
     }
   }
   window.Chess = KingsfallChess;
-  const kingsfallChunks = ["assets/core-start.js","assets/vip.js?v=8485d828","assets/core-game.js?v=d52a6a80","assets/analysis.js?v=c4a3fd5","assets/core-final.js?v=f1dd2f22","assets/chat.js","assets/i18n.js?v=233d9c07"];
+  const kingsfallChunks = ["assets/core-start.js","assets/vip.js?v=theme-pay-20261202","assets/core-game.js?v=theme-pay-20261202","assets/analysis.js?v=c4a3fd5","assets/core-final.js?v=f1dd2f22","assets/chat.js","assets/i18n.js?v=233d9c07"];
   for(const source of kingsfallChunks) await loadScript(source);
   await loadScript("assets/world-championship-watch.js?v=2ff237f2").catch(console.warn);
   await loadScript("assets/world-championship.js?v=801640b2").catch(console.warn);

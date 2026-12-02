@@ -1,7 +1,7 @@
 "use strict";
 $("navVip").onclick = function(){ showPage("vip"); window.scrollTo(0,0); };
 
-/* ===== VIP STYLE STUDIO (client-side preview, no paid access yet) ===== */
+/* ===== THEME STUDIO (preview free, apply with verified monthly access) ===== */
 var vipBoardThemes = [
   {id:"default",name:"Classic",light:"#f0dfc6",dark:"#7a5745"},
   {id:"emerald",name:"Emerald",light:"#d9edcc",dark:"#34836c"},
@@ -107,7 +107,7 @@ function vipInit(){
   vipSelectedPiece=vipPieceStyles.some(function(t){return t.id===oldPiece;})?oldPiece:"classic";
   var priorColor=(oldPiece==="royal"||oldPiece==="neon")?oldPiece:"standard";
   vipSelectedColor=vipGetSaved("kf_vip_piece_color",vipPieceColors,priorColor);
-  vipApplyAppearance(vipSelectedBoard,vipSelectedPiece,vipSelectedColor);
+  vipApplyAppearance('default','classic','standard');
   vipRenderStudio();
 }
 
@@ -150,15 +150,83 @@ closeLeagueWhenAway.observe($("pageHome"), {attributes:true, attributeFilter:["c
 closeLeagueWhenAway.observe(document.body, {attributes:true, attributeFilter:["class"]});
 
 $("vipBack").onclick=function(){showPage("honors");};
-$("vipApply").onclick=function(){
-  vipApplyAppearance(vipSelectedBoard,vipSelectedPiece,vipSelectedColor);
+var vipPurchaseBusy=false, vipPendingPurchase=null;
+function vipPaintSubscription(data){
+  var status=$("vipSubscriptionStatus");
+  if(!status)return;
+  status.textContent=data?.active
+    ? (data.remaining_ms===null
+      ? vipText("Your themes subscription is active.","اشتراک تم‌های شما فعال است.")
+      : vipText("Themes subscription: "+Math.max(1,Math.ceil(data.remaining_ms/86400000))+" days remaining.","اشتراک تم‌ها: "+Math.max(1,Math.ceil(data.remaining_ms/86400000))+" روز باقی مانده"))
+    : vipText("Unlock all themes for one month · 5 Tokens","فعال‌سازی تمام تم‌ها برای یک ماه · ۵ توکن");
+}
+function vipSaveAppearance(choice){
+  vipApplyAppearance(choice.board,choice.piece,choice.color);
   try{
-    localStorage.setItem("kf_vip_board",vipSelectedBoard);
-    localStorage.setItem("kf_vip_piece",vipSelectedPiece);
-    localStorage.setItem("kf_vip_piece_color",vipSelectedColor);
+    localStorage.setItem("kf_vip_board",choice.board);
+    localStorage.setItem("kf_vip_piece",choice.piece);
+    localStorage.setItem("kf_vip_piece_color",choice.color);
   }catch(e){}
-  toast("Your board, piece shape and colors have been updated.","info");
+  toast(vipText("Your style has been updated.","تم و ظاهر مهره‌ها ذخیره شد."),"info");
+}
+function vipSetPurchaseBusy(busy){
+  vipPurchaseBusy=busy;
+  $("vipApply").disabled=busy;
+  $("vipThemePay").disabled=busy;
+  $("vipThemeCancel").disabled=busy;
+}
+function vipOpenPurchase(data,choice,userId){
+  vipPendingPurchase={choice:choice,userId:userId,request:crypto.randomUUID()};
+  $("vipThemeTitle").textContent=vipText("Unlock all themes","فعال‌سازی تمام تم‌ها");
+  $("vipThemeMessage").textContent=vipText("To apply your style, pay 5 Tokens for one month of access to all themes, piece shapes and colors.","برای تأیید تم انتخابی، باید ۵ توکن برای اشتراک یک‌ماهه تمام تم‌ها، شکل و رنگ مهره‌ها پرداخت کنید.");
+  $("vipThemeBalance").textContent=vipText("Your balance: "+data.balance+" Tokens","موجودی شما: "+data.balance+" توکن");
+  $("vipThemeError").textContent="";
+  $("vipThemePay").textContent=vipText("Pay 5 Tokens","پرداخت ۵ توکن");
+  $("vipThemeCancel").textContent=vipText("Cancel","انصراف");
+  if(!$("vipThemeDialog").open)$("vipThemeDialog").showModal();
+}
+$("vipApply").onclick=async function(){
+  if(vipPurchaseBusy)return;
+  var user=currentUser;
+  if(!user||user.is_anonymous){
+    toast(vipText("Sign in to unlock all themes for one month for 5 Tokens.","برای خرید اشتراک یک‌ماهه تم‌ها با ۵ توکن وارد حساب شوید."),"info");
+    openAuth("signin");return;
+  }
+  var choice={board:vipSelectedBoard,piece:vipSelectedPiece,color:vipSelectedColor};
+  vipSetPurchaseBusy(true);
+  try{
+    var r=await sb.rpc("kf_monthly_vip",{activate:false});
+    if(currentUser?.id!==user.id||!$("pageVip").classList.contains("active"))return;
+    if(r.error||typeof r.data?.active!=="boolean")throw r.error||Error();
+    vipPaintSubscription(r.data);
+    if(r.data.active){vipSaveAppearance(choice);return;}
+    vipOpenPurchase(r.data,choice,user.id);
+  }catch(e){toast(vipText("Could not verify your subscription. Please try again.","بررسی اشتراک ممکن نشد. دوباره تلاش کنید."),"error");}
+  finally{vipSetPurchaseBusy(false);}
 };
+$("vipThemePay").onclick=async function(){
+  var pending=vipPendingPurchase;
+  if(vipPurchaseBusy||!pending||currentUser?.id!==pending.userId)return;
+  vipSetPurchaseBusy(true);
+  $("vipThemeError").textContent="";
+  try{
+    var r=await sb.rpc("kf_buy_monthly_themes",{p_request:pending.request});
+    if(currentUser?.id!==pending.userId||vipPendingPurchase!==pending)return;
+    if(r.error)throw r.error;
+    if(r.data?.active!==true)throw Error("Subscription not active");
+    vipPaintSubscription(r.data);
+    $("vipThemeDialog").close();
+    vipSaveAppearance(pending.choice);
+    vipScheduleExpiry(r.data,pending.userId);
+  }catch(e){
+    $("vipThemeError").textContent=/insufficient tokens/i.test(e?.message||"")
+      ? vipText("Not enough Tokens. Buy Tokens and try again.","توکن کافی ندارید. توکن بخرید و دوباره تلاش کنید.")
+      : vipText("Could not confirm payment. Please retry.","تأیید پرداخت ممکن نشد. دوباره تلاش کنید.");
+  }finally{vipSetPurchaseBusy(false);}
+};
+$("vipThemeCancel").onclick=function(){if(!vipPurchaseBusy)$("vipThemeDialog").close();};
+$("vipThemeDialog").addEventListener("cancel",function(e){if(vipPurchaseBusy)e.preventDefault();});
+$("vipThemeDialog").addEventListener("close",function(){vipPendingPurchase=null;});
 $("vipReset").onclick=function(){
   vipSelectedBoard="default";vipSelectedPiece="classic";vipSelectedColor="standard";
   vipApplyAppearance(vipSelectedBoard,vipSelectedPiece,vipSelectedColor);

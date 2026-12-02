@@ -24,73 +24,72 @@ var vipExpiryTimer;
 function vipText(en, fa){
   return window.kfGetLanguage?.() === "fa" ? fa : en;
 }
-function showVipOffer(){
-  vipSessionId = currentUser?.id || null;
-  $("vipOfferTitle").textContent = vipText("One-month VIP subscription", "اشتراک یک‌ماههٔ VIP");
-  const country = currentUser?.user_metadata?.registration_country;
-  $("vipOfferPrice").textContent = kfIsCountryCode(country)
-    ? (country === "IR" ? "0 تومن" : "0$")
-    : "0";
-  $("vipActivate").textContent = vipText("Activate one month of VIP", "فعال‌سازی اشتراک یک‌ماهه");
-  $("vipActivate").disabled = false;
-  $("vipOfferBack").textContent = vipText("Back", "بازگشت");
-  displayPage("vipOffer");
+function vipScheduleExpiry(data,userId){
+  clearTimeout(vipExpiryTimer);
+  if(!data?.active||data.remaining_ms===null)return;
+  vipExpiryTimer=setTimeout(function(){
+    if(currentUser?.id!==userId)return;
+    refreshThemeAppearance(currentUser);
+    if($("pageVip").classList.contains("active"))openVerifiedVipPage(++vipNavigationVersion);
+  },Math.min(2147483647,Math.max(50,Number(data.remaining_ms)+100)));
 }
-async function openVerifiedVipPage(request, activate = false){
-  const playerId = currentUser?.id;
-  if (!playerId || currentUser.is_anonymous) {
-    if (activate) openAuth("signin");
-    else showVipOffer();
-    return;
+var vipAuthVersion=0;
+async function refreshThemeAppearance(user){
+  const revision=++vipAuthVersion;
+  if(!user||user.is_anonymous){
+    clearTimeout(vipExpiryTimer);vipApplyAppearance("default","classic","standard");return;
   }
-  const started = performance.now();
-  try {
-    const {data,error} = await sb.rpc("kf_monthly_vip", {activate});
-    if (request !== vipNavigationVersion || playerId !== currentUser?.id) return;
-    if (error || typeof data?.active !== "boolean") throw Error();
-    if (!data.active) { showVipOffer(); return; }
-    vipSessionId = playerId;
-    displayPage("vip");
-    if (data.remaining_ms !== null) {
-      const delay = Math.max(0, data.remaining_ms - (performance.now() - started));
-      vipExpiryTimer = setTimeout(function(){
-        showPage("home");
-        showPage("vip");
-      }, Math.min(2147483647, delay));
+  try{
+    const {data,error}=await sb.rpc("kf_monthly_vip",{activate:false});
+    if(revision!==vipAuthVersion)return;
+    if(error||typeof data?.active!=="boolean")throw Error();
+    if(data.active){
+      vipApplyAppearance(vipGetSaved("kf_vip_board",vipBoardThemes,"default"),vipGetSaved("kf_vip_piece",vipPieceStyles,"classic"),vipGetSaved("kf_vip_piece_color",vipPieceColors,"standard"));
+      vipScheduleExpiry(data,user.id);
+    }else{
+      clearTimeout(vipExpiryTimer);vipApplyAppearance("default","classic","standard");
     }
-    if (activate) toast(vipText("Your VIP subscription is active.", "اشتراک VIP شما فعال شد."), "info");
-  } catch {
-    if (request === vipNavigationVersion) toast(vipText("Could not verify your subscription. Please try again.", "بررسی اشتراک ممکن نشد. دوباره تلاش کنید."), "error");
-  } finally {
-    if (request === vipNavigationVersion && $("vipActivate")) $("vipActivate").disabled = false;
+    if($("pageVip").classList.contains("active"))vipPaintSubscription(data);
+  }catch(e){if(revision===vipAuthVersion)vipApplyAppearance("default","classic","standard");}
+}
+async function openVerifiedVipPage(request){
+  const user=currentUser;
+  vipSessionId=user?.id||null;
+  displayPage("vip");
+  vipPaintSubscription(null);
+  if(!user||user.is_anonymous)return;
+  try{
+    const {data,error}=await sb.rpc("kf_monthly_vip",{activate:false});
+    if(request!==vipNavigationVersion||user.id!==currentUser?.id)return;
+    if(error||typeof data?.active!=="boolean")throw Error();
+    vipPaintSubscription(data);
+    if(data.active)vipScheduleExpiry(data,user.id);
+  }catch(e){
+    if(request===vipNavigationVersion)toast(vipText("Could not verify your subscription. Please try again.","بررسی اشتراک ممکن نشد. دوباره تلاش کنید."),"error");
   }
 }
-if ($("vipActivate")) {
-  $("vipActivate").onclick = function(){
-    if (!currentUser || currentUser.is_anonymous) { openAuth("signin"); return; }
-    this.disabled = true;
-    openVerifiedVipPage(++vipNavigationVersion, true);
-  };
-  $("vipOfferBack").onclick = function(){ showPage("honors"); };
+if($("vipActivate")){
+  $("vipActivate").onclick=function(){showPage("vip");};
+  $("vipOfferBack").onclick=function(){showPage("honors");};
 }
-sb?.auth.onAuthStateChange(function(event, session){
-  if (event === "SIGNED_OUT" || (vipSessionId && session?.user?.id !== vipSessionId)) {
-    ++vipNavigationVersion;
-    vipSessionId = null;
-    if ($("pageVip").classList.contains("active") || $("pageVipOffer")?.classList.contains("active")) showPage("home");
+sb?.auth.onAuthStateChange(function(event,session){
+  const user=session?.user||null;
+  if(event==="SIGNED_OUT"||(vipSessionId&&user?.id!==vipSessionId)){
+    ++vipNavigationVersion;vipSessionId=null;
+    if($("vipThemeDialog").open)$("vipThemeDialog").close();
+    if($("pageVip").classList.contains("active")||$("pageVipOffer")?.classList.contains("active"))showPage("home");
+  }
+  if(event==="INITIAL_SESSION"||event==="SIGNED_IN"||event==="SIGNED_OUT"||event==="TOKEN_REFRESHED"){
+    setTimeout(function(){refreshThemeAppearance(user);},0);
   }
 });
-document.addEventListener("visibilitychange", function(){
-  if (!document.hidden && $("pageVip").classList.contains("active")) {
-    showPage("home");
-    showPage("vip");
-  }
+document.addEventListener("visibilitychange",function(){
+  if(!document.hidden&&$("pageVip").classList.contains("active"))openVerifiedVipPage(++vipNavigationVersion);
 });
 function showPage(name){
-  const request = ++vipNavigationVersion;
-  clearTimeout(vipExpiryTimer);
-  if (name === "vip") return openVerifiedVipPage(request);
-  vipSessionId = null;
+  const request=++vipNavigationVersion;
+  if(name==="vip"||name==="vipOffer")return openVerifiedVipPage(request);
+  vipSessionId=null;
   displayPage(name);
 }
 function displayPage(name){
