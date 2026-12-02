@@ -655,8 +655,13 @@ $("signOut").onclick = async function(){
       !confirm("Exit Guest? This temporary account cannot be recovered after signing out."))return;
   var res = await sb.auth.signOut();
   if(res.error){
+    if($("profileDialog").open){
+      $("profileMessage").textContent = res.error.message;
+      $("profileMessage").classList.add("error");
+    }
     say(res.error.message, {error: true});
   } else {
+    if($("profileDialog").open) $("profileDialog").close();
     await leaveOnlineState();
     await updateAuth();
     autoJoinChecked = false;
