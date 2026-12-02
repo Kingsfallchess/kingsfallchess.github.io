@@ -6,6 +6,8 @@ const host=document.getElementById("pageHome"), honors=document.querySelector("#
 if(!host||!honors||!admin)return;
 const style=document.createElement("style");
 style.textContent=`
+.wc-availability{max-width:min(94vw,620px);max-height:85vh;overflow:auto;background:#18191b;color:#f6ead3;border:1px solid #d5b674;border-radius:12px;padding:1rem}.wc-availability::backdrop{background:#000a}.wc-slot-grid,.wc-proposals{display:flex;flex-wrap:wrap;gap:.45rem;margin:.75rem 0}.wc-slot-grid label,.wc-proposals span{padding:.35rem;border:1px solid #777;border-radius:.3rem}.wc-common{background:#195236!important;color:white!important}.wc-slot-grid input{width:auto}.wc-invite-notice[hidden]{display:none}
+
 #kfWc[hidden],#kfWcHonors[hidden],#kfWcAdmin[hidden],#kfWcDialog[hidden],.kf-wc-hidden{display:none!important}
 #kfWc{box-sizing:border-box;background:linear-gradient(145deg,#535b65,#343b44);border:1px solid #d5b674;border-radius:16px;margin:12px 0;padding:16px;text-align:center;color:#f6ead3;box-shadow:0 6px 24px #0005}
 /* Only replace Home content while the authoritative event is live. Keep the
@@ -95,6 +97,93 @@ async function refresh(force=false){
 function registrationRemaining(e){return Math.max(0,Math.ceil((Date.parse(e?.registration_closes_at)-serverNow())/1000))||0}
 function registrationClock(e){const n=registrationRemaining(e);return [Math.floor(n/3600),Math.floor(n/60)%60,n%60].map(v=>String(v).padStart(2,"0")).join(":")}
 function countdown(){const reg=panel.querySelector(".wc-registration-clock"),re=event();if(reg&&re?.status==="registration"){reg.textContent=registrationClock(re);if(registrationRemaining(re)===0){panel.querySelector(".wc-register-button")?.setAttribute("disabled","");refresh()}}const next=panel.querySelector(".wc-break-clock"),s0=publicTitle();if(next&&s0?.ready_at){const n=Math.max(0,Math.ceil((Date.parse(s0.ready_at)-serverNow())/1000));const vals=[Math.floor(n/60),n%60];next.querySelectorAll("strong").forEach((el,i)=>el.textContent=String(vals[i]).padStart(2,"0"));}const e=event(),clock=panel.querySelector(".wc-start-clock");if(!clock||!e?.starts_at)return;const s=Math.max(0,Math.ceil((Date.parse(e.starts_at)-serverNow())/1000));const vals=[Math.floor(s/86400),Math.floor(s/3600)%24,Math.floor(s/60)%60,s%60];clock.querySelectorAll("strong").forEach((n,i)=>n.textContent=String(vals[i]).padStart(2,"0"));if(s===0&&e.status==="scheduled")refresh()}
+const slotStep = 30 * 60000;
+const inviteLink = new URL(location.href).searchParams.get("wc_availability") === "1";
+let openedFor = "", formRequest = 0;
+const inviteNotice = el("p", "wc-invite-notice");
+inviteNotice.hidden = true;
+host.prepend(inviteNotice);
+const picker = el("dialog", "wc-availability");
+picker.setAttribute("aria-label", "Championship availability");
+document.body.append(picker);
+picker.addEventListener("close", () => { formRequest++; });
+const slotLabel = t => new Date(t).toLocaleString(undefined, {dateStyle:"medium",timeStyle:"short", timeZoneName:undefined});
+const timeLabel = t => new Date(t).toLocaleTimeString(undefined,{hour:"2-digit",minute:"2-digit",timeZoneName:"short"});
+function invitation(e) {
+ const uid = userId();
+ const eligible = !!uid && e?.status === "challenger_ready" && [e.champion?.id,e.challenger?.id].includes(uid);
+ if (picker.open && (!eligible || picker.dataset.player !== uid || picker.dataset.cycle !== e?.id)) picker.close();
+ inviteNotice.hidden = !inviteLink || eligible;
+ if (!inviteNotice.hidden) inviteNotice.textContent = uid ? tr("No open championship invitation for this account.","برای این حساب دعوت‌نامهٔ فعالی وجود ندارد.") : tr("Sign in with your championship account to select dates and times.","برای انتخاب زمان با حساب قهرمانی خود وارد شوید.");
+ if (!eligible) { openedFor=""; return; }
+ panel.append(button(tr("Select dates & times","انتخاب روز و ساعت"),openAvailability));
+ const key = e.id + uid;
+ if (inviteLink && openedFor !== key) {openedFor = key;openAvailability();}
+}
+async function openAvailability() {
+ const uid=userId(), cycle=event()?.id, request=++formRequest;
+ picker.dataset.player=uid;picker.dataset.cycle=cycle;
+ const close=button(tr("Close","بستن"),()=>picker.close());
+ const content=el("div");
+ picker.replaceChildren(close,content);
+ if(!picker.open)picker.showModal();
+ content.textContent=tr("Loading…","در حال دریافت…");
+ try {
+  const a=await rpc("kf_wc_my_availability");
+  if(request!==formRequest || uid!==userId())return;
+  if(!a || a.cycle_id!==cycle)throw Error(tr("Invitation closed.","مهلت دعوت پایان یافت."));
+  const first=Math.ceil(Date.parse(a.earliest)/slotStep)*slotStep, last=Date.parse(a.deadline)-75*60000;
+  const selected=new Set((a.slots||[]).map(Date.parse).filter(t=>t>=first && t<=last && t%slotStep===0));
+  const days=new Map();
+  for(let t=first;t<=last;t+=slotStep){
+   const day=new Date(t).toLocaleDateString(undefined,{weekday:"short",month:"long",day:"numeric"});
+   if(!days.has(day))days.set(day,[]);days.get(day).push(t);
+  }
+  content.replaceChildren(el("h2","",a.role==="champion"?tr("Champion availability","زمان‌های قهرمان"):tr("Challenger availability","زمان‌های چلنجر")),el("p","",tr("Time zone","منطقهٔ زمانی")+" · "+Intl.DateTimeFormat().resolvedOptions().timeZone),el("p","",tr("Deadline","پایان مهلت")+" · "+slotLabel(a.deadline)),el("p","",tr("Each match reserves 15 minutes before and 75 minutes after the selected start.","هر مسابقه از ۱۵ دقیقه قبل تا ۷۵ دقیقه بعد از ساعت انتخابی رزرو می‌شود.")));
+  if(!days.size){content.append(el("p","",tr("No selectable times remain.","زمان قابل انتخابی باقی نمانده است.")));return;}
+  const daySelect=el("select");daySelect.setAttribute("aria-label",tr("Day","روز"));
+  for(const d of days.keys()){const opt=el("option","",d);opt.value=d;daySelect.append(opt);}
+  const grid=el("div","wc-slot-grid"), summary=el("p");
+  const count=()=>summary.textContent=tr("Selected times","زمان‌های انتخابی")+" · "+selected.size;
+  function showDay(){
+   grid.replaceChildren();
+   for(const t of days.get(daySelect.value)){const label=el("label"),box=el("input");box.type="checkbox";box.checked=selected.has(t);
+    box.onchange=()=>{if(box.checked)selected.add(t);else selected.delete(t);count();};
+    label.append(box,document.createTextNode(timeLabel(t)));grid.append(label);}
+  }
+  daySelect.onchange=showDay;showDay();count();
+  content.append(daySelect,grid,summary,button(tr("Save availability","ثبت زمان‌ها"),async()=>{
+   if(!selected.size)throw Error(tr("Select at least one time.","حداقل یک زمان انتخاب کنید."));
+   await rpc("kf_wc_submit_availability",{p_slots:[...selected].map(t=>new Date(t).toISOString())});
+   if(request===formRequest)content.replaceChildren(el("p","",tr("Your availability is saved.","زمان‌های شما ثبت شد.")));
+  }));
+ } catch(err){if(request===formRequest)content.textContent=err.message||String(err);}
+}
+const proposals=el("section");
+let proposalCycle="";
+function showAdminChoices(e){
+ if(proposalCycle!==e.id){proposalCycle=e.id;proposals.replaceChildren();}
+ const load=button(tr("View proposed times","نمایش زمان‌های پیشنهادی"),async()=>{
+  const a=await rpc("kf_wc_admin_availability");
+  proposals.replaceChildren();
+  if(!a || a.cycle_id!==e.id)return;
+  const common=new Set(a.common.map(Date.parse));
+  for(const [role,title] of [["champion",tr("Champion","قهرمان")],["challenger",tr("Challenger","چلنجر")]]){
+   proposals.append(el("h4","",title));
+   const list=el("div","wc-proposals");proposals.append(list);
+   if(!a[role].length)list.append(el("span","",tr("No times submitted","زمانی ثبت نشده")));
+   for(const t of a[role]){const n=el("span",common.has(Date.parse(t))?"wc-common":"",slotLabel(t));list.append(n);}
+  }
+  proposals.append(el("h4","",tr("Choose a shared time","انتخاب زمان مشترک")));
+  if(!common.size)proposals.append(el("p","",tr("No shared future times yet.","هنوز زمان مشترکی در آینده وجود ندارد.")));
+  for(const t of a.common){const b=button(slotLabel(t),async()=>{
+   if(!confirm(tr("Confirm championship start?","ساعت شروع فینال تأیید شود؟")+" "+slotLabel(t)))return;
+   await rpc("kf_wc_schedule",{p_starts_at:t});await refresh(true);
+  });b.classList.add("wc-common");proposals.append(b);}
+ });
+ adminCard.append(load,proposals);
+}
+
 function render(){
  const e=event(),live=e?.status==="live",scheduled=e?.status==="scheduled";
  host.classList.toggle("kf-wc-event-home",live);
@@ -111,7 +200,7 @@ function render(){
   honorsPanel.append(holder);
   if(!e&&state.last_result?.disqualified)honorsPanel.append(el("p","wc-dq",tr("Last final: series forfeited by ","فینال اخیر: محرومیت کل سری برای ")+(state.last_result.disqualified.name||"—")));
  }
- panel.replaceChildren();panel.hidden=!e;
+ panel.replaceChildren();panel.hidden=!e;invitation(e);
  if(!e){renderAdmin();badges();return;}
 
  panel.append(el("div","wc-kicker",live?"CHAMPIONSHIP NIGHT":"KINGSFALL MAIN EVENT"),el("h2","",tr("WORLD CHAMPIONSHIP","قهرمانی جهان کینگزفال")),image(belt,"wc-belt","Kingsfall championship belt"));
@@ -175,7 +264,7 @@ function renderAuditPanel(){
 function renderAdmin(force=false){adminCard.hidden=!owner();if(adminCard.hidden){auditRows=[];auditLoaded=false;auditUser=null;return;}if(auditUser!==null&&auditUser!==userId()){auditRows=[];auditLoaded=false;auditUser=null;}const e=event();if(!force&&adminCard.contains(document.activeElement))return;const wasOpen=adminCard.open;adminCard.replaceChildren(el("summary","","World Championship"));adminCard.open=wasOpen;
  if(!e)adminCard.append(button("Open contenders registration",async()=>{await rpc("kf_wc_open_registration");await refresh(true)}));
  if(e?.status==="registration")adminCard.append(el("p","","Registration closes automatically: "+new Date(e.registration_closes_at).toLocaleString()));
- if(e&&["challenger_ready","scheduled"].includes(e.status)){const dt=el("input");dt.type="datetime-local";dt.setAttribute("aria-label","Local championship start time");if(e.starts_at){const d=new Date(e.starts_at);dt.value=new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16)}adminCard.append(el("p","","Coordinate by email; choose local date and time."),dt,button("Save championship date",async()=>{if(!dt.value)throw Error("Choose date and time");await rpc("kf_wc_schedule",{p_starts_at:new Date(dt.value).toISOString()});await refresh(true)}))}
+ if(e&&["challenger_ready","scheduled"].includes(e.status))showAdminChoices(e);
  if(e&&["registration","challenger_ready","scheduled"].includes(e.status))adminCard.append(button("Cancel event",async()=>{if(!confirm("Cancel championship event?"))return;await rpc("kf_wc_cancel");await refresh(true)}));
  renderAuditPanel();
 }
