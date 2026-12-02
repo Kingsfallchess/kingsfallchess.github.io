@@ -1680,12 +1680,29 @@ function kfRefreshVisibleAdminSecurity(){
 var tokenPriceRequest=0;
 var tokenPriceFields=["tokenIR20","tokenIR50","tokenINTL20","tokenINTL50"];
 function tokenAdminText(en,fa){return window.kfGetLanguage?.()==="fa"?fa:en;}
+function tokenPriceRaw(value){
+ return String(value).trim().replace(/[۰-۹]/g,c=>String(c.charCodeAt(0)-1776)).replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632)).replace(/[,٬]/g,"").replace(/٫/g,".");
+}
+function formatTokenPrice(value){
+ var raw=tokenPriceRaw(value);
+ if(!/^\d*(?:\.\d*)?$/.test(raw))return String(value);
+ var parts=raw.split(".");
+ parts[0]=parts[0].replace(/\B(?=(\d{3})+(?!\d))/g,",");
+ return parts.join(".");
+}
+function parseTokenPrice(value,isIran){
+ var raw=tokenPriceRaw(value);
+ if(raw==="")return null;
+ if(!(isIran?/^\d+$/:/^\d+(?:\.\d{1,2})?$/).test(raw))return NaN;
+ var n=Number(raw);
+ return n>0&&n<=1000000000?n:NaN;
+}
 function paintTokenPrices(rows){
  if(!Array.isArray(rows)||rows.length!==4)throw Error("Invalid price list");
  tokenPriceFields.forEach(function(id){
   var field=$(id),row=rows.find(function(r){return r.region===field.dataset.region&&r.tokens===Number(field.dataset.tokens);});
   if(!row)throw Error("Missing price");
-  field.value=row.amount==null?"":String(row.amount);
+  field.value=row.amount==null?"":formatTokenPrice(row.amount);
  });
 }
 async function loadAdminTokenPrices(){
@@ -1702,14 +1719,26 @@ async function loadAdminTokenPrices(){
  }catch(e){if(request===tokenPriceRequest){form.dataset.loaded="0";status.textContent=tokenAdminText("Could not load prices. Close and reopen Tokens to retry.","دریافت قیمت‌ها ممکن نشد. بخش توکن‌ها را دوباره باز کنید.");}}
 }
 if($("adminTokensCard")){
+ tokenPriceFields.forEach(function(id){var field=$(id);field.type="text";field.dir="ltr";field.autocomplete="off";field.spellcheck=false;});
  $("adminTokensCard").addEventListener("toggle",function(){if(this.open)loadAdminTokenPrices();});
- $("adminTokenPrices").addEventListener("input",function(){this.dataset.dirty="1";});
+ $("adminTokenPrices").addEventListener("input",function(e){
+  this.dataset.dirty="1";
+  var field=e.target;
+  if(!tokenPriceFields.includes(field.id)||e.isComposing)return;
+  var before=field.value,caret=field.selectionStart,formatted=formatTokenPrice(before);
+  if(formatted===before)return;
+  var count=tokenPriceRaw(before.slice(0,caret)).length;
+  field.value=formatted;
+  var pos=0,seen=0;
+  while(pos<formatted.length&&seen<count){if(formatted[pos]!==",")seen++;pos++;}
+  field.setSelectionRange(pos,pos);
+ });
  $("adminTokenPrices").addEventListener("submit",async function(e){
   e.preventDefault();
   var form=this,save=$("tokenPricesSave"),status=$("tokenPricesStatus");
   if(save.disabled||form.dataset.loaded!=="1"||currentUser?.id!==adminOwnerId)return;
-  var vals=tokenPriceFields.map(function(id){var v=$(id).value.trim();return v===""?null:Number(v);});
-  if(vals.some(function(n,i){return n!==null&&(!Number.isFinite(n)||n<=0||n>1000000000||(i<2&&!Number.isInteger(n)));})){status.textContent=tokenAdminText("Enter valid positive prices.","قیمت مثبت و معتبر وارد کنید.");return;}
+  var vals=tokenPriceFields.map(function(id){var field=$(id);return parseTokenPrice(field.value,field.dataset.region==="IR");});
+  if(vals.some(function(n){return n!==null&&!Number.isFinite(n);})){status.textContent=tokenAdminText("Enter valid positive prices.","قیمت مثبت و معتبر وارد کنید.");return;}
   save.disabled=true;form.dataset.saving="1";status.textContent=tokenAdminText("Saving…","در حال ذخیره…");
   try{
    var r=await sb.rpc("kf_admin_set_token_prices",{p_ir20:vals[0],p_ir50:vals[1],p_intl20:vals[2],p_intl50:vals[3]});
