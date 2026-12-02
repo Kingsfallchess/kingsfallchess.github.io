@@ -12,6 +12,9 @@ style.textContent=`
 .wc-availability .wc-slot-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;max-height:42dvh;overflow-y:auto;padding:3px}
 .wc-availability .wc-time-slot{display:block;width:100%;min-height:44px;box-sizing:border-box;background:#292d34;color:#f6ead3;border:1px solid #71674e;border-radius:7px;padding:8px 3px;font:600 14px/1.2 inherit;font-family:inherit;font-size:14px;cursor:pointer;touch-action:manipulation;pointer-events:auto;-webkit-tap-highlight-color:transparent;font-variant-numeric:tabular-nums}
 .wc-availability .wc-time-slot.selected{background:#d5b674;color:#16120b;border-color:#ffe0a2;box-shadow:inset 0 0 0 1px #ffe0a2}
+.wc-availability .wc-time-slot.opponent{background:#7c2834;color:#fff;border-color:#e48087;box-shadow:none}
+.wc-availability .wc-time-slot.common{background:#176442;color:#fff;border-color:#78d5a2;box-shadow:inset 0 0 0 1px #78d5a2}
+.wc-slot-legend{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:12px;margin:12px 0;color:#e5ddcd}.wc-slot-legend span{display:inline-flex;align-items:center;gap:5px}.wc-slot-legend i{width:12px;height:12px;border-radius:3px;display:inline-block}.wc-slot-legend .mine{background:#d5b674}.wc-slot-legend .theirs{background:#b84350}.wc-slot-legend .both{background:#208953}.wc-save-message{color:#8ce4a6}
 .wc-availability .wc-time-slot:focus-visible{outline:2px solid #ffe0a2;outline-offset:2px}
 #kfWc[hidden],#kfWcHonors[hidden],#kfWcAdmin[hidden],#kfWcDialog[hidden],.kf-wc-hidden{display:none!important}
 #kfWc{box-sizing:border-box;background:linear-gradient(145deg,#535b65,#343b44);border:1px solid #d5b674;border-radius:16px;margin:12px 0;padding:16px;text-align:center;color:#f6ead3;box-shadow:0 6px 24px #0005}
@@ -160,6 +163,7 @@ async function openAvailability() {
   if(!a || a.cycle_id!==cycle)throw Error(tr("Invitation closed.","مهلت دعوت پایان یافت."));
   const first=Math.ceil(Date.parse(a.earliest)/slotStep)*slotStep, last=Date.parse(a.deadline)-75*60000;
   const selected=new Set((a.slots||[]).map(Date.parse).filter(t=>t>=first && t<=last && t%slotStep===0));
+  let opponent=new Set((a.opponent_slots||[]).map(Date.parse));
   const days=new Map();
   for(let t=first;t<=last;t+=slotStep){
    const day=new Date(t).toLocaleDateString(wcDateLocale(),{weekday:"long",month:"long",day:"numeric",timeZone:wcLocalZone()});
@@ -170,23 +174,36 @@ async function openAvailability() {
   const daySelect=el("select","wc-day-select");daySelect.setAttribute("aria-label",tr("Day","روز"));
   for(const d of days.keys()){const opt=el("option","",d);opt.value=d;daySelect.append(opt);}
   const grid=el("div","wc-slot-grid"), summary=el("p");
-  const count=()=>summary.textContent=tr("Selected times","زمان‌های انتخابی")+" · "+selected.size;
+  const count=()=>summary.textContent=tr("Selected times","زمان‌های انتخابی")+" · "+selected.size+" | "+tr("Common times","زمان‌های مشترک")+" · "+[...selected].filter(t=>opponent.has(t)).length;
+  const legend=el("div","wc-slot-legend");
+  for(const [cls,label] of [["mine",tr("Your selection","انتخاب شما")],["theirs",tr("Opponent","انتخاب حریف")],["both",tr("Common","زمان مشترک")]]){const item=el("span");item.append(el("i",cls),document.createTextNode(label));legend.append(item);}
+  let refreshing=false;
+  async function refreshOpponent(){
+   if(refreshing||request!==formRequest||uid!==userId()||!picker.open)return;
+   refreshing=true;
+   try{const data=await rpc("kf_wc_opponent_availability");if(request!==formRequest||uid!==userId()||!picker.open)return;
+    if(data?.cycle_id!==cycle)return;
+    opponent=new Set((data.opponent_slots||[]).map(Date.parse));showDay();count();
+   }finally{refreshing=false;}
+  }
   function showDay(){
    grid.replaceChildren();
    for(const t of (days.get(daySelect.value)||[])){
     const slot=el("button","wc-time-slot",new Date(t).toLocaleTimeString(fa()?"fa-IR":"en-GB",{hour:"2-digit",minute:"2-digit",hour12:false}));
     slot.type="button";
-    const paint=()=>{slot.classList.toggle("selected",selected.has(t));slot.setAttribute("aria-pressed",String(selected.has(t)));};
+    const paint=()=>{slot.classList.toggle("selected",selected.has(t));slot.classList.toggle("opponent",opponent.has(t));slot.classList.toggle("common",selected.has(t)&&opponent.has(t));slot.setAttribute("aria-pressed",String(selected.has(t)));};
     slot.addEventListener("click",ev=>{ev.preventDefault();if(selected.has(t))selected.delete(t);else selected.add(t);paint();count();});
     paint();grid.append(slot);
    }
   }
   daySelect.onchange=showDay;showDay();count();
-  content.append(daySelect,grid,summary,button(tr("Save availability","ثبت زمان‌ها"),async()=>{
+  content.append(legend,daySelect,grid,summary,button(tr("Refresh opponent times","به‌روزرسانی زمان‌های حریف"),refreshOpponent),button(tr("Save availability","ثبت زمان‌ها"),async()=>{
    if(!selected.size)throw Error(tr("Select at least one time.","حداقل یک زمان انتخاب کنید."));
    await rpc("kf_wc_submit_availability",{p_slots:[...selected].map(t=>new Date(t).toISOString())});
-   if(request===formRequest)content.replaceChildren(el("p","",tr("Your availability is saved.","زمان‌های شما ثبت شد.")));
+   if(request===formRequest){await refreshOpponent();if(request===formRequest){saved.textContent=tr("Your availability is saved.","زمان‌های شما ثبت شد.");}}
   }));
+  const saved=el("p","wc-save-message");saved.setAttribute("role","status");content.append(saved);
+  grid.addEventListener("click",()=>{saved.textContent="";});
  } catch(err){if(request===formRequest)content.textContent=err.message||String(err);}
 }
 const proposals=el("section");
