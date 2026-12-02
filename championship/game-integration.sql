@@ -7,10 +7,10 @@ alter table public.kf_games add column is_championship boolean not null default 
 
 -- Match window is authoritative on the game server, not a client timer.
 create function kf_wc.window_locked() returns boolean
-language sql stable set search_path='' as $$
+language sql volatile set search_path='' as $
  select exists(select 1 from kf_wc.cycles where status in ('scheduled','live','completed')
- and starts_at is not null and now()>=starts_at-interval '15 minutes'
- and (now()<starts_at+interval '75 minutes' or status='live'))
+ and starts_at is not null and clock_timestamp()>=starts_at-interval '15 minutes'
+ and (clock_timestamp()<starts_at+interval '75 minutes' or status='live'))
 $$;
 
 -- Private game mapping is installed before inserting the game. A direct
@@ -23,6 +23,9 @@ begin
   perform pg_advisory_xact_lock(72941026);
   select * into m from kf_wc.series_games where game_id=new.id;
   if new.is_championship then
+   if not new.is_championship_title and kf_wc.window_locked() then
+    raise exception 'Championship Night: other games temporarily suspended';
+   end if;
    if m.game_id is null or new.is_championship_title is distinct from (select stage='title' from kf_wc.series where id=m.series_id) or new.white_id is distinct from m.white_id or new.black_id is distinct from m.black_id
     or new.status is distinct from 'active' or new.is_tournament or new.is_roulette or new.is_bloodblade
     or new.tournament_match_id is not null or new.white_handicap is not null or new.black_handicap is not null
@@ -42,6 +45,12 @@ begin
   return new;
  end if;
  if new.is_championship is distinct from old.is_championship or new.is_championship_title is distinct from old.is_championship_title then raise exception 'Immutable game type'; end if;
+ -- Reject new rematch requests and acceptances on ordinary completed boards
+ -- during the reservation. Declines and expiry remain possible.
+ if not old.is_championship and new.rematch_status is distinct from old.rematch_status
+ and new.rematch_status in ('pending','accepted') and kf_wc.window_locked() then
+  raise exception 'Championship Night: rematches temporarily suspended';
+ end if;
  if old.is_championship then
   if new.white_id is distinct from old.white_id or new.black_id is distinct from old.black_id
    or new.is_tournament is distinct from old.is_tournament
@@ -75,7 +84,9 @@ create trigger kf_wc_guard_game before insert or update on public.kf_games for e
 create function kf_wc.guard_queue() returns trigger
 language plpgsql security definer set search_path='' as $$
 begin
- if new.status='waiting' and kf_wc.window_locked() then raise exception 'Championship Night'; end if;
+ if new.status='waiting' and kf_wc.window_locked() then
+  raise exception 'Championship Night: matchmaking temporarily suspended';
+ end if;
  return new;
 end $$;
 create trigger kf_wc_guard_queue before insert or update on public.kf_match_queue for each row execute function kf_wc.guard_queue();
