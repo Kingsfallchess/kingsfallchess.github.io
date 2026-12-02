@@ -80,7 +80,7 @@ begin
 end $$;
 create trigger kf_wc_guard_queue before insert or update on public.kf_match_queue for each row execute function kf_wc.guard_queue();
 
--- Title series: 5+0, alternate colors, up to 5 games, 2-minute breaks.
+-- Title series: 5+0, alternate colors, up to 5 games, alternating 2- and 5-minute breaks.
 -- The incumbent keeps the belt if the final score is tied, as proposed.
 create function kf_wc.record_title_result(p_game uuid) returns void
 language plpgsql set search_path='' as $$
@@ -115,7 +115,7 @@ begin
   insert into kf_wc.belt_history(cycle_id,previous_holder,new_holder) values(cid,previous,w);
   update kf_wc.cycles set status='completed' where id=cid;
  else
-  update kf_wc.series set status='ready',ready_at=now()+interval '2 minutes' where id=s.id;
+  update kf_wc.series set status='ready',ready_at=now()+case when games_done%2=1 then interval '2 minutes' else interval '5 minutes' end where id=s.id;
  end if;
 end $$;
 
