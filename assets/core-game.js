@@ -1896,6 +1896,22 @@ function stopGamePolling(){
   if(onlineGamePolling){clearInterval(onlineGamePolling);onlineGamePolling=null;}
 }
   
+var kfWcJoiningId=null, kfWcJoiningPromise=null;
+function kfEnterTitleGame(id){
+  if(!id||!currentUser)return Promise.resolve();
+  if(onlineGameId===id&&onlineGame?.status==="active"&&document.body.classList.contains("game-focus"))return Promise.resolve();
+  if(kfWcJoiningPromise)return kfWcJoiningPromise;
+  if(onlineGameId&&onlineGameId!==id&&onlineGame?.status==="active")return Promise.resolve();
+  kfWcJoiningId=id;
+  kfWcJoiningPromise=(async function(){
+    if(computerTimer){clearTimeout(computerTimer);computerTimer=null;}
+    computerMode=false;computerBusy=false;currentGameIsRoulette=false;
+    hideCelebration();
+    window.kfWcWatchClose?.();
+    await loadOnlineGame(id,true);
+  })().finally(function(){kfWcJoiningId=null;kfWcJoiningPromise=null;});
+  return kfWcJoiningPromise;
+}
 async function loadOnlineGame(id, skipIntro){
   if(!sb) return;
   var res = await sb.from("kf_games").select("*").eq("id", id).maybeSingle();
@@ -1904,6 +1920,11 @@ async function loadOnlineGame(id, skipIntro){
     return;
   }
   var data = res.data;
+  if(data.is_championship_title){
+    if(!currentUser||![data.white_id,data.black_id].includes(currentUser.id))return;
+    if(kfWcJoiningId!==id)return kfEnterTitleGame(id);
+    skipIntro=true;
+  }
   if(data.fen === "startpos") data.fen = new Chess().fen();
   kfRouletteDeferredGameRow = null;
   if(currentGameIsRoulette) rouletteOpeningAnimating = true;
@@ -2601,7 +2622,8 @@ async function checkActiveGameAndJoin(){
         } else {
           currentGameIsRoulette = !!savedRes.data.is_roulette;
           try { sessionStorage.removeItem("kf_reconnect_game_id"); } catch(e) {}
-          await loadOnlineGame(savedRes.data.id, true);
+          if(savedRes.data.is_championship_title)await kfEnterTitleGame(savedRes.data.id);
+          else await loadOnlineGame(savedRes.data.id, true);
         }
         return;
       }
@@ -2625,7 +2647,8 @@ async function checkActiveGameAndJoin(){
       await joinTournamentGame(data.id);
     } else {
       currentGameIsRoulette = !!data.is_roulette;
-      await loadOnlineGame(data.id);
+      if(data.is_championship_title)await kfEnterTitleGame(data.id);
+      else await loadOnlineGame(data.id);
     }
   } catch(e){ console.warn("Auto-rejoin error:", e); }
   }
