@@ -111,7 +111,7 @@ begin
  elsif g.result='1-0' and g.winner_id=g.white_id then resolved:='white';
  elsif g.result='0-1' and g.winner_id=g.black_id then resolved:='black';
  else raise exception 'Invalid title result'; end if;
- update kf_wc.series_games set result=resolved,finished_at=now()
+ update kf_wc.series_games set result=resolved,finished_at=coalesce(g.completed_at,clock_timestamp())
  where game_id=p_game and result is null and white_id=g.white_id and black_id=g.black_id;
  if not found then return; end if;
  select coalesce(sum(case when result='draw' then 0.5 when (result='white' and white_id=s.player_a) or (result='black' and black_id=s.player_a) then 1 else 0 end),0),
@@ -126,7 +126,9 @@ begin
   insert into kf_wc.belt_history(cycle_id,previous_holder,new_holder) values(cid,previous,w);
   update kf_wc.cycles set status='completed' where id=cid;
  else
-  update kf_wc.series set status='ready',ready_at=now()+case when games_done%2=1 then interval '2 minutes' else interval '5 minutes' end where id=s.id;
+  -- Count the prescribed break from the actual board finish, not from audit completion.
+  -- Audit approval remains mandatory before the next game may be created.
+  update kf_wc.series set status='ready',ready_at=coalesce(g.completed_at,clock_timestamp())+case when games_done%2=1 then interval '2 minutes' else interval '5 minutes' end where id=s.id;
  end if;
 end $$;
 
@@ -154,13 +156,18 @@ create function kf_wc.open_title_if_due() returns void
 language plpgsql set search_path='' as $$
 declare c kf_wc.cycles%rowtype;
 begin
- select * into c from kf_wc.cycles where status='scheduled' and starts_at<=now() for update;
+ select * into c from kf_wc.cycles where status='scheduled' and starts_at<=clock_timestamp() for update;
  if not found then return; end if;
- if c.starts_at+interval '75 minutes'<=now() then return; end if;
+ -- A reservation that expired before any board was started must not stay
+ -- permanently due or start unexpectedly after a server outage.
+ if c.starts_at+interval '75 minutes'<=clock_timestamp() then
+  update kf_wc.cycles set status='challenger_ready',starts_at=null where id=c.id;
+  return;
+ end if;
  if exists(select 1 from public.kf_games where status='active') then return; end if;
  if c.champion is null or c.challenger is null then return; end if;
  insert into kf_wc.series(cycle_id,stage,round_no,match_no,player_a,player_b,best_of,status,ready_at)
- values(c.id,'title',1,1,c.champion,c.challenger,5,'ready',now());
+ values(c.id,'title',1,1,c.champion,c.challenger,5,'ready',clock_timestamp());
  update kf_wc.cycles set status='live' where id=c.id;
 end $$;
 
@@ -184,7 +191,7 @@ begin
   if gid is not null and exists(select 1 from public.kf_games where id=gid and status='active') then return gid; end if;
   raise exception 'Awaiting result';
  end if;
- if s.status<>'ready' or s.ready_at>now() then raise exception 'Next game not ready'; end if;
+ if s.status<>'ready' or s.ready_at>clock_timestamp() then raise exception 'Next game not ready'; end if;
  select coalesce(max(game_no),0)+1 into n from kf_wc.series_games where series_id=s.id;
  if n>s.best_of then raise exception 'Series already complete'; end if;
  a:=s.player_a;b:=s.player_b;
@@ -338,11 +345,13 @@ create function public.kf_wc_tick() returns void
 language plpgsql security definer set search_path='' as $$
 declare sid uuid; gid uuid;
 begin
+ -- An idle installation needs just one indexed cycle lookup, not an audit scan.
+ if not exists(select 1 from kf_wc.cycles where status not in ('completed','cancelled')) then return; end if;
  -- Do not take the global matchmaking lock on idle ticks.
  if not exists(select 1 from kf_wc.cycles where status='registration' and registration_closes_at<=clock_timestamp())
- and not exists(select 1 from kf_wc.cycles where status='scheduled' and starts_at<=now())
+ and not exists(select 1 from kf_wc.cycles where status='scheduled' and starts_at<=clock_timestamp())
  and not exists(select 1 from kf_wc.series s join kf_wc.cycles c on c.id=s.cycle_id
- where c.status='live' and s.stage='title' and s.status='ready' and s.ready_at<=now())
+ where c.status='live' and s.stage='title' and s.status='ready' and s.ready_at<=clock_timestamp())
  and not exists(select 1 from kf_wc.audited_results()) then return; end if;
  if not pg_try_advisory_xact_lock(72941026) then return; end if;
  perform kf_wc.start_due_contenders();
@@ -354,7 +363,7 @@ begin
  end loop;
  perform kf_wc.open_title_if_due();
  select s.id into sid from kf_wc.series s join kf_wc.cycles c on c.id=s.cycle_id
- where c.status='live' and s.stage='title' and s.status='ready' and s.ready_at<=now() limit 1;
+ where c.status='live' and s.stage='title' and s.status='ready' and s.ready_at<=clock_timestamp() limit 1;
  if sid is not null then perform kf_wc.create_or_recover_game(sid); end if;
 end $$;
 revoke all on all functions in schema kf_wc from public,anon,authenticated;
