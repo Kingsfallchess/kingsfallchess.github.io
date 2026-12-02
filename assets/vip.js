@@ -1,5 +1,5 @@
 "use strict";
-$("getVipBtn").onclick = function(){ showPage("vip"); window.scrollTo(0,0); };
+$("navVip").onclick = function(){ showPage("vip"); window.scrollTo(0,0); };
 
 /* ===== VIP STYLE STUDIO (client-side preview, no paid access yet) ===== */
 var vipBoardThemes = [
@@ -149,7 +149,7 @@ const closeLeagueWhenAway = new MutationObserver(function(){
 closeLeagueWhenAway.observe($("pageHome"), {attributes:true, attributeFilter:["class"]});
 closeLeagueWhenAway.observe(document.body, {attributes:true, attributeFilter:["class"]});
 
-$("vipBack").onclick=function(){showPage("home");};
+$("vipBack").onclick=function(){showPage("honors");};
 $("vipApply").onclick=function(){
   vipApplyAppearance(vipSelectedBoard,vipSelectedPiece,vipSelectedColor);
   try{
