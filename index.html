@@ -1875,6 +1875,15 @@ html.kf-native-app.kf-fa .mode-arrow::after {transform:rotate(-45deg)}
 #rouletteBtn:focus-visible,#bloodbladeBtn:focus-visible {outline:2px solid var(--mode-ink);outline-offset:3px}
 @media(hover:hover){#rouletteBtn:hover:enabled,#bloodbladeBtn:hover:enabled{border-color:var(--mode-ink)}}
 </style>
+<style id="kf-wc-title-theme">
+/* Fixed official title appearance; never writes the user's VIP preferences. */
+body.kf-wc-title .game-fullscreen{
+ --board-light1:#dec48a;--board-light2:#cfaf70;--board-dark1:#68717d;--board-dark2:#58616d;--board-border:#404650;--board-coord:#343b44;
+ --bg1:#68717d;--bg2:#535b65;--bg3:#343b44;--panel-bg1:#535b65;--panel-bg2:#454e59;--line:#8c929a;--line2:#9a8b70;--text:#f6ead3;--muted:#d0d4da;--gold:#e7c780;--gold2:#ffe0a2;--gold3:#cda65e;--btn-bg:#454e59;--btn-hover:#626b76;--accent:#e7c780;--accent2:#ffe0a2;
+ background:linear-gradient(145deg,#535b65,#343b44)!important;color:#f6ead3;
+}
+body.kf-wc-title #gfsTopHumil,body.kf-wc-title #gfsBotHumil{display:none!important}
+</style>
 </head>
 <body class="kf-home-active">
 <div id="kfTabGate"><p id="kfTabMessage" role="status"></p><button type="button" id="kfTabRetry" class="btn" hidden></button></div>
@@ -2672,8 +2681,9 @@ async function startKingsfall(){
     }
   }
   window.Chess = KingsfallChess;
-  const kingsfallChunks = ["assets/core-start.js","assets/vip.js?v=mixed-level1","assets/core-game.js?v=vip-currency1","assets/analysis.js?v=c4a3fd5","assets/core-final.js?v=vip-grants1","assets/chat.js","assets/i18n.js?v=fa1"];
+  const kingsfallChunks = ["assets/core-start.js","assets/vip.js?v=mixed-level1","assets/core-game.js?v=wc-graygold1","assets/analysis.js?v=c4a3fd5","assets/core-final.js?v=vip-grants1","assets/chat.js","assets/i18n.js?v=fa1"];
   for(const source of kingsfallChunks) await loadScript(source);
+  await loadScript("assets/world-championship.js?v=graygold1").catch(console.warn);
   if(window.kfIsNativeApp) loadScript("assets/game-music.js?v=2").catch(()=>{});
 }
 const notice = document.getElementById("kfTabMessage");
