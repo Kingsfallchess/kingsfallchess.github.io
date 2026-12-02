@@ -374,6 +374,7 @@
       if (result.error || !result.data) throw result.error || new Error('No league board');
       if (currentUser?.id !== user || panel.hidden) return;
       if (!rows[0].isConnected) return;
+      if(JSON.stringify(result.data.championship_blocks||[])!==leagueReservationKey){await refresh();return;}
       updateExpelledPlayers(result.data);
        if(result.data.expelled || result.data.finished || Array.from(rows).some(row=>row.classList.contains('kf-expelled')!==expelledPlayers.has(row.dataset.kfLeaguePlayer))) { await refresh(); return; }
        updateCompletedGames(result.data.matches);
@@ -690,13 +691,17 @@
     }else{
       const slots=document.createElement('div');
       slots.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:7px;max-height:210px;overflow:auto;';
-      const picked=new Set(opts.filter(t=>(sc.windows||[]).some(w=>Date.parse(w.start)<=t && Date.parse(w.end)>=t+step)));
+      const picked=new Set(opts.filter(t=>!championshipBlocked(group,t,t+step)&&(sc.windows||[]).some(w=>Date.parse(w.start)<=t && Date.parse(w.end)>=t+step)));
       for(const t of opts){
         const lab=document.createElement('label');lab.style.cssText='display:flex;gap:6px;align-items:center;padding:8px;border:1px solid #a07a4c;border-radius:8px;font-size:12px;';
         lab.dataset.slotStart=String(t);
-        const input=document.createElement('input');input.type='checkbox';input.checked=picked.has(t);input.onchange=()=>{if(Date.now()+lead>t||Date.now()>=Date.parse(sc.closes)){input.checked=false;picked.delete(t);pruneExpired();return;}if(input.checked)picked.add(t);else picked.delete(t);};
+        const input=document.createElement('input');input.type='checkbox';input.checked=picked.has(t);input.onchange=()=>{if(championshipBlocked(group,t,t+step)||Date.now()+lead>t||Date.now()>=Date.parse(sc.closes)){input.checked=false;picked.delete(t);pruneExpired();return;}if(input.checked)picked.add(t);else picked.delete(t);};
         const txt=document.createElement('span');txt.textContent=fmt.format(new Date(t));
         if((sc.peers||[]).some(p=>(p.windows||[]).some(w=>Date.parse(w.start)<=t && Date.parse(w.end)>=t+step))) lab.style.background='#23563c';
+        if(championshipBlocked(group,t,t+step)){
+          input.disabled=true;input.checked=false;lab.style.background='#505761';lab.style.color='#c4c7cc';lab.style.borderColor='#777e88';lab.style.cursor='not-allowed';
+          txt.append(' · '+label('Reserved','رزرو فینال'));lab.title=label('World Championship reserved time','زمان رزروشده فینال کمربند');
+        }
         lab.append(input,txt);slots.append(lab);
       }
       card.append(slots);
@@ -717,7 +722,7 @@
         try{
           const windows=[];
           for(const t of [...picked].sort((a,b)=>a-b)){
-            if(t<Date.now()+lead) continue;
+            if(t<Date.now()+lead||championshipBlocked(group,t,t+step)) continue;
             const prev=windows[windows.length-1];
             if(prev && Date.parse(prev.end)===t)prev.end=new Date(t+step).toISOString();
             else windows.push({start:new Date(t).toISOString(),end:new Date(t+step).toISOString()});
@@ -809,7 +814,12 @@
     room.addEventListener('toggle',()=>{if(room.open)void load();else stop();});
     availability.prepend(room);
   }
+  function championshipBlocked(group,a,b){
+    return (group.championship_blocks||[]).some(w=>a<Date.parse(w.end)&&b>Date.parse(w.start));
+  }
+  let leagueReservationKey='[]';
   function renderWindows(group) {
+    leagueReservationKey=JSON.stringify(group.championship_blocks||[]);
     stopLeagueCountdowns();
     availability.replaceChildren();
     updateExpelledPlayers(group);
@@ -1048,7 +1058,17 @@
       const e = (b - base) / stepMs;
       return {s,e};
     }).filter(Boolean);
-    if (!ranges.length) ranges = [{s:0,e:Math.min(maxStep,2)}];
+    const blocked=Array.from({length:maxStep},(_,i)=>championshipBlocked(group,at(i),at(i+1)));
+    const safeRuns=[];
+    for(let i=0;i<maxStep;){if(blocked[i]){i++;continue;}const s=i;while(i<maxStep&&!blocked[i])i++;safeRuns.push({s,e:i});}
+    ranges=ranges.flatMap(r=>safeRuns.map(run=>({s:Math.max(run.s,r.s),e:Math.min(run.e,r.e)})).filter(r=>r.e>r.s));
+    const firstSafe=()=>{const run=safeRuns.find(r=>r.e>r.s);return run?{s:run.s,e:Math.min(run.e,run.s+2)}:null;};
+    if (!ranges.length && firstSafe()) ranges=[firstSafe()];
+    if(blocked.some(Boolean)){
+      const reserved=document.createElement('p');reserved.className='kf-league-time-note';reserved.style.color='#c4c7cc';
+      reserved.textContent=label('Gray time ranges are reserved for the World Championship and cannot be selected.','بازه‌های خاکستری برای فینال کمربند رزرو شده‌اند و قابل انتخاب نیستند.');
+      timeCard.insertBefore(reserved,timeRows);
+    }
 
     function redrawRanges() {
       timeRows.replaceChildren();
@@ -1088,7 +1108,9 @@
         endHandle.className = 'kf-time-handle';
         endHandle.dataset.edge = 'end';
         endHandle.setAttribute('aria-label', label('End time, use arrows to adjust','زمان پایان، با فلش‌ها تغییر بده'));
-        rail.append(track,fill,startHandle,endHandle);
+        rail.append(track,fill);
+        for(let i=0;i<maxStep;i++){if(!blocked[i])continue;const mark=document.createElement('span');mark.style.cssText='position:absolute;top:50%;transform:translateY(-50%);height:12px;background:#737b85;border-radius:2px;z-index:2;pointer-events:none;';mark.style.left=(100*i/maxStep)+'%';mark.style.width=(100/maxStep)+'%';mark.title=label('Championship reserved','رزرو فینال');rail.append(mark);}
+        rail.append(startHandle,endHandle);
         const axis = document.createElement('div');
         axis.className = 'kf-time-axis';
         [0,Math.round(maxStep / 2),maxStep].forEach(tick => {
@@ -1115,8 +1137,10 @@
         };
         const update = (edge, value) => {
           if ((edge === 'start' && range.e <= 0) || (edge === 'end' && range.s >= maxStep)) return;
-          if (edge === 'start') range.s = clamp(Math.round(value),0,Math.max(0, Math.ceil(range.e) - 1));
-          else range.e = clamp(Math.round(value),Math.min(maxStep, Math.floor(range.s) + 1),maxStep);
+          const run=safeRuns.find(r=>range.s>=r.s&&range.e<=r.e);
+          if(!run)return;
+          if (edge === 'start') range.s = clamp(Math.round(value),run.s,Math.ceil(range.e)-1);
+          else range.e = clamp(Math.round(value),Math.floor(range.s)+1,run.e);
           draw();
         };
         const fromX = x => {
@@ -1163,16 +1187,15 @@
     add.textContent = label('＋ Add another time window','＋ افزودن بازهٔ زمانی دیگر');
     add.onclick = () => {
       if (ranges.length >= 96) return;
-      const width = Math.min(maxStep,2);
-      let s = 0;
-      while (s + width <= maxStep && ranges.some(r => s < r.e && s + width > r.s)) s += width;
-      if (s + width > maxStep) s = Math.max(0,maxStep - width);
-      ranges.push({s,e:s+width});
+      let candidate=null;
+      for(const run of safeRuns){for(let s=run.s;s<run.e;s++){if(ranges.some(r=>s>=r.s&&s<r.e))continue;let e=s+1;if(e<run.e&&!ranges.some(r=>e>=r.s&&e<r.e))e++;candidate={s,e};break;}if(candidate)break;}
+      if(!candidate)return;
+      ranges.push(candidate);
       redrawRanges();
       timeRows.lastElementChild?.scrollIntoView({behavior:'smooth',block:'nearest'});
     };
     timeCard.append(add);
-    function updateAdd() { add.disabled = ranges.length >= 96; }
+    function updateAdd() { add.disabled = ranges.length >= 96 || !safeRuns.some(run=>Array.from({length:run.e-run.s},(_,i)=>run.s+i).some(s=>!ranges.some(r=>s>=r.s&&s<r.e))); }
     const savedRedraw = redrawRanges;
     redrawRanges = () => { savedRedraw(); updateAdd(); };
     redrawRanges();
@@ -1190,6 +1213,7 @@
       status.classList.remove('ok','bad');
       try {
         const windows = ranges.map(range => ({start:new Date(at(range.s)).toISOString(),end:new Date(at(range.e)).toISOString()}));
+        if(windows.some(w=>championshipBlocked(group,Date.parse(w.start),Date.parse(w.end))))throw Error('Championship reserved time');
         const result = await sb.rpc('kf_league_choices', {
           cutoff:group.deadline,
           windows,

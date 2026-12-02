@@ -507,6 +507,7 @@ function vipStorybookSvg(p,colorOverride){
     +vipStorybookShapes[p.type]+'</g></svg>';
 }
 function svg(p,styleOverride,colorOverride){
+  if(document.body.classList.contains("kf-wc-title")&&!styleOverride&&!colorOverride){styleOverride="classic";colorOverride="standard";}
   var style=styleOverride||window.kfVipPieceStyle||"classic";
   var color=colorOverride||window.kfVipPieceColor||"standard";
   var key=style+":"+color+":"+p.color+p.type;
@@ -709,6 +710,7 @@ function appendLeaderboardRows(rows){
     var avatarUrl = typeof row.avatar_url === "string" ? row.avatar_url.trim() : "";
     avatar.src = /^https:\/\//i.test(avatarUrl) ? avatarUrl : defaultAvatar();
     var nameNode = div.querySelector(".lb-name");
+    nameNode.dataset.wcPlayer=row.user_id;
     nameNode.textContent = row.username || "Player";
     if(isMe){
       var you = document.createElement("span");
@@ -724,6 +726,7 @@ function appendLeaderboardRows(rows){
     fragment.appendChild(div);
   }
   list.appendChild(fragment);
+  window.kfWcBadgeRefresh?.();
 }
 function closeLeaderboardSort(){
   $("lbSortMenu").hidden = true;
@@ -1893,6 +1896,22 @@ function stopGamePolling(){
   if(onlineGamePolling){clearInterval(onlineGamePolling);onlineGamePolling=null;}
 }
   
+var kfWcJoiningId=null, kfWcJoiningPromise=null;
+function kfEnterTitleGame(id){
+  if(!id||!currentUser)return Promise.resolve();
+  if(onlineGameId===id&&onlineGame?.status==="active"&&document.body.classList.contains("game-focus"))return Promise.resolve();
+  if(kfWcJoiningPromise)return kfWcJoiningPromise;
+  if(onlineGameId&&onlineGameId!==id&&onlineGame?.status==="active")return Promise.resolve();
+  kfWcJoiningId=id;
+  kfWcJoiningPromise=(async function(){
+    if(computerTimer){clearTimeout(computerTimer);computerTimer=null;}
+    computerMode=false;computerBusy=false;currentGameIsRoulette=false;
+    hideCelebration();
+    window.kfWcWatchClose?.();
+    await loadOnlineGame(id,true);
+  })().finally(function(){kfWcJoiningId=null;kfWcJoiningPromise=null;});
+  return kfWcJoiningPromise;
+}
 async function loadOnlineGame(id, skipIntro){
   if(!sb) return;
   var res = await sb.from("kf_games").select("*").eq("id", id).maybeSingle();
@@ -1901,6 +1920,11 @@ async function loadOnlineGame(id, skipIntro){
     return;
   }
   var data = res.data;
+  if(data.is_championship_title){
+    if(!currentUser||![data.white_id,data.black_id].includes(currentUser.id))return;
+    if(kfWcJoiningId!==id)return kfEnterTitleGame(id);
+    skipIntro=true;
+  }
   if(data.fen === "startpos") data.fen = new Chess().fen();
   kfRouletteDeferredGameRow = null;
   if(currentGameIsRoulette) rouletteOpeningAnimating = true;
@@ -2493,6 +2517,7 @@ function updateFirstMoveDeadlineUI(){
   if(!normal || !fullscreen) return;
 
   function hide(){ normal.hidden = true; fullscreen.hidden = true; }
+  if(onlineGame?.is_championship_title){ hide(); return; }
   if(currentGameIsRoulette && rouletteOpeningAnimating){ hide(); return; }
   if(!onlineGame || onlineGame.status !== "active" || !currentUser){ hide(); return; }
 
@@ -2597,7 +2622,8 @@ async function checkActiveGameAndJoin(){
         } else {
           currentGameIsRoulette = !!savedRes.data.is_roulette;
           try { sessionStorage.removeItem("kf_reconnect_game_id"); } catch(e) {}
-          await loadOnlineGame(savedRes.data.id, true);
+          if(savedRes.data.is_championship_title)await kfEnterTitleGame(savedRes.data.id);
+          else await loadOnlineGame(savedRes.data.id, true);
         }
         return;
       }
@@ -2621,7 +2647,8 @@ async function checkActiveGameAndJoin(){
       await joinTournamentGame(data.id);
     } else {
       currentGameIsRoulette = !!data.is_roulette;
-      await loadOnlineGame(data.id);
+      if(data.is_championship_title)await kfEnterTitleGame(data.id);
+      else await loadOnlineGame(data.id);
     }
   } catch(e){ console.warn("Auto-rejoin error:", e); }
   }
@@ -2710,6 +2737,7 @@ async function loadGameNameFlags(row, myIsWhite, topName, botName){
   }catch(error){ console.warn("Could not load game flags", error); }
 }
 function enterFullscreenGame(row){
+  document.body.classList.toggle("kf-wc-title",row.is_championship_title===true);
   if(!$("pageHome").classList.contains("active")) showPage("home");
   document.body.classList.add("game-focus");
   kfUpdateRoyalMatchBadges(row);
@@ -2785,6 +2813,7 @@ async function renderFullscreenStats(){
 }
 
 function exitFullscreenGame(){
+  document.body.classList.remove("kf-wc-title");
   stopFullscreenNameMarquee();
   document.body.classList.remove("game-focus");
   _boardBuilt = false;
@@ -2986,6 +3015,7 @@ function humiliationPlayerHasMoved(color){
 function updateHumilBadge(){
   var badge = $("gfsBotHumil");
   if(!badge) return;
+  if(onlineGame?.is_championship){badge.hidden=true;humilSelecting=false;return;}
   badge.classList.toggle("blood-tributes", !!(onlineGame && onlineGame.is_bloodblade));
   var isRouletteGame = !!(currentGameIsRoulette || (onlineGame && onlineGame.is_roulette));
   badge.classList.toggle("roulette-hidden", isRouletteGame);
@@ -3300,7 +3330,7 @@ function showCelebration(opts){
   _celebOnDone = opts.onDone || null;
   screen.className = "celebration show " + opts.outcome;
   // Rematch is only available after Quick Play games, never in tournament matches.
-  $("celebRematch").hidden = !!opts.isTournament;
+  $("celebRematch").hidden = !!opts.isTournament || !!onlineGame?.is_championship;
   $("celebAnalyze").hidden = false;
   $("celebExit").textContent = "Exit";
   var text = "";
@@ -3460,7 +3490,7 @@ function updateRematchButton(){
 async function requestRematch(){
   if(!sb || !onlineGameId || !onlineGame || !currentUser) return;
   if(onlineGame.status !== "completed"){ say("Game is not finished yet.", {silentToast: true}); return; }
-  if(onlineGame.is_tournament){ say("Rematch is not available in tournaments.", {silentToast: true}); return; }
+  if(onlineGame.is_tournament||onlineGame.is_championship){ say("Rematch is not available in tournaments.", {silentToast: true}); return; }
   if(onlineGame.rematch_status === "pending" || onlineGame.rematch_status === "accepted"){
     say("A rematch is already in progress.", {silentToast: true});
     return;
@@ -3600,7 +3630,7 @@ async function handleQuickPlayEnd(row){
   }
   var oldWins = currentWins - bonus;
   var newWins = currentWins;
-  $("celebRematch").hidden = false;
+  $("celebRematch").hidden = !!onlineGame?.is_championship;
   updateRematchButton();
   showCelebration({
     outcome: outcome,
