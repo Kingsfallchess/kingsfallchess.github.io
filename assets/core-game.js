@@ -1817,18 +1817,31 @@ async function leaveOnlineState(){
   setBloodbladeState("Blood Tributes · mandatory sacrifice");
   renderPlayers(null);
 }
+var kfBotQueuePollBusy=false;
   async function pollQueue(){
+  if(kfBotQueuePollBusy||!sb||!currentUser||!kfQueueSearching)return;
+  kfBotQueuePollBusy=true;
+  try { await kfPollQueueOnce(); } finally { kfBotQueuePollBusy=false; }
+}
+async function kfPollQueueOnce(){
   if(!sb || !currentUser) return;
+  var queueUserId=currentUser.id;
   var res = await sb.from("kf_match_queue")
-    .select("status,game_id,is_roulette,is_bloodblade")
+    .select("status,game_id,is_roulette,is_bloodblade,queued_at")
     .eq("user_id", currentUser.id)
     .eq("is_roulette", pendingQueueIsRoulette)
     .eq("is_bloodblade", pendingQueueIsBloodblade)
     .order("queued_at", {ascending: false})
     .limit(1)
     .maybeSingle();
-  if(res.error) return;
+  if(res.error || !kfQueueSearching || !currentUser || currentUser.id!==queueUserId) return;
   var data = res.data;
+  if(data?.status==="waiting"&&!pendingQueueIsRoulette&&!pendingQueueIsBloodblade&&kfFeatureFlags.quick_play_bot===true&&Date.now()-Date.parse(data.queued_at)>=10000){
+    var fallback=await sb.rpc("kf_quick_play_bot_fallback");
+    if(!kfQueueSearching||!currentUser||currentUser.id!==queueUserId)return;
+    if(!fallback.error&&fallback.data?.status==="matched")data=Object.assign({},data,fallback.data);
+    else if(fallback.error)console.warn("AI guest fallback:",fallback.error.message);
+  }
   if(data && data.status === "matched" && data.game_id){
     await stopQueuePoll();
     currentGameIsRoulette = !!data.is_roulette;
@@ -1871,7 +1884,7 @@ function showVsAnimation(myName, myAvatar, oppName, oppAvatar) {
 function kfRefreshGamePolling(){
   var needsFallback = !document.hidden && kfGamePollingEnabled && sb && onlineGameId &&
     onlineGame && onlineGame.status === "active" &&
-    !kfGamePostgresConnected && !kfGameBroadcastConnected;
+    (!kfGamePostgresConnected && !kfGameBroadcastConnected || (onlineGame.is_bot_game && !kfGamePostgresConnected));
   if(!needsFallback){
     if(onlineGamePolling){clearInterval(onlineGamePolling);onlineGamePolling=null;}
     return;
@@ -1880,7 +1893,7 @@ function kfRefreshGamePolling(){
   // No REST polling while either Realtime feed is subscribed.
   // Only a total Realtime outage enables the 3-second recovery interval.
   onlineGamePolling=setInterval(function(){
-    if(!kfGamePollingEnabled || kfGamePostgresConnected || kfGameBroadcastConnected ||
+    if(!kfGamePollingEnabled || kfGamePostgresConnected || (kfGameBroadcastConnected && !onlineGame?.is_bot_game) ||
        document.hidden || !navigator.onLine || !onlineGameId || !onlineGame ||
        onlineGame.status!=="active" || submittingMove || kfPendingClockMove ||
        clockExpired || kfGamePollBusy)return;
@@ -2174,6 +2187,7 @@ function applyOnlineGame(row){
   var incomingMoveTime = row.last_move_at ? Date.parse(row.last_move_at) : 0;
   var currentMoveTime = onlineGame && onlineGame.last_move_at ? Date.parse(onlineGame.last_move_at) : 0;
   if(incomingMoveTime && currentMoveTime && incomingMoveTime < currentMoveTime) return;
+  if(onlineGame?.is_bot_game && row.updated_at && onlineGame.updated_at && Date.parse(row.updated_at)<Date.parse(onlineGame.updated_at))return;
 
   var prevHumilW = onlineGame ? onlineGame.white_handicap : null;
   var prevHumilB = onlineGame ? onlineGame.black_handicap : null;
@@ -2366,7 +2380,7 @@ if(prevHumilW !== row.white_handicap || prevHumilB !== row.black_handicap){
 }
 
   /* Draw offers are unavailable in tournament games. */
-if(row.is_tournament){
+if(row.is_tournament||row.is_bot_game){
   $("gfsDrawBtn").hidden = true;
   if($("drawOfferDialog").open) $("drawOfferDialog").close();
   if($("drawConfirmDialog").open) $("drawConfirmDialog").close();
@@ -3334,11 +3348,12 @@ function showCelebration(opts){
   _celebOnDone = opts.onDone || null;
   screen.className = "celebration show " + opts.outcome;
   // Rematch is only available after Quick Play games, never in tournament matches.
-  $("celebRematch").hidden = !!opts.isTournament || !!onlineGame?.is_championship;
+  $("celebRematch").hidden = !!opts.isTournament || !!onlineGame?.is_championship || !!onlineGame?.is_bot_game;
   $("celebAnalyze").hidden = false;
   $("celebExit").textContent = "Exit";
   var text = "";
-  if(opts.outcome === "win" && opts.hasHumiliation) text = "The Crown Is Yours, Brave King";
+  if(onlineGame?.is_bot_game)text=opts.outcome==="win"?"Victory · AI Practice":opts.outcome==="loss"?"Defeat · AI Practice":"Draw · AI Practice";
+  else if(opts.outcome === "win" && opts.hasHumiliation) text = "The Crown Is Yours, Brave King";
   else if(opts.outcome === "win") text = "The Crown Is Yours, My King";
   else if(opts.outcome === "loss") text = "The King Has Fallen";
   else text = "A Draw in the Battle";
@@ -3370,9 +3385,11 @@ if(opts.hasHumiliation && opts.outcome === "win"){
   if(opts.outcome === "win") launchConfetti();
   var oldW = opts.oldWins || 0;
   var newW = opts.newWins || oldW;
+  if(!onlineGame?.is_bot_game){
   setTimeout(function(){ $("celebWinsOld").textContent = fmtStat(oldW); }, 900);
   setTimeout(function(){ $("celebPlus").textContent = (newW - oldW > 0) ? "+" + fmtStat(newW - oldW) : ""; }, 1400);
   setTimeout(function(){ $("celebWinsNew").textContent = "→ " + fmtStat(newW); }, 1500);
+  }
   var dur = opts.isTournament ? 10000 : 10000;
   $("celebAuto").textContent = "Closing in " + Math.ceil(dur/1000) + "s…";
   if(celebTimer) clearTimeout(celebTimer);
@@ -3473,6 +3490,7 @@ $("celebAnalyze").onclick = function(){
 function updateRematchButton(){
   var btn = $("celebRematch");
   if(!btn || !onlineGame) return;
+  if(onlineGame.is_bot_game){btn.hidden=true;return;}
   var isPending = onlineGame.rematch_status === "pending";
   var isMine = onlineGame.rematch_requested_by === currentUser.id;
   if(isPending && isMine){
@@ -3625,7 +3643,7 @@ async function handleQuickPlayEnd(row){
      onlineGame.rematch_status === "accepted" || rematchDialogShown) return;
   if(currentWins == null) currentWins = 0;
   var bonus = 0;
-  if(iWon){
+  if(iWon&&!row.is_bot_game){
     var hcp = (row.white_id === currentUser.id) ? row.white_handicap : row.black_handicap;
     bonus = 1;
     if(hcp === "n" || hcp === "b") bonus = 2;
@@ -3634,7 +3652,7 @@ async function handleQuickPlayEnd(row){
   }
   var oldWins = currentWins - bonus;
   var newWins = currentWins;
-  $("celebRematch").hidden = !!onlineGame?.is_championship;
+  $("celebRematch").hidden = !!onlineGame?.is_championship || !!row.is_bot_game;
   updateRematchButton();
   showCelebration({
     outcome: outcome,
