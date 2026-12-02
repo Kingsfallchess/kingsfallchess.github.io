@@ -2824,7 +2824,7 @@ async function startKingsfall(){
     }
   }
   window.Chess = KingsfallChess;
-  const kingsfallChunks = ["assets/core-start.js","assets/vip.js?v=wallet-header-20261202","assets/core-game.js?v=theme-pay-20261202","assets/analysis.js?v=c4a3fd5","assets/core-final.js?v=wallet-header-20261202","assets/chat.js","assets/i18n.js?v=wallet-header-20261202"];
+  const kingsfallChunks = ["assets/core-start.js","assets/vip.js?v=wallet-header-20261202","assets/core-game.js?v=feature-pack-20261203","assets/analysis.js?v=c4a3fd5","assets/core-final.js?v=wallet-header-20261202","assets/chat.js","assets/i18n.js?v=wallet-header-20261202"];
   for(const source of kingsfallChunks) await loadScript(source);
   await loadScript("assets/world-championship-watch.js?v=2ff237f2").catch(console.warn);
   await loadScript("assets/world-championship.js?v=801640b2").catch(console.warn);
