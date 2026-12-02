@@ -2157,6 +2157,29 @@ $("adminFeatures").addEventListener("change",async function(e){
  catch(err){el.checked=!on;say("Could not change feature: "+(err.message||err),{error:true});}finally{el.disabled=false;}
 });
 var kfFeatureFlags={},kfFeatureChannel=null,kfFeatureLoadBusy=false;
+var kfDailyModeTimer=null,kfDailyModeLoading=false;
+async function kfRefreshDailyMode(){
+ if(!sb||kfDailyModeLoading)return;
+ kfDailyModeLoading=true;
+ clearTimeout(kfDailyModeTimer);
+ try{
+  const started=performance.now();
+  const r=await sb.rpc("kf_daily_game_mode");
+  const d=r.data;
+  if(r.error||!d||!["roulette","bloodblade"].includes(d.mode))throw Error("Daily mode unavailable");
+  const remaining=Date.parse(d.switch_at)-Date.parse(d.server_now)-(performance.now()-started);
+  if(!Number.isFinite(remaining))throw Error("Invalid daily mode time");
+  document.body.dataset.kfDailyMode=d.mode;
+  kfDailyModeTimer=setTimeout(kfRefreshDailyMode,Math.max(100,remaining+100));
+ }catch(e){
+  delete document.body.dataset.kfDailyMode;
+  kfDailyModeTimer=setTimeout(kfRefreshDailyMode,15000);
+ }finally{kfDailyModeLoading=false;}
+}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)kfRefreshDailyMode();});
+window.addEventListener("online",kfRefreshDailyMode);
+kfRefreshDailyMode();
+
 function applyFeatureFlagsToUI(f){
  // Keep cancellation controls visible for players already queued when a feature is disabled.
  var quickBar=document.querySelector(".quickbar"),quickButton=$("quickPlay"),quickState=$("quickState"),cancelQueue=$("cancelQueue");
