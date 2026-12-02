@@ -198,7 +198,8 @@ function render(){
    const tenure=el("div","wc-held-days");tenure.append(el("strong","",String(days)),el("span","",tr(days===1?"Day as champion":"Days as champion","روز قهرمانی")));holder.append(tenure);
   }
   honorsPanel.append(holder);
-  if(!e&&state.last_result?.disqualified)honorsPanel.append(el("p","wc-dq",tr("Last final: series forfeited by ","فینال اخیر: محرومیت کل سری برای ")+(state.last_result.disqualified.name||"—")));
+  if(!e&&state.last_result?.transfer_method==="admin_transfer")honorsPanel.append(el("p","",tr("Title awarded by administrative decision","انتقال عنوان با تصمیم ادمین")));
+  else if(!e&&state.last_result?.disqualified)honorsPanel.append(el("p","wc-dq",tr("Last final: series forfeited by ","فینال اخیر: محرومیت کل سری برای ")+(state.last_result.disqualified.name||"—")));
  }
  panel.replaceChildren();panel.hidden=!e;invitation(e);
  if(!e){renderAdmin();badges();return;}
@@ -264,7 +265,18 @@ function renderAuditPanel(){
 function renderAdmin(force=false){adminCard.hidden=!owner();if(adminCard.hidden){auditRows=[];auditLoaded=false;auditUser=null;return;}if(auditUser!==null&&auditUser!==userId()){auditRows=[];auditLoaded=false;auditUser=null;}const e=event();if(!force&&adminCard.contains(document.activeElement))return;const wasOpen=adminCard.open;adminCard.replaceChildren(el("summary","","World Championship"));adminCard.open=wasOpen;
  if(!e)adminCard.append(button("Open contenders registration",async()=>{await rpc("kf_wc_open_registration");await refresh(true)}));
  if(e?.status==="registration")adminCard.append(el("p","","Registration closes automatically: "+new Date(e.registration_closes_at).toLocaleString()));
- if(e&&["challenger_ready","scheduled"].includes(e.status))showAdminChoices(e);
+ if(e&&["challenger_ready","scheduled"].includes(e.status)){
+ showAdminChoices(e);
+ const transfer=button(tr("Transfer belt without a match","انتقال کمربند بدون مسابقه"),async()=>{
+  const reason=prompt(tr("Reason for transferring the belt to the official challenger (required):","دلیل انتقال کمربند به چلنجر رسمی (الزامی):"));
+  if(!reason?.trim())return;
+  if(reason.trim().length>500)throw Error(tr("Reason must be at most 500 characters.","دلیل حداکثر ۵۰۰ کاراکتر باشد."));
+  if(!confirm(tr("Transfer the championship belt to ","کمربند قهرمانی منتقل شود به ")+(e.challenger?.name||"—")+tr("? No match will be played and the current event will end.","؟ مسابقه برگزار نمی‌شود و رویداد پایان می‌یابد.")))return;
+  await rpc("kf_wc_transfer_belt",{p_cycle:e.id,p_reason:reason.trim()});await refresh(true);
+ });
+ transfer.style.cssText="background:#742c2c;color:#fff;border:1px solid #d5b674;";
+ adminCard.append(transfer);
+ }
  if(e&&["registration","challenger_ready","scheduled"].includes(e.status))adminCard.append(button("Cancel event",async()=>{if(!confirm("Cancel championship event?"))return;await rpc("kf_wc_cancel");await refresh(true)}));
  renderAuditPanel();
 }
