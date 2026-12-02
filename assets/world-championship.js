@@ -171,20 +171,7 @@ async function refresh(force=false){
 function registrationRemaining(e){return Math.max(0,Math.ceil((Date.parse(e?.registration_closes_at)-serverNow())/1000))||0}
 function registrationClock(e){const n=registrationRemaining(e);return [Math.floor(n/3600),Math.floor(n/60)%60,n%60].map(v=>String(v).padStart(2,"0")).join(":")}
 function wcPreFinal(e){return e?.status==="scheduled"&&Number.isFinite(Date.parse(e.starts_at))&&Date.parse(e.starts_at)-serverNow()<=900000;}
-let breakClockBusy=false,breakClockAt=-Infinity,breakClockData=null;
-async function syncBreakClock(){
- if(breakClockBusy||performance.now()-breakClockAt<900)return;
- breakClockAt=performance.now();breakClockBusy=true;
- try{breakClockData=await rpc("kf_wc_break_clock");}catch{breakClockData=null;}finally{breakClockBusy=false;}
- const title=publicTitle();if(event()?.status==="live"&&title?.status==="ready")paintServerBreakClock(panel.querySelector(".wc-break-clock"),title);
-}
-function paintServerBreakClock(clock,title){
- if(!clock)return;
- const valid=breakClockData?.series_id===title.id&&Date.parse(breakClockData.ready_at)===Date.parse(title.ready_at)&&Number.isFinite(breakClockData.remaining_seconds);
- const n=valid?breakClockData.remaining_seconds:null;
- clock.querySelectorAll("strong").forEach((el,i)=>el.textContent=n===null?"—":String(i===0?Math.floor(n/60):n%60).padStart(2,"0"));
-}
-function countdown(){const current=event();if(current?.status==="scheduled"&&wcPreFinal(current)!==host.classList.contains("kf-wc-pre-final")){render();return;}const reg=panel.querySelector(".wc-registration-clock"),re=event();if(reg&&re?.status==="registration"){reg.textContent=registrationClock(re);if(!dialog.hidden){const dialogClock=dialog.querySelector(".wc-registration-clock");if(dialogClock)dialogClock.textContent=registrationClock(re);}if(registrationRemaining(re)===0){dialog.querySelector(".wc-register-button")?.setAttribute("disabled","");refresh()}}const next=panel.querySelector(".wc-break-clock"),s0=publicTitle();if(next&&s0?.ready_at&&re?.status==="live"&&s0.status==="ready"){paintServerBreakClock(next,s0);syncBreakClock();}else breakClockData=null;const e=event(),clock=panel.querySelector(".wc-start-clock");if(!clock||!e?.starts_at)return;const s=Math.max(0,Math.ceil((Date.parse(e.starts_at)-serverNow())/1000));const vals=[Math.floor(s/86400),Math.floor(s/3600)%24,Math.floor(s/60)%60,s%60];clock.querySelectorAll("strong").forEach((n,i)=>n.textContent=String(vals[i]).padStart(2,"0"));if(s===0&&e.status==="scheduled")refresh()}
+function countdown(){const current=event();if(current?.status==="scheduled"&&wcPreFinal(current)!==host.classList.contains("kf-wc-pre-final")){render();return;}const reg=panel.querySelector(".wc-registration-clock"),re=event();if(reg&&re?.status==="registration"){reg.textContent=registrationClock(re);if(!dialog.hidden){const dialogClock=dialog.querySelector(".wc-registration-clock");if(dialogClock)dialogClock.textContent=registrationClock(re);}if(registrationRemaining(re)===0){dialog.querySelector(".wc-register-button")?.setAttribute("disabled","");refresh()}}const next=panel.querySelector(".wc-break-clock"),s0=publicTitle();if(next&&s0?.ready_at){const n=Math.max(0,Math.ceil((Date.parse(s0.ready_at)-serverNow())/1000));const vals=[Math.floor(n/60),n%60];next.querySelectorAll("strong").forEach((el,i)=>el.textContent=String(vals[i]).padStart(2,"0"));}const e=event(),clock=panel.querySelector(".wc-start-clock");if(!clock||!e?.starts_at)return;const s=Math.max(0,Math.ceil((Date.parse(e.starts_at)-serverNow())/1000));const vals=[Math.floor(s/86400),Math.floor(s/3600)%24,Math.floor(s/60)%60,s%60];clock.querySelectorAll("strong").forEach((n,i)=>n.textContent=String(vals[i]).padStart(2,"0"));if(s===0&&e.status==="scheduled")refresh()}
 const slotStep = 30 * 60000;
 const inviteLink = new URL(location.href).searchParams.get("wc_availability") === "1";
 let openedFor = "", formRequest = 0;
