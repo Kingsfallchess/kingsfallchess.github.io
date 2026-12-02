@@ -1992,6 +1992,7 @@ body.kf-wc-title #gfsTopHumil,body.kf-wc-title #gfsBotHumil{display:none!importa
       <span class="quick-copy">
         <span class="quick-title" id="quickTitle">QUICK PLAY</span>
         <span class="quickstate" id="quickState" aria-live="polite">5-minute game · Match by wins</span>
+        <small style="display:block;font-size:10px;opacity:.72">If no human is available, unranked AI practice may be offered.</small>
       </span>
       <span class="quick-arrow" aria-hidden="true"></span>
     </button>
@@ -2824,7 +2825,7 @@ async function startKingsfall(){
     }
   }
   window.Chess = KingsfallChess;
-  const kingsfallChunks = ["assets/core-start.js","assets/vip.js?v=wallet-header-20261202","assets/core-game.js?v=feature-pack-20261203","assets/analysis.js?v=c4a3fd5","assets/core-final.js?v=wallet-header-20261202","assets/chat.js","assets/i18n.js?v=wallet-header-20261202"];
+  const kingsfallChunks = ["assets/core-start.js","assets/vip.js?v=wallet-header-20261202","assets/core-game.js?v=ai-guest-20261203","assets/analysis.js?v=c4a3fd5","assets/core-final.js?v=wallet-header-20261202","assets/chat.js","assets/i18n.js?v=wallet-header-20261202"];
   for(const source of kingsfallChunks) await loadScript(source);
   await loadScript("assets/world-championship-watch.js?v=2ff237f2").catch(console.warn);
   await loadScript("assets/world-championship.js?v=801640b2").catch(console.warn);
