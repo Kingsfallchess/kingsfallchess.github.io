@@ -7,17 +7,21 @@ if(!host||!honors||!admin)return;
 const style=document.createElement("style");
 style.textContent=`
 #kfWc[hidden],#kfWcHonors[hidden],#kfWcAdmin[hidden],#kfWcDialog[hidden],.kf-wc-hidden{display:none!important}
-#kfWc,#kfWcHonors{box-sizing:border-box;background:linear-gradient(145deg,#535b65,#343b44);border:1px solid #d5b674;border-radius:16px;margin:12px 0;padding:16px;text-align:center;color:#f6ead3;box-shadow:0 6px 24px #0005}
+#kfWc{box-sizing:border-box;background:linear-gradient(145deg,#535b65,#343b44);border:1px solid #d5b674;border-radius:16px;margin:12px 0;padding:16px;text-align:center;color:#f6ead3;box-shadow:0 6px 24px #0005}
 /* Only replace Home content while the authoritative event is live. Keep the
    normal DOM mounted, so its listeners and state survive automatic restoration. */
 body:not(.game-focus) #pageHome.kf-wc-event-home > :not(#kfChampionPair){display:none!important}
 #kfChampionPair{display:block}
 body.game-focus #kfChampionPair{display:none!important}
 #pageHome.kf-wc-event-home #championBanner{display:none!important}
-#kfWcHonors{margin:0 0 24px;padding:clamp(16px,4vw,28px)}
-#kfWcHonors .wc-player img{width:clamp(70px,16vw,100px);height:clamp(70px,16vw,100px)}
-#kfWcHonors .wc-player strong{font-size:clamp(15px,3vw,20px)}
-#kfWcHonors .wc-player small{display:block;margin:4px 0}
+#kfWcHonors{box-sizing:border-box;margin:0 0 16px;padding:4px 0 14px;text-align:center;color:var(--text);border-bottom:1px solid var(--line2);background:none;box-shadow:none}
+#kfWcHonors .wc-players{display:flex;justify-content:center;align-items:center;gap:14px;margin:6px 0 0}
+#kfWcHonors .wc-player{flex:0 1 auto;min-width:0}
+#kfWcHonors .wc-player img{width:48px;height:48px;display:block;margin:auto}
+#kfWcHonors .wc-player strong{font-size:13px}
+#kfWcHonors .wc-player small{display:none}
+#kfWcHonors .wc-held-days{flex:0 0 auto;border-inline-start:1px solid var(--line2);padding-inline-start:14px;color:var(--muted);font-size:11px}
+#kfWcHonors .wc-held-days strong{display:block;color:var(--gold2);font-size:25px;font-variant-numeric:tabular-nums}
 #pageHome.kf-wc-event-home.active{min-height:calc(100vh - 150px);min-height:calc(100dvh - 150px)}
 #pageHome.kf-wc-event-home #kfWc{box-sizing:border-box;min-height:calc(100vh - 150px);min-height:calc(100dvh - 150px);width:100%;margin:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:clamp(16px,4vw,36px);background:radial-gradient(ellipse at 50% 20%,#68717d 0%,#454e59 46%,#343b44 100%)}
 #pageHome.kf-wc-event-home #kfWc .wc-players{width:min(100%,680px);direction:ltr;gap:clamp(10px,4vw,42px)}
@@ -34,8 +38,10 @@ body.game-focus #kfChampionPair{display:none!important}
 #pageHome.kf-wc-event-home .wc-watch-main{width:min(100%,420px);min-height:48px;margin:6px 0;font-size:clamp(15px,3vw,20px)}
 #pageHome.kf-wc-event-home .wc-live-label{color:#ffe0a2;font-weight:800;letter-spacing:1px}
 #kfWc .wc-kicker,#kfWcHonors .wc-kicker{font-size:11px;letter-spacing:2px;color:#dab76a;font-weight:800}
-#kfWc h2,#kfWcHonors h2{color:#f4d28c;font-size:clamp(19px,4vw,30px);margin:5px 0;letter-spacing:.5px}
-#kfWc .wc-belt,#kfWcHonors .wc-belt{width:min(270px,75%);display:block;margin:9px auto}
+#kfWc h2{color:#f4d28c;font-size:clamp(19px,4vw,30px);margin:5px 0;letter-spacing:.5px}
+#kfWc .wc-belt{width:min(270px,75%);display:block;margin:9px auto}
+#kfWcHonors h2{color:var(--gold2);font-size:clamp(14px,3.8vw,19px);margin:0 0 5px}
+#kfWcHonors .wc-belt{width:min(150px,65%);display:block;margin:4px auto}
 .wc-players{display:flex;justify-content:center;align-items:center;gap:12px;margin:12px 0}.wc-player{flex:1;min-width:0;text-align:center}.wc-player img{width:70px;height:70px;object-fit:cover;border-radius:50%;border:2px solid #a87d35;background:#626b76}.wc-player strong{display:block;overflow-wrap:anywhere}.wc-player small{color:#e4bf70;font-weight:800}.wc-vs{font-size:22px;color:#f4d28c;font-weight:900}
 .wc-clock{display:flex;justify-content:center;gap:6px;direction:ltr;margin:10px auto}.wc-clock div{flex:1;max-width:90px;background:#454e59;border-radius:8px;padding:8px 3px}.wc-clock strong{display:block;font-size:24px;color:#efce87;font-variant-numeric:tabular-nums}.wc-clock small{font-size:10px;color:#c3b9a6}
 .wc-series-score{margin:12px auto 8px;padding:8px 12px;border:1px solid #d5b674;border-radius:10px;background:#454e59;max-width:320px}.wc-series-score small,.wc-break-label{color:#f4d28c;font-size:11px;font-weight:800;letter-spacing:1px}.wc-series-figures{display:flex;justify-content:center;align-items:center;gap:24px;direction:ltr;font-size:30px;font-variant-numeric:tabular-nums;color:#ffe0a2}.wc-series-figures span{font-size:20px}.wc-game-number{font-weight:700;margin:5px 0;color:#f6ead3;direction:ltr}.wc-break-clock strong{font-size:30px}
@@ -96,7 +102,13 @@ function render(){
  honorsPanel.replaceChildren();honorsPanel.hidden=!state?.holder;
  if(state?.holder){
   honorsPanel.append(el("h2","",tr("WORLD CHAMPIONSHIP","قهرمانی جهان کینگزفال")),image(belt,"wc-belt","Kingsfall championship belt"));
-  const holder=el("div","wc-players");holder.append(player(state.holder,tr("WORLD CHAMPION","قهرمان جهان")));honorsPanel.append(holder);
+  const holder=el("div","wc-players");holder.append(player(state.holder,tr("WORLD CHAMPION","قهرمان جهان")));
+  const since=Date.parse(state.holder_since);
+  if(Number.isFinite(since)){
+   const days=Math.max(0,Math.floor((serverNow()-since)/86400000));
+   const tenure=el("div","wc-held-days");tenure.append(el("strong","",String(days)),el("span","",tr(days===1?"Day as champion":"Days as champion","روز قهرمانی")));holder.append(tenure);
+  }
+  honorsPanel.append(holder);
   if(!e&&state.last_result?.disqualified)honorsPanel.append(el("p","wc-dq",tr("Last final: series forfeited by ","فینال اخیر: محرومیت کل سری برای ")+(state.last_result.disqualified.name||"—")));
  }
  panel.replaceChildren();panel.hidden=!e;
