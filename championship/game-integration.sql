@@ -217,8 +217,7 @@ end $$;
 -- audit job is inserted in the same transaction as the completed game,
 -- after the game trigger, so do not advance inside that trigger.
 -- Retain an explicit series sanction independently of individual board scores.
-alter table kf_wc.series add column disqualified_player uuid references auth.users(id),
- add constraint wc_disqualified_is_participant check(disqualified_player is null or disqualified_player in (player_a,player_b));
+-- The disqualification field is declared in staging-foundation.sql.
 create table kf_wc.audit_decisions (
  job_id bigint primary key,
  game_id uuid not null,
