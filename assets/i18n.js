@@ -94,7 +94,7 @@
     "🏅 Kingsfall Honors": "🏅 افتخارات کینگزفال",
     "50 most recent tournament champions": "۵۰ قهرمان اخیر تورنمنت‌ها",
     "🏆 Kingsfall Leaderboard": "🏆 جدول رده‌بندی کینگزفال",
-    "Overall = Crowns + BT + (Tournament wins × 20)": "امتیاز کل = تاج‌ها + خراج خون + (برد تورنمنت × ۲۰)",
+    "Overall = Crowns + (Tournament wins × 20)": "امتیاز کل = تاج‌ها + (برد تورنمنت × ۲۰)",
     "Player": "بازیکن",
     "Players": "بازیکنان",
     "Overall": "امتیاز کل",
