@@ -1,7 +1,9 @@
 
 -- Apply after staging-foundation.sql and contender-bracket.sql, in staging only.
 begin;
-alter table public.kf_games add column is_championship boolean not null default false;
+alter table public.kf_games add column is_championship boolean not null default false,
+ add column is_championship_title boolean not null default false,
+ add constraint kf_wc_title_requires_championship check (not is_championship_title or is_championship);
 
 -- Match window is authoritative on the game server, not a client timer.
 create function kf_wc.window_locked() returns boolean
@@ -21,7 +23,7 @@ begin
   perform pg_advisory_xact_lock(72941026);
   select * into m from kf_wc.series_games where game_id=new.id;
   if new.is_championship then
-   if m.game_id is null or new.white_id is distinct from m.white_id or new.black_id is distinct from m.black_id
+   if m.game_id is null or new.is_championship_title is distinct from (select stage='title' from kf_wc.series where id=m.series_id) or new.white_id is distinct from m.white_id or new.black_id is distinct from m.black_id
     or new.status is distinct from 'active' or new.is_tournament or new.is_roulette or new.is_bloodblade
     or new.tournament_match_id is not null or new.white_handicap is not null or new.black_handicap is not null
    then raise exception 'Invalid championship game'; end if;
@@ -39,7 +41,7 @@ begin
   end if;
   return new;
  end if;
- if new.is_championship is distinct from old.is_championship then raise exception 'Immutable game type'; end if;
+ if new.is_championship is distinct from old.is_championship or new.is_championship_title is distinct from old.is_championship_title then raise exception 'Immutable game type'; end if;
  if old.is_championship then
   if new.white_id is distinct from old.white_id or new.black_id is distinct from old.black_id
    or new.is_tournament is distinct from old.is_tournament
@@ -185,9 +187,9 @@ begin
  wp:=kf_wc.player(w);bp:=kf_wc.player(k);gid:=gen_random_uuid();
  insert into kf_wc.series_games(series_id,game_no,game_id,white_id,black_id) values(s.id,n,gid,w,k);
  insert into public.kf_games(id,white_id,black_id,white_username,black_username,white_avatar,black_avatar,
- fen,pgn,turn,status,white_time_left,black_time_left,is_championship,is_tournament,is_roulette,is_bloodblade)
+ fen,pgn,turn,status,white_time_left,black_time_left,is_championship,is_championship_title,is_tournament,is_roulette,is_bloodblade)
  values(gid,w,k,wp->>'name',bp->>'name',wp->>'avatar',bp->>'avatar',
- 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1','','w','active',300,300,true,false,false,false);
+ 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1','','w','active',300,300,true,s.stage='title',false,false,false);
  update kf_wc.series set status='active' where id=s.id;
  return gid;
 end $$;
