@@ -49,7 +49,7 @@ body.game-focus #kfChampionPair{display:none!important}
 #pageHome.kf-wc-scheduled #kfWc .wc-vs{font-size:11px;line-height:1}
 #pageHome.kf-wc-scheduled #kfWc .wc-scheduled-meta{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:3px 10px;margin:5px 0;font-size:10px;line-height:1.3}
 #pageHome.kf-wc-scheduled #kfWc .wc-scheduled-meta time{color:#f6ead3}
-#pageHome.kf-wc-scheduled #kfWc .wc-persian-match-date{display:inline-flex;align-items:center;gap:5px;direction:ltr;white-space:nowrap;unicode-bidi:isolate}
+#kfWc .wc-persian-match-date{display:inline-flex;align-items:center;gap:5px;direction:ltr;white-space:nowrap;unicode-bidi:isolate}
 #pageHome.kf-wc-scheduled #kfWc .wc-clock{gap:5px;margin:4px auto}
 #pageHome.kf-wc-scheduled #kfWc .wc-clock div{min-width:0;padding:5px 2px;border-radius:6px;display:flex;align-items:baseline;justify-content:center;gap:3px}
 #pageHome.kf-wc-scheduled #kfWc .wc-clock strong{font-size:17px;line-height:1.1}
@@ -78,6 +78,22 @@ body.game-focus #kfChampionPair{display:none!important}
 #pageHome.kf-wc-event-home .wc-break-clock strong{font-size:clamp(34px,8vw,54px)}
 #pageHome.kf-wc-event-home .wc-watch-main{width:min(100%,420px);min-height:48px;margin:6px 0;font-size:clamp(15px,3vw,20px)}
 #pageHome.kf-wc-event-home .wc-live-label{color:#ffe0a2;font-weight:800;letter-spacing:1px}
+#pageHome.kf-wc-pre-final.active,#pageHome.kf-wc-pre-final #kfWc{min-height:calc(100vh - 82px);min-height:calc(100dvh - 82px)}
+#pageHome.kf-wc-pre-final #kfWc{gap:clamp(8px,2.1dvh,18px);padding:clamp(12px,4vw,30px)}
+#pageHome.kf-wc-pre-final #kfWc h2{margin:0;text-align:center}
+#pageHome.kf-wc-pre-final #kfWc .wc-kicker{display:block;color:#f4d28c}
+#pageHome.kf-wc-pre-final #kfWc .wc-belt{margin:0 auto;width:min(280px,78%)}
+#pageHome.kf-wc-pre-final #kfWc .wc-players{margin:0;gap:12px}
+#pageHome.kf-wc-pre-final #kfWc .wc-player img{display:block;margin:0 auto 5px}
+#pageHome.kf-wc-pre-final #kfWc .wc-player small{display:block}
+#pageHome.kf-wc-pre-final #kfWc .wc-scheduled-meta{display:grid;justify-items:center;gap:6px;color:#f6ead3;font-size:14px}
+#pageHome.kf-wc-pre-final #kfWc .wc-pre-message{font-size:12px;color:#e5d7b6;text-align:center}
+#pageHome.kf-wc-pre-final #kfWc .wc-start-clock{width:min(100%,520px);margin:0 auto;gap:6px}
+#pageHome.kf-wc-pre-final #kfWc .wc-start-clock div{max-width:none;min-width:0;padding:12px 3px;text-align:center}
+#pageHome.kf-wc-pre-final #kfWc .wc-start-clock strong{font-size:clamp(26px,8vw,48px);line-height:1.15}
+#pageHome.kf-wc-pre-final #kfWc .wc-start-clock small{font-size:10px}
+#pageHome.kf-wc-pre-final #kfWc>.wc-btn{margin:0;min-height:44px}
+
 #kfWc.wc-compact{background:none;border:0;padding:0;box-shadow:none;margin:0 0 14px;text-align:start}
 .wc-contender-card{box-sizing:border-box;width:100%;display:flex;align-items:center;gap:12px;padding:13px 15px;border:1px solid #d5b674;border-radius:12px;color:#f6ead3;background:linear-gradient(120deg,#4d4330,#283341);font:inherit;text-align:start;cursor:pointer;min-height:82px}
 .wc-contender-card img{width:59px;height:auto;flex:none}.wc-contender-copy{flex:1;min-width:0}.wc-contender-copy strong{display:block;color:#f4d28c;font:600 clamp(16px,4vw,23px)/1.15 Georgia,serif}.wc-contender-copy small{display:block;margin-top:5px;font-size:11px;color:#e3ddcf;line-height:1.35}.wc-contender-meta{display:flex;flex-direction:column;align-items:center;gap:5px;flex:none}.wc-contender-meta .wc-registration-clock{direction:ltr;font-size:13px;padding:5px;border:1px solid #a48b56;border-radius:6px;color:#ffe0a2;font-variant-numeric:tabular-nums}.wc-contender-meta small{font-size:11px}.wc-reg-details{margin:12px 0;padding:12px;border:1px solid #9a8b70;border-radius:9px}.wc-reg-details p{margin:6px 0}
@@ -154,7 +170,8 @@ async function refresh(force=false){
 }
 function registrationRemaining(e){return Math.max(0,Math.ceil((Date.parse(e?.registration_closes_at)-serverNow())/1000))||0}
 function registrationClock(e){const n=registrationRemaining(e);return [Math.floor(n/3600),Math.floor(n/60)%60,n%60].map(v=>String(v).padStart(2,"0")).join(":")}
-function countdown(){const reg=panel.querySelector(".wc-registration-clock"),re=event();if(reg&&re?.status==="registration"){reg.textContent=registrationClock(re);if(!dialog.hidden){const dialogClock=dialog.querySelector(".wc-registration-clock");if(dialogClock)dialogClock.textContent=registrationClock(re);}if(registrationRemaining(re)===0){dialog.querySelector(".wc-register-button")?.setAttribute("disabled","");refresh()}}const next=panel.querySelector(".wc-break-clock"),s0=publicTitle();if(next&&s0?.ready_at){const n=Math.max(0,Math.ceil((Date.parse(s0.ready_at)-serverNow())/1000));const vals=[Math.floor(n/60),n%60];next.querySelectorAll("strong").forEach((el,i)=>el.textContent=String(vals[i]).padStart(2,"0"));}const e=event(),clock=panel.querySelector(".wc-start-clock");if(!clock||!e?.starts_at)return;const s=Math.max(0,Math.ceil((Date.parse(e.starts_at)-serverNow())/1000));const vals=[Math.floor(s/86400),Math.floor(s/3600)%24,Math.floor(s/60)%60,s%60];clock.querySelectorAll("strong").forEach((n,i)=>n.textContent=String(vals[i]).padStart(2,"0"));if(s===0&&e.status==="scheduled")refresh()}
+function wcPreFinal(e){return e?.status==="scheduled"&&Number.isFinite(Date.parse(e.starts_at))&&Date.parse(e.starts_at)-serverNow()<=900000;}
+function countdown(){const current=event();if(current?.status==="scheduled"&&wcPreFinal(current)!==host.classList.contains("kf-wc-pre-final")){render();return;}const reg=panel.querySelector(".wc-registration-clock"),re=event();if(reg&&re?.status==="registration"){reg.textContent=registrationClock(re);if(!dialog.hidden){const dialogClock=dialog.querySelector(".wc-registration-clock");if(dialogClock)dialogClock.textContent=registrationClock(re);}if(registrationRemaining(re)===0){dialog.querySelector(".wc-register-button")?.setAttribute("disabled","");refresh()}}const next=panel.querySelector(".wc-break-clock"),s0=publicTitle();if(next&&s0?.ready_at){const n=Math.max(0,Math.ceil((Date.parse(s0.ready_at)-serverNow())/1000));const vals=[Math.floor(n/60),n%60];next.querySelectorAll("strong").forEach((el,i)=>el.textContent=String(vals[i]).padStart(2,"0"));}const e=event(),clock=panel.querySelector(".wc-start-clock");if(!clock||!e?.starts_at)return;const s=Math.max(0,Math.ceil((Date.parse(e.starts_at)-serverNow())/1000));const vals=[Math.floor(s/86400),Math.floor(s/3600)%24,Math.floor(s/60)%60,s%60];clock.querySelectorAll("strong").forEach((n,i)=>n.textContent=String(vals[i]).padStart(2,"0"));if(s===0&&e.status==="scheduled")refresh()}
 const slotStep = 30 * 60000;
 const inviteLink = new URL(location.href).searchParams.get("wc_availability") === "1";
 let openedFor = "", formRequest = 0;
@@ -290,9 +307,10 @@ function showAdminChoices(e){
 }
 
 function render(){
- const e=event(),live=e?.status==="live",scheduled=e?.status==="scheduled";
- host.classList.toggle("kf-wc-event-home",live);
- host.classList.toggle("kf-wc-scheduled",scheduled);
+ const e=event(),live=e?.status==="live",scheduled=e?.status==="scheduled",preFinal=wcPreFinal(e);
+ host.classList.toggle("kf-wc-event-home",live||preFinal);
+ host.classList.toggle("kf-wc-pre-final",preFinal);
+ host.classList.toggle("kf-wc-scheduled",scheduled&&!preFinal);
  // Permanent title holder belongs in Honors, independent of temporary Home events.
  honorsPanel.replaceChildren();honorsPanel.hidden=!state?.holder;
  if(state?.holder){
@@ -322,13 +340,13 @@ function render(){
  }
  invitation(e);
 
- panel.append(el("div","wc-kicker",live?"CHAMPIONSHIP NIGHT":"KINGSFALL MAIN EVENT"),el("h2","",tr("WORLD CHAMPIONSHIP","قهرمانی جهان کینگزفال")),image(belt,"wc-belt","Kingsfall championship belt"));
+ panel.append(el("div","wc-kicker",live?"CHAMPIONSHIP NIGHT":preFinal?tr("CHAMPIONSHIP STARTING SOON","فینال به‌زودی آغاز می‌شود"):"KINGSFALL MAIN EVENT"),el("h2","",tr("WORLD CHAMPIONSHIP","قهرمانی جهان کینگزفال")),image(belt,"wc-belt","Kingsfall championship belt"));
  const players=el("div","wc-players");players.append(player(e?.champion||state.holder,tr("CHAMPION","قهرمان")));
- if(e?.challenger){players.append(el("strong","wc-vs","VS"),player(e.challenger,tr("CHALLENGER","مدعی")))}if(scheduled){
+ if(e?.challenger){players.append(el("strong","wc-vs","VS"),player(e.challenger,tr("CHALLENGER","مدعی")))}if(scheduled&&!preFinal){
  const beltImage=panel.querySelector(".wc-belt"),versus=players.querySelector(".wc-vs");
  if(beltImage&&versus){const center=el("div","wc-center-belt");versus.replaceWith(center);center.append(beltImage,versus);}
  }panel.append(players);
- if(scheduled||live){if(scheduled){const meta=el("div","wc-scheduled-meta");const date=scheduledDateNode(e.starts_at);meta.append(el("span","","BEST OF 5 · 5+0 BLITZ"),date);panel.append(meta);const clock=el("div","wc-clock wc-start-clock");for(const label of ["DAYS","HOURS","MIN","SEC"]){const d=el("div");d.append(el("strong","","00"),el("small","",label));clock.append(d)}panel.append(clock);countdown()}else{panel.append(el("p","","BEST OF 5 · 5+0 BLITZ"));panel.append(el("p","",tr("All other matches are temporarily suspended.","سایر مسابقات موقتاً متوقف هستند.")),el("strong","",tr("Tonight, only one King will reign.","امشب فقط یک پادشاه فرمانروایی خواهد کرد.")))}}
+ if(scheduled||live){if(scheduled){const meta=el("div","wc-scheduled-meta");const date=scheduledDateNode(e.starts_at);meta.append(el("span","","BEST OF 5 · 5+0 BLITZ"),date);panel.append(meta);if(preFinal)panel.append(el("p","wc-pre-message",tr("All other games are temporarily suspended.","سایر بازی‌ها موقتاً متوقف هستند.")));const clock=el("div","wc-clock wc-start-clock");for(const label of ["DAYS","HOURS","MIN","SEC"]){const d=el("div");d.append(el("strong","","00"),el("small","",label));clock.append(d)}panel.append(clock);countdown()}else{panel.append(el("p","","BEST OF 5 · 5+0 BLITZ"));panel.append(el("p","",tr("All other matches are temporarily suspended.","سایر مسابقات موقتاً متوقف هستند.")),el("strong","",tr("Tonight, only one King will reign.","امشب فقط یک پادشاه فرمانروایی خواهد کرد.")))}}
  const title=publicTitle();
  if(live&&title){
   const tally=el("div","wc-series-score");tally.setAttribute("aria-label",tr("Current series score","نتیجه فعلی سری"));
