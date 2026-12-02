@@ -24,7 +24,8 @@ create table kf_wc.cycles (
  champion uuid references auth.users(id),
  challenger uuid references auth.users(id),
  starts_at timestamptz,
- created_at timestamptz not null default now(),
+ created_at timestamptz not null default clock_timestamp(),
+ registration_closes_at timestamptz not null default (clock_timestamp()+interval '48 hours'),
  check(champion is null or challenger is null or champion<>challenger)
 );
 create unique index wc_one_open_cycle on kf_wc.cycles ((true)) where status not in ('completed','cancelled');
@@ -86,7 +87,8 @@ begin
  if auth.uid() is null then raise exception 'Sign in required'; end if;
  perform public.kf_admin_list_features();
  select holder into incumbent from kf_wc.belt where singleton for update;
- insert into kf_wc.cycles(champion) values(incumbent) returning id into cid;
+ insert into kf_wc.cycles(champion,created_at,registration_closes_at)
+ select incumbent,t,t+interval '48 hours' from (select clock_timestamp() t) opened returning id into cid;
  insert into kf_wc.eligible(cycle_id,player_id,seed,overall)
  select cid, id, row_number() over(order by overall desc,id)::int,overall
  from (
@@ -99,11 +101,11 @@ begin
 end $$;
 create function public.kf_wc_register(p_join boolean) returns boolean
 language plpgsql security definer set search_path='' as $$
-declare cid uuid;
+declare cid uuid; closes timestamptz;
 begin
  if auth.uid() is null or p_join is null then raise exception 'Invalid request'; end if;
- select id into cid from kf_wc.cycles where status='registration' for update;
- if cid is null then raise exception 'Registration closed'; end if;
+ select id,registration_closes_at into cid,closes from kf_wc.cycles where status='registration' for update;
+ if cid is null or clock_timestamp()>=closes then raise exception 'Registration closed'; end if;
  update kf_wc.eligible set registered_at=case when p_join then coalesce(registered_at,now()) else null end
  where cycle_id=cid and player_id=auth.uid();
  if not found then raise exception 'Not eligible'; end if;
@@ -123,6 +125,7 @@ language sql stable security definer set search_path='' as $$
  select jsonb_build_object('server_now',now(),'holder',kf_wc.player(b.holder),
  'event',case when c.id is not null then jsonb_build_object('id',c.id,'status',c.status,
  'champion',kf_wc.player(c.champion),'challenger',kf_wc.player(c.challenger),'starts_at',c.starts_at,
+ 'registration_closes_at',c.registration_closes_at,
  'registered_count',(select count(*) from kf_wc.eligible e where e.cycle_id=c.id and e.registered_at is not null),
  'eligible',exists(select 1 from kf_wc.eligible e where e.cycle_id=c.id and e.player_id=auth.uid()),
  'registered',exists(select 1 from kf_wc.eligible e where e.cycle_id=c.id and e.player_id=auth.uid() and e.registered_at is not null),
