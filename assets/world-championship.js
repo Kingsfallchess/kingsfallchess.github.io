@@ -15,7 +15,7 @@ style.textContent=`
 body:not(.game-focus) #pageHome.kf-wc-event-home > :not(#kfChampionPair){display:none!important}
 #kfChampionPair{display:block}
 body.game-focus #kfChampionPair{display:none!important}
-#pageHome.kf-wc-event-home #championBanner{display:none!important}
+#pageHome.kf-wc-event-home #championBanner,#pageHome.kf-wc-scheduled #championBanner{display:none!important}
 #kfWcHonors{box-sizing:border-box;margin:0 0 16px;padding:4px 0 14px;text-align:center;color:var(--text);border-bottom:1px solid var(--line2);background:none;box-shadow:none}
 #kfWcHonors .wc-players{display:flex;justify-content:center;align-items:center;gap:14px;margin:6px 0 0}
 #kfWcHonors .wc-player{flex:0 1 auto;min-width:0}
@@ -187,6 +187,7 @@ function showAdminChoices(e){
 function render(){
  const e=event(),live=e?.status==="live",scheduled=e?.status==="scheduled";
  host.classList.toggle("kf-wc-event-home",live);
+ host.classList.toggle("kf-wc-scheduled",scheduled);
  // Permanent title holder belongs in Honors, independent of temporary Home events.
  honorsPanel.replaceChildren();honorsPanel.hidden=!state?.holder;
  if(state?.holder){
