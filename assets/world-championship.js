@@ -44,7 +44,7 @@ const panel=document.createElement("section");panel.id="kfWc";panel.hidden=true;
 const dialog=document.createElement("div");dialog.id="kfWcDialog";dialog.hidden=true;dialog.setAttribute("role","dialog");dialog.setAttribute("aria-modal","true");dialog.setAttribute("aria-label","Championship contenders");document.body.appendChild(dialog);
 const adminCard=document.createElement("details");adminCard.id="kfWcAdmin";adminCard.hidden=true;admin.appendChild(adminCard);
 let state=null,offset=0,busy=false,failures=0,timer=null,lastFetch=0,requestUser=null;
-let auditRows=[],auditLoading=false,auditError='',auditUser=null,auditLoaded=false;
+let auditRows=[],auditLoading=false,auditError='',auditUser=null,auditLoaded=false,auditLast=0;
 const belt="assets/world-championship-belt.svg";
 const fa=()=>document.documentElement.lang==="fa"||document.body.dir==="rtl"||localStorage.getItem("kf_android_ui_language_v1")==="fa";
 const tr=(a,b)=>fa()?b:a;
@@ -98,7 +98,7 @@ function render(){
    panel.append(el("div","wc-break-label",tr(finished?"INTERMISSION":"STARTING SOON",finished?"استراحت":"در آستانه شروع")));
    panel.append(el("div","wc-game-number",tr("NEXT GAME","بازی بعدی")+" · "+Math.min(finished+1,5)+" / 5"));
    const clock=el("div","wc-clock wc-break-clock");for(const labels of [["MIN","دقیقه"],["SEC","ثانیه"]]){const d=el("div");d.append(el("strong","","00"),el("small","",tr(...labels)));clock.append(d)}panel.append(clock);
-  }else if(title.awaiting_audit||title.status==="tie_pending")panel.append(el("div","wc-audit-wait",tr("Awaiting official review","در انتظار تأیید رسمی نتیجه")));
+  }else if(title.awaiting_audit||title.status==="tie_pending")panel.append(el("div","wc-audit-wait",tr("Finalizing result","در حال ثبت نتیجه")));
   else if(title.status==="active")panel.append(el("div","wc-game-number wc-live-label",tr("LIVE GAME","بازی در حال برگزاری")+" · "+Math.min(finished+1,5)+" / 5"));
  }
  countdown();
@@ -110,21 +110,30 @@ function render(){
 }
 function score(s,id){return (s.games||[]).reduce((sum,g)=>sum+(g.result==="draw"?.5:g.result==="white"&&g.white===id||g.result==="black"&&g.black===id?1:0),0)}
 function renderBracket(){const e=event();dialog.replaceChildren();const shell=el("div","wc-shell"),head=el("div","wc-head");head.append(el("h2","",tr("Championship","قهرمانی")),button("×",()=>{dialog.hidden=true}));shell.append(head);dialog.append(shell);if(!e){shell.append(el("p","",tr("No active event","رویداد فعالی وجود ندارد")));return}const rounds=new Map();for(const s of e.series||[]){const key=s.stage==="title"?"Final · Best of 5":"Round "+s.round+" · Best of 3";if(!rounds.has(key))rounds.set(key,[]);rounds.get(key).push(s)}
- for(const [label,series] of rounds){const section=el("div","wc-round");section.append(el("h3","",label));for(const s of series){const row=el("div","wc-match"),names=el("div");const a=el("div",s.winner===s.a?.id?"wc-winner":"",s.a?.name||"—"),b=el("div",s.winner===s.b?.id?"wc-winner":"",s.b?.name||"BYE");names.append(a,b);if(s.disqualified_player){const target=s.disqualified_player===s.a?.id?a:b;target.append(el("small","wc-dq",tr("Disqualified · cheating","محروم از کل سری · تقلب")));}row.append(names,el("strong","wc-score",score(s,s.a?.id)+" – "+score(s,s.b?.id)));if(s.awaiting_audit||s.status==="tie_pending"){row.append(el("small","wc-audit-wait",tr("Under review","در حال بررسی")));}else if(s.b&&[s.a?.id,s.b?.id].includes(userId())&&(s.stage==="title"?s.status==="active":["ready","active"].includes(s.status))){row.append(button(tr("Play","بازی"),async()=>{const gid=await rpc("kf_wc_join_series",{p_series:s.id});dialog.hidden=true;currentGameIsRoulette=false;if(s.stage==="title")await kfEnterTitleGame(gid);else await loadOnlineGame(gid,false)}))}else row.append(el("small","",s.status));section.append(row)}shell.append(section)}
+ for(const [label,series] of rounds){const section=el("div","wc-round");section.append(el("h3","",label));for(const s of series){const row=el("div","wc-match"),names=el("div");const a=el("div",s.winner===s.a?.id?"wc-winner":"",s.a?.name||"—"),b=el("div",s.winner===s.b?.id?"wc-winner":"",s.b?.name||"BYE");names.append(a,b);if(s.disqualified_player){const target=s.disqualified_player===s.a?.id?a:b;target.append(el("small","wc-dq",tr("Disqualified · cheating","محروم از کل سری · تقلب")));}row.append(names,el("strong","wc-score",score(s,s.a?.id)+" – "+score(s,s.b?.id)));if(s.awaiting_audit||s.status==="tie_pending"){row.append(el("small","wc-audit-wait",tr("Finalizing result","در حال ثبت نتیجه")));}else if(s.b&&[s.a?.id,s.b?.id].includes(userId())&&(s.stage==="title"?s.status==="active":["ready","active"].includes(s.status))){row.append(button(tr("Play","بازی"),async()=>{const gid=await rpc("kf_wc_join_series",{p_series:s.id});dialog.hidden=true;currentGameIsRoulette=false;if(s.stage==="title")await kfEnterTitleGame(gid);else await loadOnlineGame(gid,false)}))}else row.append(el("small","",s.status));section.append(row)}shell.append(section)}
  if(!rounds.size)shell.append(el("p","",tr("Awaiting tournament start","در انتظار آغاز تورنمنت")));
 }
 async function loadAudits(){
  if(!owner()||auditLoading)return;
- const uid=userId();auditLoading=true;auditError='';
+ const uid=userId();auditLoading=true;auditLast=Date.now();auditError='';
  try{const rows=await rpc("kf_wc_review_queue");if(uid!==userId()||!owner())return;auditRows=Array.isArray(rows)?rows:[];auditUser=uid;auditLoaded=true;}
  catch(e){auditError=e.message||String(e);}
- finally{auditLoading=false;renderAdmin(true);}
+ finally{auditLoading=false;if(owner()&&!adminCard.contains(document.activeElement))renderAdmin(true);}
 }
 function renderAuditPanel(){
  const section=el("section","wc-audit-card");section.append(el("strong","",tr("Championship audit review","بررسی گزارش‌های قهرمانی")));
  section.append(button(auditLoading?tr("Loading…","در حال دریافت…"):tr("Refresh reports","دریافت گزارش‌ها"),loadAudits,auditLoading));
  if(auditError)section.append(el("p","wc-audit-wait",auditError));
  if(auditLoaded&&!auditRows.length)section.append(el("p","",tr("No unresolved reports","گزارش بررسی‌نشده وجود ندارد")));
+ const ongoing=(event()?.series||[]).filter(s=>s.b&&["active","ready"].includes(s.status));
+ for(const s of ongoing){
+  const card=el("div","wc-audit-card");card.append(el("strong","",(s.a?.name||"—")+" vs "+(s.b?.name||"—")));
+  for(const p of [s.a,s.b]){card.append(button(tr("Disqualify: ","محرومیت: ")+(p?.name||"—"),async()=>{
+   const reason=prompt(tr("Enter the confirmed cheating reason (max 500 characters)","دلیل قطعی تقلب را وارد کنید (حداکثر ۵۰۰ کاراکتر)"));
+   if(!reason?.trim()||!confirm(tr("End the entire series immediately?","کل سری همین حالا به نفع حریف پایان یابد؟")))return;
+   await rpc("kf_wc_disqualify",{p_series:s.id,p_player:p.id,p_reason:reason.trim()});await refresh(true);await loadAudits();
+  }));}section.append(card);
+ }
  for(const r of auditRows){
   const card=el("div","wc-audit-card");card.append(el("strong","",r.player?.name||"—"),el("p","",tr("Move status: ","وضعیت حرکت: ")+r.move_status+" · "+tr("Clock: ","ساعت: ")+r.clock_status),el("p","",r.detail||tr("Review the existing audit evidence.","گزارش اصلی ضدتقلب را بررسی کنید.")),el("small","","#"+r.job_id));
   const decide=async(confirmed)=>{if(!confirm(confirmed?tr("Disqualify this player from the entire series?","بازیکن از کل سری محروم شود؟"):tr("Clear this report?","این گزارش رد شود؟")))return;await rpc("kf_wc_decide_audit",{p_job_id:r.job_id,p_confirm:confirmed});await loadAudits();await refresh(true);};
@@ -145,6 +154,6 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh(tr
 sb.auth.onAuthStateChange(()=>{setTimeout(()=>refresh(true),0)});
 window.addEventListener("online",()=>refresh(true));
 window.addEventListener("pageshow",()=>refresh(true));
-timer=setInterval(()=>{if(document.hidden)return;countdown();if(!onlineGameId||event()?.status==="live"||titleParticipant())refresh();},1000);
+timer=setInterval(()=>{if(document.hidden)return;countdown();if(!onlineGameId||event()?.status==="live"||titleParticipant())refresh();if(owner()&&adminCard.open&&["contenders","live"].includes(event()?.status)&&Date.now()-auditLast>=5000)loadAudits();},1000);
 refresh(true);
 })();
