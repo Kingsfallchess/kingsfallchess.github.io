@@ -220,9 +220,7 @@ begin
  return kf_wc.create_or_recover_game(p_series);
 end $$;
 
--- Wait for committed audit jobs before advancing a series. The last move's
--- audit job is inserted in the same transaction as the completed game,
--- after the game trigger, so do not advance inside that trigger.
+-- Series progression follows the board result without waiting for audit review.
 -- Retain an explicit series sanction independently of individual board scores.
 -- The disqualification field is declared in staging-foundation.sql.
 create table kf_wc.audit_decisions (
@@ -258,17 +256,74 @@ language sql stable set search_path='' as $$
  where j.game_id=p_game
 $$;
 
+-- Decisions remain available during the board and during intermissions.
+create table kf_wc.series_sanctions (
+ series_id uuid primary key references kf_wc.series(id),
+ player_id uuid not null references auth.users(id),
+ reason text not null,
+ decided_by uuid references auth.users(id),
+ decided_at timestamptz not null default clock_timestamp()
+);
+alter table kf_wc.series_sanctions enable row level security;
+revoke all on kf_wc.series_sanctions from public,anon,authenticated;
+
+create function kf_wc.finish_disqualification(p_series uuid,p_loser uuid,p_reason text,p_admin uuid)
+returns boolean language plpgsql set search_path='' as $$
+declare cid uuid; s kf_wc.series%rowtype; c kf_wc.cycles%rowtype; victor uuid;
+begin
+ perform pg_advisory_xact_lock(72941026);
+ select cycle_id into cid from kf_wc.series where id=p_series;
+ if cid is null then return false; end if;
+ select * into c from kf_wc.cycles where id=cid for update;
+ select * into s from kf_wc.series where id=p_series for update;
+ if s.status not in ('active','ready') or c.status not in ('contenders','live') or s.player_b is null
+ or p_loser is null or p_loser not in (s.player_a,s.player_b) then return false; end if;
+ victor:=case when p_loser=s.player_a then s.player_b else s.player_a end;
+ insert into kf_wc.series_sanctions(series_id,player_id,reason,decided_by)
+ values(s.id,p_loser,left(p_reason,500),p_admin);
+ -- End the currently playing board immediately; no next board is generated.
+ update public.kf_games g set status='completed',winner_id=victor,
+ result=case when g.white_id=victor then '1-0' else '0-1' end,
+ completed_at=clock_timestamp(),updated_at=clock_timestamp()
+ from kf_wc.series_games x where x.series_id=s.id and x.game_id=g.id and g.status='active';
+ -- Retain the actual results of earlier boards. Do not invent unplayed games.
+ update kf_wc.series_games x set result=case g.result when '1-0' then 'white' when '0-1' then 'black' when '1/2-1/2' then 'draw' end,
+ finished_at=coalesce(g.completed_at,clock_timestamp()) from public.kf_games g
+ where x.series_id=s.id and x.game_id=g.id and x.result is null and g.status='completed';
+ update kf_wc.series set status='completed',winner=victor,disqualified_player=p_loser where id=s.id;
+ if s.stage='contender' then
+  perform kf_wc.advance_round(cid,s.round_no);
+ else
+  update kf_wc.belt set holder=victor,updated_at=clock_timestamp() where singleton;
+  insert into kf_wc.belt_history(cycle_id,previous_holder,new_holder) values(cid,c.champion,victor);
+  update kf_wc.cycles set status='completed' where id=cid;
+ end if;
+ return true;
+end $$;
+
+create function public.kf_wc_disqualify(p_series uuid,p_player uuid,p_reason text) returns boolean
+language plpgsql security definer set search_path='' as $$
+begin
+ perform public.kf_admin_list_features();
+ if p_reason is null or length(btrim(p_reason))=0 or length(p_reason)>500 then raise exception 'Reason required (max 500 characters)'; end if;
+ if not kf_wc.finish_disqualification(p_series,p_player,btrim(p_reason),auth.uid()) then
+  raise exception 'Series no longer in progress or player not eligible';
+ end if;
+ return true;
+end $$;
+
 create function public.kf_wc_review_queue() returns jsonb
 language plpgsql stable security definer set search_path='' as $$
 begin
  perform public.kf_admin_list_features();
  return coalesce((select jsonb_agg(jsonb_build_object('job_id',a.job_id::text,'series_id',s.id,
- 'player',kf_wc.player(a.player_id),'detail',a.detail,'move_status',a.move_status,'clock_status',a.clock_status)
+ 'player',kf_wc.player(a.player_id),'detail',a.detail,'move_status',a.move_status,'clock_status',a.clock_status,
+ 'game_number',x.game_no,'series_status',s.status)
  order by a.job_id)
  from kf_wc.series_games x join kf_wc.series s on s.id=x.series_id
- join public.kf_games g on g.id=x.game_id
- cross join lateral kf_wc.audit_evidence(g.id) a
- where x.result is null and s.status='active' and g.status='completed' and a.review and not a.pending),'[]'::jsonb);
+ join kf_wc.cycles c on c.id=s.cycle_id
+ cross join lateral kf_wc.audit_evidence(x.game_id) a
+ where s.status in ('active','ready') and c.status in ('contenders','live') and a.review),'[]'::jsonb);
 end $$;
 
 create function public.kf_wc_decide_audit(p_job_id bigint,p_confirm boolean) returns boolean
@@ -278,21 +333,24 @@ begin
  perform public.kf_admin_list_features();
  if p_confirm is null then raise exception 'Decision required'; end if;
  perform pg_advisory_xact_lock(72941026);
- select x.game_id,a.player_id into j
+ select x.game_id,a.player_id,s.id series_id into j
  from kf_wc.series_games x join kf_wc.series s on s.id=x.series_id
- join public.kf_games g on g.id=x.game_id
- cross join lateral kf_wc.audit_evidence(g.id) a
- where a.job_id=p_job_id and a.review and not a.pending and x.result is null
- and s.status='active' and g.status='completed';
- if not found then raise exception 'No unresolved review'; end if;
+ join kf_wc.cycles c on c.id=s.cycle_id
+ cross join lateral kf_wc.audit_evidence(x.game_id) a
+ where a.job_id=p_job_id and a.review and s.status in ('active','ready')
+ and c.status in ('contenders','live') and a.player_id in (s.player_a,s.player_b);
+ if not found then raise exception 'No unresolved review in an ongoing series'; end if;
  insert into kf_wc.audit_decisions(job_id,game_id,player_id,verdict,decided_by)
  values(p_job_id,j.game_id,j.player_id,case when p_confirm then 'confirm' else 'clear' end,auth.uid());
+ if p_confirm then
+  if not kf_wc.finish_disqualification(j.series_id,j.player_id,'Admin-confirmed audit report #'||p_job_id,auth.uid()) then
+   raise exception 'Series no longer in progress';
+  end if;
+ end if;
  return true;
 end $$;
 
--- Only finished boards whose audits have settled can advance.
--- A clock worker clears clock_snapshot after completing; flagged status
--- must still be checked even when that snapshot is null.
+-- Pending or suspicious reports never delay normal championship progression.
 create function kf_wc.audited_results() returns setof uuid
 language sql stable set search_path='' as $$
  select g.id from kf_wc.series_games x
@@ -301,44 +359,36 @@ language sql stable set search_path='' as $$
  join public.kf_games g on g.id=x.game_id
  where x.result is null and s.status='active' and c.status in ('contenders','live')
  and g.status='completed' and g.is_championship
- and not exists(select 1 from kf_wc.audit_evidence(g.id) a where a.pending or a.review)
 $$;
 
-create function kf_wc.apply_series_sanction(p_game uuid) returns boolean
+-- Check all boards in an ongoing series, including boards already finished.
+create function kf_wc.confirmed_series() returns setof uuid
+language sql stable set search_path='' as $$
+ select s.id from kf_wc.series s join kf_wc.cycles c on c.id=s.cycle_id
+ where s.status in ('active','ready') and c.status in ('contenders','live') and s.player_b is not null
+ and exists(select 1 from kf_wc.series_games x cross join lateral kf_wc.audit_evidence(x.game_id) a
+ where x.series_id=s.id and a.confirmed and a.player_id in (s.player_a,s.player_b))
+$$;
+
+create function kf_wc.apply_series_sanction(p_series uuid) returns boolean
 language plpgsql set search_path='' as $$
-declare cid uuid; s kf_wc.series%rowtype; c kf_wc.cycles%rowtype;
- offenders uuid[]; loser uuid; victor uuid;
+declare offenders uuid[]; s kf_wc.series%rowtype;
 begin
- select y.cycle_id into cid from kf_wc.series_games x join kf_wc.series y on y.id=x.series_id where x.game_id=p_game;
- if cid is null then return false; end if;
- select * into c from kf_wc.cycles where id=cid for update;
- select y.* into s from kf_wc.series y join kf_wc.series_games x on x.series_id=y.id where x.game_id=p_game for update of y;
- if s.status<>'active' or c.status not in ('contenders','live') then return true; end if;
- select array_agg(distinct a.player_id) into offenders from kf_wc.audit_evidence(p_game) a
- where a.confirmed and a.player_id in (s.player_a,s.player_b);
+ select * into s from kf_wc.series where id=p_series;
+ if not found or s.status not in ('active','ready') then return false; end if;
+ select array_agg(distinct a.player_id) into offenders
+ from kf_wc.series_games x cross join lateral kf_wc.audit_evidence(x.game_id) a
+ where x.series_id=s.id and a.confirmed and a.player_id in (s.player_a,s.player_b);
  if coalesce(cardinality(offenders),0)=0 then return false; end if;
  if cardinality(offenders)>1 then
-  -- No innocent winner if both players are implicated; stop for owner review.
+  -- Two confirmed offenders: no automatic winner. Escalate to the owner.
   update kf_wc.series set status='tie_pending' where id=s.id;
   return true;
  end if;
- loser:=offenders[1]; victor:=case when loser=s.player_a then s.player_b else s.player_a end;
- if victor is null then raise exception 'Missing sanction opponent'; end if;
- -- Preserve actual board result; do not fabricate unplayed games.
- update kf_wc.series_games x set result=case g.result when '1-0' then 'white' when '0-1' then 'black' when '1/2-1/2' then 'draw' end,
- finished_at=now() from public.kf_games g where g.id=p_game and x.game_id=g.id and x.result is null;
- update kf_wc.series set status='completed',winner=victor,disqualified_player=loser where id=s.id;
- if s.stage='contender' then
-  perform kf_wc.advance_round(cid,s.round_no);
- else
-  update kf_wc.belt set holder=victor,updated_at=now() where singleton;
-  insert into kf_wc.belt_history(cycle_id,previous_holder,new_holder) values(cid,c.champion,victor);
-  update kf_wc.cycles set status='completed' where id=cid;
- end if;
- return true;
+ return kf_wc.finish_disqualification(s.id,offenders[1],'Confirmed server audit',null);
 end $$;
-revoke all on function public.kf_wc_review_queue(),public.kf_wc_decide_audit(bigint,boolean) from public,anon,authenticated;
-grant execute on function public.kf_wc_review_queue(),public.kf_wc_decide_audit(bigint,boolean) to authenticated;
+revoke all on function public.kf_wc_review_queue(),public.kf_wc_decide_audit(bigint,boolean),public.kf_wc_disqualify(uuid,uuid,text) from public,anon,authenticated;
+grant execute on function public.kf_wc_review_queue(),public.kf_wc_decide_audit(bigint,boolean),public.kf_wc_disqualify(uuid,uuid,text) to authenticated;
 
 -- Server scheduler entry point; no public access.
 create function public.kf_wc_tick() returns void
@@ -352,14 +402,16 @@ begin
  and not exists(select 1 from kf_wc.cycles where status='scheduled' and starts_at<=clock_timestamp())
  and not exists(select 1 from kf_wc.series s join kf_wc.cycles c on c.id=s.cycle_id
  where c.status='live' and s.stage='title' and s.status='ready' and s.ready_at<=clock_timestamp())
- and not exists(select 1 from kf_wc.audited_results()) then return; end if;
+ and not exists(select 1 from kf_wc.audited_results())
+ and not exists(select 1 from kf_wc.confirmed_series()) then return; end if;
  if not pg_try_advisory_xact_lock(72941026) then return; end if;
  perform kf_wc.start_due_contenders();
+ for sid in select * from kf_wc.confirmed_series() loop
+  perform kf_wc.apply_series_sanction(sid);
+ end loop;
  for gid in select * from kf_wc.audited_results() loop
-  if not kf_wc.apply_series_sanction(gid) then
-   perform kf_wc.record_contender_result(gid);
-   perform kf_wc.record_title_result(gid);
-  end if;
+  perform kf_wc.record_contender_result(gid);
+  perform kf_wc.record_title_result(gid);
  end loop;
  perform kf_wc.open_title_if_due();
  select s.id into sid from kf_wc.series s join kf_wc.cycles c on c.id=s.cycle_id
