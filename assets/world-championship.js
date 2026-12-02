@@ -177,7 +177,17 @@ async function openAvailability() {
   const count=()=>summary.textContent=tr("Selected times","زمان‌های انتخابی")+" · "+selected.size+" | "+tr("Common times","زمان‌های مشترک")+" · "+[...selected].filter(t=>opponent.has(t)).length;
   const legend=el("div","wc-slot-legend");
   for(const [cls,label] of [["mine",tr("Your selection","انتخاب شما")],["theirs",tr("Opponent","انتخاب حریف")],["both",tr("Common","زمان مشترک")]]){const item=el("span");item.append(el("i",cls),document.createTextNode(label));legend.append(item);}
-  let refreshing=false;
+  let refreshing=false, submitting=false;
+  async function submitTimes(preferred=null){
+   if(submitting)return;
+   if(!selected.size)throw Error(tr("Select at least one time.","حداقل یک زمان انتخاب کنید."));
+   submitting=true;grid.querySelectorAll("button").forEach(b=>b.disabled=true);
+   try{const result=await rpc("kf_wc_submit_availability_auto",{p_slots:[...selected].map(t=>new Date(t).toISOString()),p_preferred:preferred===null?null:new Date(preferred).toISOString()});
+    if(request!==formRequest)return;
+    if(result?.scheduled){picker.close();await refresh(true);alert(tr("Championship scheduled: ","زمان فینال قطعی شد: ")+slotLabel(result.starts_at));return;}
+    await refreshOpponent();if(request===formRequest)saved.textContent=tr("Your availability is saved.","زمان‌های شما ثبت شد.");
+   }finally{submitting=false;grid.querySelectorAll("button").forEach(b=>b.disabled=false);}
+  }
   async function refreshOpponent(){
    if(refreshing||request!==formRequest||uid!==userId()||!picker.open)return;
    refreshing=true;
@@ -192,16 +202,12 @@ async function openAvailability() {
     const slot=el("button","wc-time-slot",new Date(t).toLocaleTimeString(fa()?"fa-IR":"en-GB",{hour:"2-digit",minute:"2-digit",hour12:false}));
     slot.type="button";
     const paint=()=>{slot.classList.toggle("selected",selected.has(t));slot.classList.toggle("opponent",opponent.has(t));slot.classList.toggle("common",selected.has(t)&&opponent.has(t));slot.setAttribute("aria-pressed",String(selected.has(t)));};
-    slot.addEventListener("click",ev=>{ev.preventDefault();if(selected.has(t))selected.delete(t);else selected.add(t);paint();count();});
+    slot.addEventListener("click",async ev=>{ev.preventDefault();if(submitting)return;if(selected.has(t)){selected.delete(t);paint();count();return;}selected.add(t);paint();count();if(opponent.has(t)){try{await submitTimes(t);}catch(err){selected.delete(t);showDay();count();saved.textContent=err.message||String(err);try{await refreshOpponent();}catch{}}}});
     paint();grid.append(slot);
    }
   }
   daySelect.onchange=showDay;showDay();count();
-  content.append(legend,daySelect,grid,summary,button(tr("Refresh opponent times","به‌روزرسانی زمان‌های حریف"),refreshOpponent),button(tr("Save availability","ثبت زمان‌ها"),async()=>{
-   if(!selected.size)throw Error(tr("Select at least one time.","حداقل یک زمان انتخاب کنید."));
-   await rpc("kf_wc_submit_availability",{p_slots:[...selected].map(t=>new Date(t).toISOString())});
-   if(request===formRequest){await refreshOpponent();if(request===formRequest){saved.textContent=tr("Your availability is saved.","زمان‌های شما ثبت شد.");}}
-  }));
+  content.append(el("p","",tr("Selecting a red time immediately confirms the championship. No further approval is required.","با انتخاب یک ساعت قرمز، زمان فینال فوراً قطعی می‌شود و نیازی به تأیید ادمین نیست.")),legend,daySelect,grid,summary,button(tr("Refresh opponent times","به‌روزرسانی زمان‌های حریف"),refreshOpponent),button(tr("Save availability","ثبت زمان‌ها"),()=>submitTimes()));
   const saved=el("p","wc-save-message");saved.setAttribute("role","status");content.append(saved);
   grid.addEventListener("click",()=>{saved.textContent="";});
  } catch(err){if(request===formRequest)content.textContent=err.message||String(err);}
@@ -221,12 +227,9 @@ function showAdminChoices(e){
    if(!a[role].length)list.append(el("span","",tr("No times submitted","زمانی ثبت نشده")));
    for(const t of a[role]){const n=el("span",common.has(Date.parse(t))?"wc-common":"",slotLabel(t));list.append(n);}
   }
-  proposals.append(el("h4","",tr("Choose a shared time","انتخاب زمان مشترک")));
+  proposals.append(el("h4","",tr("Shared times · automatic scheduling","زمان‌های مشترک · تعیین خودکار")));
   if(!common.size)proposals.append(el("p","",tr("No shared future times yet.","هنوز زمان مشترکی در آینده وجود ندارد.")));
-  for(const t of a.common){const b=button(slotLabel(t),async()=>{
-   if(!confirm(tr("Confirm championship start?","ساعت شروع فینال تأیید شود؟")+" "+slotLabel(t)))return;
-   await rpc("kf_wc_schedule",{p_starts_at:t});await refresh(true);
-  });b.classList.add("wc-common");proposals.append(b);}
+  for(const t of a.common){proposals.append(el("p","wc-common",slotLabel(t)));}
  });
  adminCard.append(load,proposals);
 }
