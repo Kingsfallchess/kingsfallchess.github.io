@@ -20,18 +20,21 @@ begin
  end loop;
 end $$;
 
-create function public.kf_wc_start_contenders() returns jsonb
-language plpgsql security definer set search_path='' as $$
+-- The scheduler alone closes registration at the stored server deadline.
+create function kf_wc.start_due_contenders() returns jsonb
+language plpgsql set search_path='' as $$
 declare cid uuid; players uuid[]; n integer;
 begin
- if auth.uid() is null then raise exception 'Sign in required'; end if;
- perform public.kf_admin_list_features();
- select id into cid from kf_wc.cycles where status='registration' for update;
- if cid is null then raise exception 'Registration not open'; end if;
+ select id into cid from kf_wc.cycles where status='registration'
+ and registration_closes_at<=clock_timestamp() for update;
+ if cid is null then return null; end if;
  select array_agg(player_id order by random()) into players from kf_wc.eligible
  where cycle_id=cid and registered_at is not null;
  n:=coalesce(cardinality(players),0);
- if n<2 then raise exception 'Need at least two registered players'; end if;
+ if n<2 then
+  update kf_wc.cycles set status='cancelled' where id=cid;
+  return jsonb_build_object('players',n,'cancelled',true);
+ end if;
  update kf_wc.cycles set status='contenders' where id=cid;
  perform kf_wc.make_round(cid,1,players);
  return jsonb_build_object('players',n,'matches',n/2,'byes',n%2);
@@ -116,6 +119,5 @@ begin
 end $$;
 
 revoke all on function kf_wc.make_round(uuid,integer,uuid[]),kf_wc.advance_round(uuid,integer),kf_wc.record_contender_result(uuid) from public,anon,authenticated;
-revoke all on function public.kf_wc_start_contenders() from public,anon,authenticated;
-grant execute on function public.kf_wc_start_contenders() to authenticated;
+revoke all on function kf_wc.start_due_contenders() from public,anon,authenticated;
 commit;
