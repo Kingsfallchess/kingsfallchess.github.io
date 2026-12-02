@@ -55,7 +55,7 @@ begin
    or new.rematch_game_id is distinct from old.rematch_game_id then raise exception 'Standard championship game only'; end if;
   -- Existing ordinary-game deadline worker cancels absent players. Preserve
   -- tournament-style forfeit instead, without enabling its draw conversion.
-  if old.status='active' and new.status='cancelled' and old.clock_started_at is not null then
+  if not old.is_championship_title and old.status='active' and new.status='cancelled' and old.clock_started_at is not null then
    if old.white_first_move_at is null and old.clock_started_at<=clock_timestamp()-interval '20 seconds' then
     new.status:='completed';new.result:='0-1';new.winner_id:=old.black_id;
    elsif old.white_first_move_at is not null and old.black_first_move_at is null and old.white_first_move_at<=clock_timestamp()-interval '20 seconds' then
@@ -186,9 +186,9 @@ begin
  wp:=kf_wc.player(w);bp:=kf_wc.player(k);gid:=gen_random_uuid();
  insert into kf_wc.series_games(series_id,game_no,game_id,white_id,black_id) values(s.id,n,gid,w,k);
  insert into public.kf_games(id,white_id,black_id,white_username,black_username,white_avatar,black_avatar,
- fen,pgn,turn,status,white_time_left,black_time_left,is_championship,is_championship_title,is_tournament,is_roulette,is_bloodblade)
+ fen,pgn,turn,status,white_time_left,black_time_left,is_championship,is_championship_title,is_tournament,is_roulette,is_bloodblade,clock_started_at)
  values(gid,w,k,wp->>'name',bp->>'name',wp->>'avatar',bp->>'avatar',
- 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1','','w','active',300,300,true,s.stage='title',false,false,false);
+ 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1','','w','active',300,300,true,s.stage='title',false,false,false,case when s.stage='title' then clock_timestamp() else null end);
  update kf_wc.series set status='active' where id=s.id;
  return gid;
 end $$;
