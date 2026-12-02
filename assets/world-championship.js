@@ -8,6 +8,11 @@ const style=document.createElement("style");
 style.textContent=`
 .wc-availability{max-width:min(94vw,620px);max-height:85vh;overflow:auto;background:#18191b;color:#f6ead3;border:1px solid #d5b674;border-radius:12px;padding:1rem}.wc-availability::backdrop{background:#000a}.wc-slot-grid,.wc-proposals{display:flex;flex-wrap:wrap;gap:.45rem;margin:.75rem 0}.wc-slot-grid label,.wc-proposals span{padding:.35rem;border:1px solid #777;border-radius:.3rem}.wc-common{background:#195236!important;color:white!important}.wc-slot-grid input{width:auto}.wc-invite-notice[hidden]{display:none}
 
+.wc-availability .wc-day-select{display:block;width:100%;box-sizing:border-box;padding:12px;border:1px solid #a68b57;border-radius:8px;background:#282c32;color:#f6ead3;font:inherit;min-height:44px}
+.wc-availability .wc-slot-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;max-height:42dvh;overflow-y:auto;padding:3px}
+.wc-availability .wc-time-slot{display:block;width:100%;min-height:44px;box-sizing:border-box;background:#292d34;color:#f6ead3;border:1px solid #71674e;border-radius:7px;padding:8px 3px;font:600 14px/1.2 inherit;font-family:inherit;font-size:14px;cursor:pointer;touch-action:manipulation;pointer-events:auto;-webkit-tap-highlight-color:transparent;font-variant-numeric:tabular-nums}
+.wc-availability .wc-time-slot.selected{background:#d5b674;color:#16120b;border-color:#ffe0a2;box-shadow:inset 0 0 0 1px #ffe0a2}
+.wc-availability .wc-time-slot:focus-visible{outline:2px solid #ffe0a2;outline-offset:2px}
 #kfWc[hidden],#kfWcHonors[hidden],#kfWcAdmin[hidden],#kfWcDialog[hidden],.kf-wc-hidden{display:none!important}
 #kfWc{box-sizing:border-box;background:linear-gradient(145deg,#535b65,#343b44);border:1px solid #d5b674;border-radius:16px;margin:12px 0;padding:16px;text-align:center;color:#f6ead3;box-shadow:0 6px 24px #0005}
 /* Only replace Home content while the authoritative event is live. Keep the
@@ -155,20 +160,24 @@ async function openAvailability() {
   const selected=new Set((a.slots||[]).map(Date.parse).filter(t=>t>=first && t<=last && t%slotStep===0));
   const days=new Map();
   for(let t=first;t<=last;t+=slotStep){
-   const day=new Date(t).toLocaleDateString(undefined,{weekday:"short",month:"long",day:"numeric"});
+   const day=new Date(t).toLocaleDateString(fa()?"fa-IR":"en-GB",{weekday:"short",month:"long",day:"numeric"});
    if(!days.has(day))days.set(day,[]);days.get(day).push(t);
   }
   content.replaceChildren(el("h2","",a.role==="champion"?tr("Champion availability","زمان‌های قهرمان"):tr("Challenger availability","زمان‌های چلنجر")),el("p","",tr("Time zone","منطقهٔ زمانی")+" · "+Intl.DateTimeFormat().resolvedOptions().timeZone),el("p","",tr("Deadline","پایان مهلت")+" · "+slotLabel(a.deadline)),el("p","",tr("Each match reserves 15 minutes before and 75 minutes after the selected start.","هر مسابقه از ۱۵ دقیقه قبل تا ۷۵ دقیقه بعد از ساعت انتخابی رزرو می‌شود.")));
   if(!days.size){content.append(el("p","",tr("No selectable times remain.","زمان قابل انتخابی باقی نمانده است.")));return;}
-  const daySelect=el("select");daySelect.setAttribute("aria-label",tr("Day","روز"));
+  const daySelect=el("select","wc-day-select");daySelect.setAttribute("aria-label",tr("Day","روز"));
   for(const d of days.keys()){const opt=el("option","",d);opt.value=d;daySelect.append(opt);}
   const grid=el("div","wc-slot-grid"), summary=el("p");
   const count=()=>summary.textContent=tr("Selected times","زمان‌های انتخابی")+" · "+selected.size;
   function showDay(){
    grid.replaceChildren();
-   for(const t of days.get(daySelect.value)){const label=el("label"),box=el("input");box.type="checkbox";box.checked=selected.has(t);
-    box.onchange=()=>{if(box.checked)selected.add(t);else selected.delete(t);count();};
-    label.append(box,document.createTextNode(timeLabel(t)));grid.append(label);}
+   for(const t of (days.get(daySelect.value)||[])){
+    const slot=el("button","wc-time-slot",new Date(t).toLocaleTimeString(fa()?"fa-IR":"en-GB",{hour:"2-digit",minute:"2-digit",hour12:false}));
+    slot.type="button";
+    const paint=()=>{slot.classList.toggle("selected",selected.has(t));slot.setAttribute("aria-pressed",String(selected.has(t)));};
+    slot.addEventListener("click",ev=>{ev.preventDefault();if(selected.has(t))selected.delete(t);else selected.add(t);paint();count();});
+    paint();grid.append(slot);
+   }
   }
   daySelect.onchange=showDay;showDay();count();
   content.append(daySelect,grid,summary,button(tr("Save availability","ثبت زمان‌ها"),async()=>{
