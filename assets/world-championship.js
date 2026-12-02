@@ -36,24 +36,24 @@ body:not(.game-focus) #pageHome.kf-wc-event-home > :not(#kfChampionPair){display
 #kfChampionPair{display:block}
 body.game-focus #kfChampionPair{display:none!important}
 #pageHome.kf-wc-event-home #championBanner,#pageHome.kf-wc-scheduled #championBanner{display:none!important}
-/* Full-width compact countdown card; live championship layout is unchanged. */
-#pageHome.kf-wc-scheduled #kfWc{width:100%;max-width:none;min-width:0;margin:12px 0;padding:10px 12px;border-radius:12px}
-#pageHome.kf-wc-scheduled #kfWc .wc-kicker{font-size:9px;letter-spacing:1.4px}
-#pageHome.kf-wc-scheduled #kfWc h2{font-size:clamp(16px,4.4vw,25px);line-height:1.15;margin:4px 0 7px}
-#pageHome.kf-wc-scheduled #kfWc .wc-players{gap:7px;margin:6px 0;align-items:center}
-#pageHome.kf-wc-scheduled #kfWc .wc-player img{width:clamp(36px,11vw,56px);height:clamp(36px,11vw,56px);display:block;margin:0 auto 2px}
-#pageHome.kf-wc-scheduled #kfWc .wc-player small{display:block;font-size:9px;line-height:1.2}
-#pageHome.kf-wc-scheduled #kfWc .wc-player strong{font-size:12px;line-height:1.25}
-#pageHome.kf-wc-scheduled #kfWc .wc-center-belt{flex:0 0 30%;min-width:0;display:grid;justify-items:center;gap:2px}
+/* Full-width shorter countdown card; live championship layout is unchanged. */
+#pageHome.kf-wc-scheduled #kfWc{width:100%;max-width:none;min-width:0;margin:8px 0;padding:7px 10px;border-radius:12px}
+#pageHome.kf-wc-scheduled #kfWc .wc-kicker{display:none}
+#pageHome.kf-wc-scheduled #kfWc h2{font-size:clamp(16px,4.4vw,25px);line-height:1.15;margin:1px 0 5px}
+#pageHome.kf-wc-scheduled #kfWc .wc-players{gap:7px;margin:3px 0;align-items:center}
+#pageHome.kf-wc-scheduled #kfWc .wc-player img{width:clamp(32px,9vw,46px);height:clamp(32px,9vw,46px);display:block;margin:0 auto 1px}
+#pageHome.kf-wc-scheduled #kfWc .wc-player small{display:block;font-size:8px;line-height:1.1}
+#pageHome.kf-wc-scheduled #kfWc .wc-player strong{font-size:11px;line-height:1.2}
+#pageHome.kf-wc-scheduled #kfWc .wc-center-belt{flex:0 0 30%;min-width:0;display:grid;justify-items:center;gap:1px}
 #pageHome.kf-wc-scheduled #kfWc .wc-belt{width:100%;max-width:145px;margin:0 auto}
-#pageHome.kf-wc-scheduled #kfWc .wc-vs{font-size:12px;line-height:1}
-#pageHome.kf-wc-scheduled #kfWc p{font-size:11px;margin:5px 0}
-#pageHome.kf-wc-scheduled #kfWc>div:not([class]){font-size:12px}
-#pageHome.kf-wc-scheduled #kfWc .wc-clock{gap:5px;margin:7px auto}
-#pageHome.kf-wc-scheduled #kfWc .wc-clock div{min-width:0;padding:4px 3px;border-radius:6px}
-#pageHome.kf-wc-scheduled #kfWc .wc-clock strong{font-size:20px;line-height:1.1}
-#pageHome.kf-wc-scheduled #kfWc .wc-clock small{font-size:8px;line-height:1.1}
-#pageHome.kf-wc-scheduled #kfWc>.wc-btn{max-width:100%;margin:2px 0 0;padding:7px 12px;font-size:12px}
+#pageHome.kf-wc-scheduled #kfWc .wc-vs{font-size:11px;line-height:1}
+#pageHome.kf-wc-scheduled #kfWc .wc-scheduled-meta{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:3px 10px;margin:5px 0;font-size:10px;line-height:1.3}
+#pageHome.kf-wc-scheduled #kfWc .wc-scheduled-meta time{color:#f6ead3}
+#pageHome.kf-wc-scheduled #kfWc .wc-clock{gap:5px;margin:4px auto}
+#pageHome.kf-wc-scheduled #kfWc .wc-clock div{min-width:0;padding:5px 2px;border-radius:6px;display:flex;align-items:baseline;justify-content:center;gap:3px}
+#pageHome.kf-wc-scheduled #kfWc .wc-clock strong{font-size:17px;line-height:1.1}
+#pageHome.kf-wc-scheduled #kfWc .wc-clock small{font-size:7px;line-height:1.1}
+#pageHome.kf-wc-scheduled #kfWc>.wc-btn{max-width:100%;min-height:0;margin:3px 0 0;padding:5px 12px;font-size:11px;line-height:1.3}
 #kfWcHonors{box-sizing:border-box;margin:0 0 16px;padding:4px 0 14px;text-align:center;color:var(--text);border-bottom:1px solid var(--line2);background:none;box-shadow:none}
 #kfWcHonors .wc-players{display:flex;justify-content:center;align-items:center;gap:14px;margin:6px 0 0}
 #kfWcHonors .wc-player{flex:0 1 auto;min-width:0}
@@ -172,7 +172,7 @@ function invitation(e) {
  const uid = userId();
  const eligible = !!uid && e?.status === "challenger_ready" && [e.champion?.id,e.challenger?.id].includes(uid);
  if (picker.open && (!eligible || picker.dataset.player !== uid || picker.dataset.cycle !== e?.id)) picker.close();
- inviteNotice.hidden = !inviteLink || eligible;
+ inviteNotice.hidden = !inviteLink || eligible || e?.status === "scheduled" || e?.status === "live";
  if (!inviteNotice.hidden) inviteNotice.textContent = uid ? tr("No open championship invitation for this account.","برای این حساب دعوت‌نامهٔ فعالی وجود ندارد.") : tr("Sign in with your championship account to select dates and times.","برای انتخاب زمان با حساب قهرمانی خود وارد شوید.");
  if (!eligible) { openedFor=""; return; }
  panel.append(button(tr("Select dates & times","انتخاب روز و ساعت"),openAvailability));
@@ -317,7 +317,7 @@ function render(){
  const beltImage=panel.querySelector(".wc-belt"),versus=players.querySelector(".wc-vs");
  if(beltImage&&versus){const center=el("div","wc-center-belt");versus.replaceWith(center);center.append(beltImage,versus);}
  }panel.append(players);
- if(scheduled||live){panel.append(el("p","","BEST OF 5 · 5+0 BLITZ"));if(scheduled){panel.append(el("div","",slotLabel(e.starts_at)));const clock=el("div","wc-clock wc-start-clock");for(const label of ["DAYS","HOURS","MIN","SEC"]){const d=el("div");d.append(el("strong","","00"),el("small","",label));clock.append(d)}panel.append(clock);countdown()}else{panel.append(el("p","",tr("All other matches are temporarily suspended.","سایر مسابقات موقتاً متوقف هستند.")),el("strong","",tr("Tonight, only one King will reign.","امشب فقط یک پادشاه فرمانروایی خواهد کرد.")))}}
+ if(scheduled||live){if(scheduled){const meta=el("div","wc-scheduled-meta");const date=el("time","",slotLabel(e.starts_at));date.dateTime=e.starts_at;meta.append(el("span","","BEST OF 5 · 5+0 BLITZ"),date);panel.append(meta);const clock=el("div","wc-clock wc-start-clock");for(const label of ["DAYS","HOURS","MIN","SEC"]){const d=el("div");d.append(el("strong","","00"),el("small","",label));clock.append(d)}panel.append(clock);countdown()}else{panel.append(el("p","","BEST OF 5 · 5+0 BLITZ"));panel.append(el("p","",tr("All other matches are temporarily suspended.","سایر مسابقات موقتاً متوقف هستند.")),el("strong","",tr("Tonight, only one King will reign.","امشب فقط یک پادشاه فرمانروایی خواهد کرد.")))}}
  const title=publicTitle();
  if(live&&title){
   const tally=el("div","wc-series-score");tally.setAttribute("aria-label",tr("Current series score","نتیجه فعلی سری"));
