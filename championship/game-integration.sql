@@ -222,10 +222,12 @@ language plpgsql security definer set search_path='' as $$
 declare sid uuid;
 begin
  -- Do not take the global matchmaking lock on idle ticks.
- if not exists(select 1 from kf_wc.cycles where status='scheduled' and starts_at<=now())
+ if not exists(select 1 from kf_wc.cycles where status='registration' and registration_closes_at<=clock_timestamp())
+ and not exists(select 1 from kf_wc.cycles where status='scheduled' and starts_at<=now())
  and not exists(select 1 from kf_wc.series s join kf_wc.cycles c on c.id=s.cycle_id
  where c.status='live' and s.stage='title' and s.status='ready' and s.ready_at<=now()) then return; end if;
  if not pg_try_advisory_xact_lock(72941026) then return; end if;
+ perform kf_wc.start_due_contenders();
  perform kf_wc.open_title_if_due();
  select s.id into sid from kf_wc.series s join kf_wc.cycles c on c.id=s.cycle_id
  where c.status='live' and s.stage='title' and s.status='ready' and s.ready_at<=now() limit 1;
