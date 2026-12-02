@@ -1358,13 +1358,16 @@ body.game-focus #firstMoveDeadlineNormal{display:none!important}
 .admin-feature{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid var(--line);border-radius:8px;padding:11px 12px;background:rgba(0,0,0,.12)}
 .admin-feature strong{display:block;font-size:13px}.admin-feature small{display:block;color:var(--muted);font-size:11px}.admin-toggle{width:46px;height:26px;flex:none;accent-color:var(--gold);cursor:pointer}
 .admin-loading,.admin-empty{padding:18px;text-align:center;color:var(--muted);font-size:13px}.admin-footnote{color:var(--muted);font-size:10px;text-align:center;margin:14px}
-.nav-tabs.admin-active .nav-tab[data-page="home"],.nav-tabs.admin-active .nav-tab[data-page="table"],.nav-tabs.admin-active .nav-tab[data-page="honors"]{transform:translate(-50%,-50%) translateX(-90px) scale(.65);opacity:0;pointer-events:none}
-.nav-tabs.admin-active .nav-tab[data-page="admin"]{transform:translate(-50%,-50%) translateX(0) scale(1);opacity:1;pointer-events:auto}
-.nav-tabs.admin-active::after{display:none}
 @media(max-width:700px){
-.nav-tabs .nav-tab[data-page="admin"]{transform:translate(-50%,-50%) translateX(30px);opacity:0;pointer-events:none}
-.nav-tabs.honors-active .nav-tab[data-page="admin"]{transform:translate(-50%,-50%) translateX(90px) scale(.65);opacity:1;pointer-events:auto}
-.nav-tabs.admin-active .nav-tab[data-page="honors"]{transform:translate(-50%,-50%) translateX(-90px) scale(.65);opacity:1;pointer-events:auto}
+.nav-tabs .nav-tab[data-page="vip"],.nav-tabs .nav-tab[data-page="admin"]{transform:translate(-50%,-50%) translateX(30px);opacity:0;pointer-events:none}
+.nav-tabs.themes-active .nav-tab:not([data-page="vip"]),.nav-tabs.admin-active .nav-tab:not([data-page="admin"]){transform:translate(-50%,-50%) translateX(-90px) scale(.65);opacity:0;pointer-events:none}
+.nav-tabs.themes-active .nav-tab[data-page="vip"],.nav-tabs.admin-active .nav-tab[data-page="admin"]{transform:translate(-50%,-50%) translateX(-30px);opacity:1;pointer-events:auto}
+.nav-tabs.honors-active::after{display:block;right:48px}
+.nav-tabs.honors-active::before{left:-5px}
+.nav-tabs.themes-active::after,.nav-tabs.admin-active::after{display:none}
+.nav-tabs.themes-active:has(#navAdmin:not([hidden]))::after{display:block;right:48px}
+html.kf-native-app .nav-tabs.themes-active::after{display:none}
+.nav-tabs.themes-active::before,.nav-tabs.admin-active::before{content:"‹";position:absolute;left:-5px;top:50%;transform:translateY(-50%);color:var(--gold);font-size:22px;font-weight:900;line-height:1;pointer-events:none;animation:swipeHintLeft 1.6s ease-in-out infinite}
 .admin-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-stat strong{font-size:21px}.admin-heading{align-items:flex-start}.admin-section{padding:11px}
 }
 @media(min-width:701px){.admin-wrap{padding:0 8px}}
@@ -1912,11 +1915,11 @@ body.kf-wc-title #gfsTopHumil,body.kf-wc-title #gfsBotHumil{display:none!importa
   <span class="nt-icon">🏅</span>
   <span class="nt-label">Honors</span>
         </button>
+        <button class="nav-tab" id="navVip" type="button" data-page="vip" title="Themes" aria-label="Themes"><span class="nt-icon" aria-hidden="true">🎨</span><span class="nt-label">Themes</span></button>
         <button class="nav-tab" id="navAdmin" type="button" data-page="admin" hidden><span class="nt-icon admin-knight-icon" aria-hidden="true"><svg viewBox="0 0 64 64" width="30" height="30" xmlns="http://www.w3.org/2000/svg" focusable="false"><defs><linearGradient id="knightSteel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".42" stop-color="#cfd9e6"/><stop offset=".75" stop-color="#7b8b9f"/><stop offset="1" stop-color="#e8f0f6"/></linearGradient><linearGradient id="knightField" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#213858"/><stop offset="1" stop-color="#0b152b"/></linearGradient></defs><circle cx="32" cy="32" r="30" fill="url(#knightField)" stroke="#c7a65e" stroke-width="2"/><path d="M18 53 21 44 13 39 16 32 12 23 18 15 30 10 41 14 47 23 50 34 46 39 52 52Z" fill="url(#knightSteel)" stroke="#42546b" stroke-width="2"/><path d="m23 18 10-7 10 7 4 12-5-4-6-10-8 12-9 3z" fill="#f5f7fa" stroke="#8494a8" stroke-width="1.3"/><path d="m19 31 16-4 11 5-5 5-19-1z" fill="#17253b" stroke="#9eafc4" stroke-width="1.5"/><path d="m29 35 3 16 10-13-5 2-3 7-1-13z" fill="#5e7188"/><path d="m18 51 11-6 7 7 9-9 4 10" fill="none" stroke="#f1dfad" stroke-width="2"/><path d="m30 10 2-7 5 7" fill="#d9c18b" stroke="#66522c" stroke-width="1"/></svg></span><span class="nt-label">Admin</span></button>
       </nav>
     </div>
     <div class="topnav-right">
-      <button class="get-vip-btn" id="getVipBtn" type="button" title="Themes">Themes</button>
       <img id="avatarThumb" alt="Profile photo" title="Open profile">
       <span id="profileFlagBadge" aria-label="Country flag"></span>
       <span id="userBadge"></span>
@@ -2673,7 +2676,7 @@ async function startKingsfall(){
     }
   }
   window.Chess = KingsfallChess;
-  const kingsfallChunks = ["assets/core-start.js","assets/vip.js?v=aa1dc331","assets/core-game.js?v=4361a0e3","assets/analysis.js?v=c4a3fd5","assets/core-final.js?v=18fb5cea","assets/chat.js","assets/i18n.js?v=61f08b19"];
+  const kingsfallChunks = ["assets/core-start.js","assets/vip.js?v=8485d828","assets/core-game.js?v=d52a6a80","assets/analysis.js?v=c4a3fd5","assets/core-final.js?v=18fb5cea","assets/chat.js","assets/i18n.js?v=61f08b19"];
   for(const source of kingsfallChunks) await loadScript(source);
   await loadScript("assets/world-championship-watch.js?v=e28b32b9").catch(console.warn);
   await loadScript("assets/world-championship.js?v=15dc7ca4").catch(console.warn);
