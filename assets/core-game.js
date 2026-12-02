@@ -71,7 +71,7 @@ if ($("vipActivate")) {
     this.disabled = true;
     openVerifiedVipPage(++vipNavigationVersion, true);
   };
-  $("vipOfferBack").onclick = function(){ showPage("home"); };
+  $("vipOfferBack").onclick = function(){ showPage("honors"); };
 }
 sb?.auth.onAuthStateChange(function(event, session){
   if (event === "SIGNED_OUT" || (vipSessionId && session?.user?.id !== vipSessionId)) {
@@ -100,11 +100,13 @@ function displayPage(name){
   document.querySelectorAll(".nav-tab").forEach(function(t){ t.classList.remove("active"); });
   var pageEl = $("page" + name.charAt(0).toUpperCase() + name.slice(1));
   if(pageEl) pageEl.classList.add("active");
-  var tabEl = $("nav" + name.charAt(0).toUpperCase() + name.slice(1));
+  var tabName = name === "vipOffer" ? "vip" : name;
+  var tabEl = $("nav" + tabName.charAt(0).toUpperCase() + tabName.slice(1));
   if(tabEl) tabEl.classList.add("active");
   var navTabsEl = document.querySelector(".nav-tabs");
   if(navTabsEl) navTabsEl.classList.toggle("table-active", name === "table");
   if(navTabsEl) navTabsEl.classList.toggle("honors-active", name === "honors");
+  if(navTabsEl) navTabsEl.classList.toggle("themes-active", tabName === "vip");
   if(navTabsEl) navTabsEl.classList.toggle("admin-active", name === "admin");
   if(name === "table") loadLeaderboard();
   if(name === "honors") loadHonors();
@@ -140,11 +142,15 @@ $("navTable").onclick = function(){ showPage("table"); };
     if(Math.abs(dx) < Math.abs(dy) * 1.5) return;
     var current = document.querySelector(".page.active");
     if(!current) return;
-    // Ordered mobile navigation: Home → Table → Honors → Admin
+    // Ordered mobile navigation: Home → Table → Honors → Themes → Admin (owner only).
+    var canAdmin = !window.kfIsNativeApp && !!currentUser && currentUser.id === adminOwnerId;
+    var isThemes = current.id === "pageVip" || current.id === "pageVipOffer";
     if(dx < 0 && current.id === "pageHome") showPage("table");
     else if(dx < 0 && current.id === "pageTable") showPage("honors");
-    else if(dx < 0 && current.id === "pageHonors" && currentUser && currentUser.id === adminOwnerId) showPage("admin");
-    else if(dx > 0 && current.id === "pageAdmin" && currentUser && currentUser.id === adminOwnerId) showPage("honors");
+    else if(dx < 0 && current.id === "pageHonors") showPage("vip");
+    else if(dx < 0 && isThemes && canAdmin) showPage("admin");
+    else if(dx > 0 && current.id === "pageAdmin" && canAdmin) showPage("vip");
+    else if(dx > 0 && isThemes) showPage("honors");
     else if(dx > 0 && current.id === "pageHonors") showPage("table");
     else if(dx > 0 && current.id === "pageTable") showPage("home");
   }, {passive:true});
