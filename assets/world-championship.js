@@ -8,6 +8,24 @@ const style=document.createElement("style");
 style.textContent=`
 #kfWc[hidden],#kfWcAdmin[hidden],#kfWcDialog[hidden],.kf-wc-hidden{display:none!important}
 #kfWc{background:linear-gradient(145deg,#535b65,#343b44);border:1px solid #d5b674;border-radius:16px;margin:12px 0;padding:16px;text-align:center;color:#f6ead3;box-shadow:0 6px 24px #0005}
+/* Only replace Home content while the authoritative event is live. Keep the
+   normal DOM mounted, so its listeners and state survive automatic restoration. */
+body:not(.game-focus) #pageHome.kf-wc-event-home > :not(#kfWc){display:none!important}
+#pageHome.kf-wc-event-home.active{min-height:calc(100vh - 150px);min-height:calc(100dvh - 150px)}
+#pageHome.kf-wc-event-home #kfWc{box-sizing:border-box;min-height:calc(100vh - 150px);min-height:calc(100dvh - 150px);width:100%;margin:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:clamp(16px,4vw,36px);background:radial-gradient(ellipse at 50% 20%,#68717d 0%,#454e59 46%,#343b44 100%)}
+#pageHome.kf-wc-event-home #kfWc .wc-players{width:min(100%,680px);direction:ltr;gap:clamp(10px,4vw,42px)}
+#pageHome.kf-wc-event-home #kfWc .wc-player img{width:clamp(72px,17vw,124px);height:clamp(72px,17vw,124px)}
+#pageHome.kf-wc-event-home #kfWc .wc-player strong{font-size:clamp(15px,3vw,23px)}
+#pageHome.kf-wc-event-home #kfWc .wc-belt{width:min(250px,65%)}
+#pageHome.kf-wc-event-home #kfWc h2{font-size:clamp(23px,5vw,42px)}
+#pageHome.kf-wc-event-home #kfWc p{margin:0}
+#pageHome.kf-wc-event-home .wc-series-score{width:min(100%,420px);box-sizing:border-box;margin:0}
+#pageHome.kf-wc-event-home .wc-series-figures{font-size:clamp(38px,8vw,64px)}
+#pageHome.kf-wc-event-home .wc-break-clock{width:min(100%,320px);margin:0}
+#pageHome.kf-wc-event-home .wc-break-clock div{max-width:130px;padding:12px}
+#pageHome.kf-wc-event-home .wc-break-clock strong{font-size:clamp(34px,8vw,54px)}
+#pageHome.kf-wc-event-home .wc-watch-main{width:min(100%,420px);min-height:48px;margin:6px 0;font-size:clamp(15px,3vw,20px)}
+#pageHome.kf-wc-event-home .wc-live-label{color:#ffe0a2;font-weight:800;letter-spacing:1px}
 #kfWc .wc-kicker{font-size:11px;letter-spacing:2px;color:#dab76a;font-weight:800}
 #kfWc h2{color:#f4d28c;font-size:clamp(19px,4vw,30px);margin:5px 0;letter-spacing:.5px}
 #kfWc .wc-belt{width:min(270px,75%);display:block;margin:9px auto}
@@ -57,6 +75,7 @@ async function refresh(force=false){
 }
 function countdown(){const next=panel.querySelector(".wc-break-clock"),s0=publicTitle();if(next&&s0?.ready_at){const n=Math.max(0,Math.ceil((Date.parse(s0.ready_at)-serverNow())/1000));const vals=[Math.floor(n/60),n%60];next.querySelectorAll("strong").forEach((el,i)=>el.textContent=String(vals[i]).padStart(2,"0"));}const e=event(),clock=panel.querySelector(".wc-start-clock");if(!clock||!e?.starts_at)return;const s=Math.max(0,Math.ceil((Date.parse(e.starts_at)-serverNow())/1000));const vals=[Math.floor(s/86400),Math.floor(s/3600)%24,Math.floor(s/60)%60,s%60];clock.querySelectorAll("strong").forEach((n,i)=>n.textContent=String(vals[i]).padStart(2,"0"));if(s===0&&e.status==="scheduled")refresh()}
 function render(){
+ host.classList.toggle("kf-wc-event-home",event()?.status==="live");
  panel.replaceChildren();if(!state||!state.holder&&!event()){panel.hidden=true;return}panel.hidden=false;
  const e=event(),live=e?.status==="live",scheduled=e?.status==="scheduled";
  panel.append(el("div","wc-kicker",live?"CHAMPIONSHIP NIGHT":"KINGSFALL MAIN EVENT"),el("h2","",tr("WORLD CHAMPIONSHIP","قهرمانی جهان کینگزفال")),image(belt,"wc-belt","Kingsfall championship belt"));
@@ -75,12 +94,12 @@ function render(){
    panel.append(el("div","wc-break-label",tr(finished?"INTERMISSION":"STARTING SOON",finished?"استراحت":"در آستانه شروع")));
    panel.append(el("div","wc-game-number",tr("NEXT GAME","بازی بعدی")+" · "+Math.min(finished+1,5)+" / 5"));
    const clock=el("div","wc-clock wc-break-clock");for(const labels of [["MIN","دقیقه"],["SEC","ثانیه"]]){const d=el("div");d.append(el("strong","","00"),el("small","",tr(...labels)));clock.append(d)}panel.append(clock);
-  }else if(title.status==="active")panel.append(el("div","wc-game-number",tr("LIVE GAME","بازی در حال برگزاری")+" · "+Math.min(finished+1,5)+" / 5"));
+  }else if(title.status==="active")panel.append(el("div","wc-game-number wc-live-label",tr("LIVE GAME","بازی در حال برگزاری")+" · "+Math.min(finished+1,5)+" / 5"));
  }
  countdown();
  if(e?.status==="registration"){panel.append(el("p","",tr("Contenders Tournament · Top 50 eligible","تورنمنت مدعیان · ۵۰ نفر برتر")),el("p","",String(e.registered_count)+" / 50"));if(e.eligible)panel.append(button(e.registered?tr("Cancel registration","لغو ثبت‌نام"):tr("Register","ثبت‌نام"),async()=>{await rpc("kf_wc_register",{p_join:!e.registered});await refresh(true)}))}
+ if(live&&typeof window.kfWcWatchOpen==="function"){const watch=button(tr("Watch championship live","تماشای زنده قهرمانی"),()=>window.kfWcWatchOpen());watch.classList.add("wc-watch-main");panel.append(watch);}
  if(e)panel.append(button(tr("Championship bracket","جدول قهرمانی"),()=>{dialog.hidden=false;renderBracket()}));
- if(live&&typeof window.kfWcWatchOpen==="function")panel.append(button(tr("Watch championship live","تماشای زنده قهرمانی"),()=>window.kfWcWatchOpen()));
  renderAdmin();badges();
 }
 function score(s,id){return (s.games||[]).reduce((sum,g)=>sum+(g.result==="draw"?.5:g.result==="white"&&g.white===id||g.result==="black"&&g.black===id?1:0),0)}
