@@ -61,14 +61,14 @@ begin
  end if;
 end $$;
 
--- Use the ordinary tournament's decisive draw rule for contenders only:
--- higher Crowns wins, random if equal. Title games retain actual draws.
+-- Actual draws score 0.5 each. Only a tied three-game series uses the
+-- live Overall leaderboard ordering (score descending, UUID ascending).
 -- p_game must identify an already finalized server-side game.
 create function kf_wc.record_contender_result(p_game uuid)
 returns void language plpgsql set search_path='' as $$
 declare cid uuid; sid uuid; s kf_wc.series%rowtype;
- g public.kf_games%rowtype; a_score integer; b_score integer; w uuid;
- white_crowns integer; black_crowns integer; resolved text; idx integer;
+ g public.kf_games%rowtype; a_score numeric; b_score numeric; w uuid;
+ resolved text; idx integer; games_done integer;
 begin
  select x.series_id,y.cycle_id into sid,cid from kf_wc.series_games x
  join kf_wc.series y on y.id=x.series_id where x.game_id=p_game and y.stage='contender';
@@ -81,19 +81,26 @@ begin
  if not found then return; end if;
  select game_no into idx from kf_wc.series_games where game_id=p_game and result is null and white_id=g.white_id and black_id=g.black_id for update;
  if not found then return; end if;
- if g.result='1/2-1/2' then
-  select coalesce(max(wins),0) into white_crowns from public.kf_player_stats where user_id=g.white_id;
-  select coalesce(max(wins),0) into black_crowns from public.kf_player_stats where user_id=g.black_id;
-  resolved:=case when white_crowns>black_crowns or (white_crowns=black_crowns and random()<0.5) then 'white' else 'black' end;
+ if g.result='1/2-1/2' and g.winner_id is null then resolved:='draw';
  elsif g.result='1-0' and g.winner_id=g.white_id then resolved:='white';
  elsif g.result='0-1' and g.winner_id=g.black_id then resolved:='black';
  else raise exception 'Invalid finalized championship result'; end if;
  update kf_wc.series_games set result=resolved,finished_at=now() where game_id=p_game and result is null;
- select count(*) filter(where (result='white' and white_id=s.player_a) or (result='black' and black_id=s.player_a)),
- count(*) filter(where (result='white' and white_id=s.player_b) or (result='black' and black_id=s.player_b))
- into a_score,b_score from kf_wc.series_games where series_id=s.id;
- if a_score>=2 or b_score>=2 then
-  w:=case when a_score>=2 then s.player_a else s.player_b end;
+ select coalesce(sum(case when result='draw' then 0.5 when (result='white' and white_id=s.player_a) or (result='black' and black_id=s.player_a) then 1 else 0 end),0),
+ coalesce(sum(case when result='draw' then 0.5 when (result='white' and white_id=s.player_b) or (result='black' and black_id=s.player_b) then 1 else 0 end),0),
+ count(*) filter(where result is not null)
+ into a_score,b_score,games_done from kf_wc.series_games where series_id=s.id;
+ if (games_done=2 and (a_score=2 or b_score=2)) or games_done=3 then
+  if a_score>b_score then w:=s.player_a;
+  elsif b_score>a_score then w:=s.player_b;
+  else
+   -- Match the site's current kf_leaderboard_page('overall') ordering.
+   select u.id into w from auth.users u
+   left join public.kf_player_stats ps on ps.user_id=u.id
+   where u.id in (s.player_a,s.player_b)
+   order by coalesce(ps.wins,0)::bigint+coalesce(ps.bt_wins,0)+20::bigint*coalesce(ps.tournament_wins,0) desc,u.id asc
+   limit 1;
+  end if;
   update kf_wc.series set status='completed',winner=w where id=s.id;
   perform kf_wc.advance_round(cid,s.round_no);
  else
