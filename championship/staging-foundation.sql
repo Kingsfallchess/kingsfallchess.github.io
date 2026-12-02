@@ -128,6 +128,7 @@ language sql stable security definer set search_path='' as $$
  'registered',exists(select 1 from kf_wc.eligible e where e.cycle_id=c.id and e.player_id=auth.uid() and e.registered_at is not null),
  'series',coalesce((select jsonb_agg(jsonb_build_object('id',s.id,'stage',s.stage,'round',s.round_no,'match',s.match_no,
  'a',kf_wc.player(s.player_a),'b',kf_wc.player(s.player_b),'status',s.status,'winner',s.winner,'best_of',s.best_of,
+ 'ready_at',s.ready_at,'active_game_id',case when s.stage='title' and s.status='active' and auth.uid() in (s.player_a,s.player_b) then (select game_id from kf_wc.series_games where series_id=s.id and result is null order by game_no desc limit 1) else null end,
  'games',coalesce((select jsonb_agg(jsonb_build_object('number',g.game_no,'white',g.white_id,'black',g.black_id,'result',g.result) order by g.game_no) from kf_wc.series_games g where g.series_id=s.id),'[]'::jsonb)) order by s.stage,s.round_no,s.match_no)
  from kf_wc.series s where s.cycle_id=c.id),'[]'::jsonb)) else null end)
  from kf_wc.belt b left join lateral (select * from kf_wc.cycles where status not in ('completed','cancelled') order by created_at desc limit 1) c on true
