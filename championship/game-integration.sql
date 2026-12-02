@@ -158,14 +158,13 @@ end $$;
 
 -- Only an assigned player may create/recover the next board. The private
 -- mapping and cycle/series locks make retries safe. No client sets a result.
-create function public.kf_wc_join_series(p_series uuid) returns uuid
+create function kf_wc.create_or_recover_game(p_series uuid) returns uuid
 language plpgsql security definer set search_path='' as $$
 declare c kf_wc.cycles%rowtype; s kf_wc.series%rowtype; cid uuid; n integer;
  gid uuid; a uuid; b uuid; w uuid; k uuid; wp jsonb; bp jsonb;
 begin
- if auth.uid() is null then raise exception 'Sign in required'; end if;
  perform pg_advisory_xact_lock(72941026);
- select cycle_id into cid from kf_wc.series where id=p_series and auth.uid() in (player_a,player_b);
+ select cycle_id into cid from kf_wc.series where id=p_series;
  if cid is null then raise exception 'Series not accessible'; end if;
  select * into c from kf_wc.cycles where id=cid for update;
  select * into s from kf_wc.series where id=p_series for update;
@@ -194,14 +193,33 @@ begin
  return gid;
 end $$;
 
--- Server scheduler entry point; no public access. Cron wiring and the
--- cross-server league/tournament scheduling gate are separate tasks.
+-- Participants may recover their own games; only the private scheduler starts title boards.
+create function public.kf_wc_join_series(p_series uuid) returns uuid
+language plpgsql security definer set search_path='' as $
+declare s kf_wc.series%rowtype;
+begin
+ if auth.uid() is null then raise exception 'Sign in required'; end if;
+ select * into s from kf_wc.series where id=p_series and auth.uid() in (player_a,player_b);
+ if not found then raise exception 'Series not accessible'; end if;
+ if s.stage='title' and s.status<>'active' then raise exception 'Waiting for server start'; end if;
+ return kf_wc.create_or_recover_game(p_series);
+end $;
+
+-- Server scheduler entry point; no public access.
 create function public.kf_wc_tick() returns void
 language plpgsql security definer set search_path='' as $$
+declare sid uuid;
 begin
- perform pg_advisory_xact_lock(72941026);
+ -- Do not take the global matchmaking lock on idle ticks.
+ if not exists(select 1 from kf_wc.cycles where status='scheduled' and starts_at<=now())
+ and not exists(select 1 from kf_wc.series s join kf_wc.cycles c on c.id=s.cycle_id
+ where c.status='live' and s.stage='title' and s.status='ready' and s.ready_at<=now()) then return; end if;
+ if not pg_try_advisory_xact_lock(72941026) then return; end if;
  perform kf_wc.open_title_if_due();
-end $$;
+ select s.id into sid from kf_wc.series s join kf_wc.cycles c on c.id=s.cycle_id
+ where c.status='live' and s.stage='title' and s.status='ready' and s.ready_at<=now() limit 1;
+ if sid is not null then perform kf_wc.create_or_recover_game(sid); end if;
+end $;
 revoke all on all functions in schema kf_wc from public,anon,authenticated;
 revoke all on function public.kf_wc_join_series(uuid),public.kf_wc_tick() from public,anon,authenticated;
 grant execute on function public.kf_wc_join_series(uuid) to authenticated;
