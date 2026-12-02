@@ -103,6 +103,12 @@ html.kf-native-app #navAdmin,html.kf-native-app #pageAdmin{display:none!importan
 #tokenShopDialog .token-shop-content{padding:24px 20px}
 #tokenShopDialog h2{color:var(--gold);margin:0 0 12px}
 #tokenShopDialog p{color:var(--muted);font-size:13px;line-height:1.6;margin:0 0 18px}
+#tokenShopDialog .token-package{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:16px;margin:8px 0;border:1px solid var(--gold);border-radius:12px;text-align:start;background:transparent;color:var(--text);font:inherit;cursor:pointer}
+#tokenShopDialog .token-package:not(:disabled):hover,#tokenShopDialog .token-package:focus-visible{background:rgba(237,197,107,.10);outline:2px solid var(--gold)}
+#tokenShopDialog .token-package:disabled{opacity:.55;cursor:not-allowed}
+#tokenShopDialog .token-checkout-summary{display:grid;gap:12px;padding:16px;border:1px solid var(--gold);border-radius:12px;margin:0 0 16px}
+#tokenShopDialog .token-checkout-row{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:start}
+#tokenShopDialog #tokenCheckoutPay:disabled{opacity:.55;cursor:not-allowed}
 @media(max-width:700px){#buyTokensBtn{font-size:10px;padding:5px 6px;gap:3px;min-height:30px}#buyTokensBtn svg{width:12px;height:12px}}
 .get-vip-btn{border:1px solid var(--gold);border-radius:10px;padding:9px 11px;background:linear-gradient(135deg,rgba(237,197,107,.19),rgba(215,163,62,.08));color:var(--gold2);font-weight:800;font-size:11px;font-family:inherit;letter-spacing:.6px;white-space:nowrap;cursor:pointer;box-shadow:0 0 10px rgba(237,197,107,.13);transition:filter .2s,box-shadow .2s}
 .get-vip-btn:hover,.get-vip-btn:focus-visible{filter:brightness(1.15);box-shadow:0 0 13px rgba(237,197,107,.32)}
@@ -2303,6 +2309,14 @@ body.kf-wc-title #gfsTopHumil,body.kf-wc-title #gfsBotHumil{display:none!importa
     <p id="tokenShopExplanation">Your connection region will be used to select the appropriate currency and payment method.</p>
     <button class="btn gold" id="tokenShopContinue" type="button" style="width:100%;margin-bottom:10px">Continue</button>
     <div id="tokenShopPackages" hidden style="margin:0 0 16px"></div>
+    <section id="tokenCheckout" hidden>
+      <div class="token-checkout-summary">
+        <div class="token-checkout-row"><span id="tokenCheckoutPackLabel">Selected package</span><strong id="tokenCheckoutPack"></strong></div>
+        <div class="token-checkout-row"><span id="tokenCheckoutTotalLabel">Total</span><strong id="tokenCheckoutTotal" style="color:var(--gold)"></strong></div>
+      </div>
+      <button class="btn gold" id="tokenCheckoutPay" type="button" disabled style="width:100%;margin-bottom:10px">Pay now</button>
+      <button class="btn" id="tokenCheckoutBack" type="button" style="width:100%;margin-bottom:10px">Back to packages</button>
+    </section>
     <form method="dialog"><button class="btn" id="tokenShopClose" type="submit">Close</button></form>
   </div>
 </dialog>
@@ -2315,15 +2329,47 @@ body.kf-wc-title #gfsTopHumil,body.kf-wc-title #gfsBotHumil{display:none!importa
   const next=document.getElementById("tokenShopContinue");
   const close=document.getElementById("tokenShopClose");
   const packages=document.getElementById("tokenShopPackages");
+  const checkout=document.getElementById("tokenCheckout");
+  const pay=document.getElementById("tokenCheckoutPay");
+  const back=document.getElementById("tokenCheckoutBack");
   let request=0;
-  shop.addEventListener("close",()=>{request++;});
+  let catalog=null;
+  shop.addEventListener("close",()=>{request++;catalog=null;checkout.hidden=true;});
   function local(en,fa){return (window.kfGetLanguage?.()==="fa"||document.documentElement.lang==="fa")?fa:en;}
+  function formatPrice(amount,iran){
+    return iran?amount.toLocaleString("en-US")+" "+local("Toman","تومان"):"$"+amount.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+  }
+  function showPackages(){
+    if(!catalog)return;
+    checkout.hidden=true;packages.hidden=false;next.hidden=true;
+    title.textContent=local("Buy Tokens","خرید توکن");
+    message.textContent=catalog.region==="IR"?local("Iran · Toman","ایران · تومان"):local("International · USD","بین‌المللی · دلار");
+    explanation.textContent=local("Select a token package.","یک بسته توکن انتخاب کنید.");explanation.hidden=false;
+  }
+  function openCheckout(tokens){
+    if(!shop.open||!catalog)return;
+    const row=catalog.packages.find(r=>r.tokens===tokens);
+    const amount=Number(row?.amount);
+    if(!row||row.amount==null||!Number.isFinite(amount)||amount<=0)return;
+    title.textContent=local("Payment","پرداخت");
+    message.textContent=catalog.region==="IR"?local("Iran · Toman","ایران · تومان"):local("International · USD","بین‌المللی · دلار");
+    explanation.textContent=local("Payments are not available yet.","در حال حاضر امکان پرداخت وجود ندارد.");explanation.hidden=false;
+    document.getElementById("tokenCheckoutPackLabel").textContent=local("Selected package","بسته انتخاب‌شده");
+    document.getElementById("tokenCheckoutPack").textContent=tokens+" "+local("Tokens","توکن");
+    document.getElementById("tokenCheckoutTotalLabel").textContent=local("Total","مبلغ نهایی");
+    document.getElementById("tokenCheckoutTotal").textContent=formatPrice(amount,catalog.region==="IR");
+    pay.textContent=local("Pay now","پرداخت");pay.disabled=true;
+    back.textContent=local("Back to packages","بازگشت به بسته‌ها");
+    packages.hidden=true;checkout.hidden=false;next.hidden=true;
+    back.focus();
+  }
+  back.addEventListener("click",function(){showPackages();packages.querySelector("button:not(:disabled)")?.focus();});
   document.getElementById("buyTokensBtn").addEventListener("click",function(){
     if(shop.open)return;
     title.textContent=local("Buy Tokens","خرید توکن");
     message.textContent=local("Please turn off your VPN.","لطفاً وی‌پی‌ان خود را خاموش کنید.");
     explanation.textContent=local("Your connection region will be used to select the appropriate currency and payment method.","منطقه اتصال شما برای تعیین واحد پول و روش پرداخت مناسب استفاده خواهد شد.");
-    request++;packages.hidden=true;packages.replaceChildren();
+    request++;catalog=null;checkout.hidden=true;packages.hidden=true;packages.replaceChildren();
     explanation.hidden=false;next.hidden=false;next.disabled=false;
     next.textContent=local("Continue","ادامه");
     close.textContent=local("Close","بستن");
@@ -2348,19 +2394,19 @@ body.kf-wc-title #gfsTopHumil,body.kf-wc-title #gfsBotHumil{display:none!importa
       packages.replaceChildren();
       for(const row of data.packages){
         if(![20,50].includes(row.tokens))continue;
-        const card=document.createElement("div");
-        card.style.cssText="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px;margin:8px 0;border:1px solid var(--gold);border-radius:12px;text-align:start";
+        const card=document.createElement("button");
+        card.type="button";card.className="token-package";
         const label=document.createElement("strong");
         label.textContent=row.tokens+" "+local("Tokens","توکن");
         const price=document.createElement("strong");
         price.style.color="var(--gold)";
         const amount=Number(row.amount);
-        price.textContent=row.amount==null||!Number.isFinite(amount)||amount<=0?local("Unavailable","ناموجود"):iran?amount.toLocaleString("en-US")+" "+local("Toman","تومان"):"$"+amount.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+        card.disabled=row.amount==null||!Number.isFinite(amount)||amount<=0;
+        price.textContent=card.disabled?local("Unavailable","ناموجود"):formatPrice(amount,iran);
+        card.addEventListener("click",()=>openCheckout(row.tokens));
         card.append(label,price);packages.append(card);
       }
-      packages.hidden=false;next.hidden=true;
-      message.textContent=iran?local("Iran · Toman","ایران · تومان"):local("International · USD","بین‌المللی · دلار");
-      explanation.textContent=local("Payments are not available yet.","در حال حاضر امکان پرداخت وجود ندارد.");explanation.hidden=false;
+      catalog=data;showPackages();
     }catch(error){
       if(seq!==request||!shop.open)return;
       message.textContent=local("Could not load token prices. Please retry.","دریافت قیمت توکن‌ها ممکن نشد. دوباره تلاش کنید.");
