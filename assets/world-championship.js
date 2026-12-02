@@ -131,7 +131,9 @@ const picker = el("dialog", "wc-availability");
 picker.setAttribute("aria-label", "Championship availability");
 document.body.append(picker);
 picker.addEventListener("close", () => { formRequest++; });
-const slotLabel = t => new Date(t).toLocaleString(undefined, {dateStyle:"medium",timeStyle:"short", timeZoneName:undefined});
+const wcLocalZone=()=>Intl.DateTimeFormat().resolvedOptions().timeZone;
+const wcDateLocale=()=>wcLocalZone()==="Asia/Tehran"?"fa-IR-u-ca-persian":fa()?"fa-IR-u-ca-gregory":"en-GB-u-ca-gregory";
+const slotLabel=t=>new Date(t).toLocaleString(wcDateLocale(),{dateStyle:"medium",timeStyle:"short",hour12:false,timeZone:wcLocalZone()});
 const timeLabel = t => new Date(t).toLocaleTimeString(undefined,{hour:"2-digit",minute:"2-digit",timeZoneName:"short"});
 function invitation(e) {
  const uid = userId();
@@ -160,7 +162,7 @@ async function openAvailability() {
   const selected=new Set((a.slots||[]).map(Date.parse).filter(t=>t>=first && t<=last && t%slotStep===0));
   const days=new Map();
   for(let t=first;t<=last;t+=slotStep){
-   const day=new Date(t).toLocaleDateString(fa()?"fa-IR":"en-GB",{weekday:"short",month:"long",day:"numeric"});
+   const day=new Date(t).toLocaleDateString(wcDateLocale(),{weekday:"long",month:"long",day:"numeric",timeZone:wcLocalZone()});
    if(!days.has(day))days.set(day,[]);days.get(day).push(t);
   }
   content.replaceChildren(el("h2","",a.role==="champion"?tr("Champion availability","زمان‌های قهرمان"):tr("Challenger availability","زمان‌های چلنجر")),el("p","",tr("Time zone","منطقهٔ زمانی")+" · "+Intl.DateTimeFormat().resolvedOptions().timeZone),el("p","",tr("Deadline","پایان مهلت")+" · "+slotLabel(a.deadline)),el("p","",tr("Each match reserves 15 minutes before and 75 minutes after the selected start.","هر مسابقه از ۱۵ دقیقه قبل تا ۷۵ دقیقه بعد از ساعت انتخابی رزرو می‌شود.")));
@@ -248,7 +250,7 @@ function render(){
  panel.append(el("div","wc-kicker",live?"CHAMPIONSHIP NIGHT":"KINGSFALL MAIN EVENT"),el("h2","",tr("WORLD CHAMPIONSHIP","قهرمانی جهان کینگزفال")),image(belt,"wc-belt","Kingsfall championship belt"));
  const players=el("div","wc-players");players.append(player(e?.champion||state.holder,tr("CHAMPION","قهرمان")));
  if(e?.challenger){players.append(el("strong","wc-vs","VS"),player(e.challenger,tr("CHALLENGER","مدعی")))}panel.append(players);
- if(scheduled||live){panel.append(el("p","","BEST OF 5 · 5+0 BLITZ"));if(scheduled){panel.append(el("div","",new Date(e.starts_at).toLocaleString()));const clock=el("div","wc-clock wc-start-clock");for(const label of ["DAYS","HOURS","MIN","SEC"]){const d=el("div");d.append(el("strong","","00"),el("small","",label));clock.append(d)}panel.append(clock);countdown()}else{panel.append(el("p","",tr("All other matches are temporarily suspended.","سایر مسابقات موقتاً متوقف هستند.")),el("strong","",tr("Tonight, only one King will reign.","امشب فقط یک پادشاه فرمانروایی خواهد کرد.")))}}
+ if(scheduled||live){panel.append(el("p","","BEST OF 5 · 5+0 BLITZ"));if(scheduled){panel.append(el("div","",slotLabel(e.starts_at)));const clock=el("div","wc-clock wc-start-clock");for(const label of ["DAYS","HOURS","MIN","SEC"]){const d=el("div");d.append(el("strong","","00"),el("small","",label));clock.append(d)}panel.append(clock);countdown()}else{panel.append(el("p","",tr("All other matches are temporarily suspended.","سایر مسابقات موقتاً متوقف هستند.")),el("strong","",tr("Tonight, only one King will reign.","امشب فقط یک پادشاه فرمانروایی خواهد کرد.")))}}
  const title=publicTitle();
  if(live&&title){
   const tally=el("div","wc-series-score");tally.setAttribute("aria-label",tr("Current series score","نتیجه فعلی سری"));
@@ -365,7 +367,7 @@ function renderAuditPanel(){
 }
 function renderAdmin(force=false){adminCard.hidden=!owner();if(adminCard.hidden){auditRows=[];auditLoaded=false;auditUser=null;return;}if(auditUser!==null&&auditUser!==userId()){auditRows=[];auditLoaded=false;auditUser=null;}const e=event();if(!force&&adminCard.contains(document.activeElement))return;const wasOpen=adminCard.open;adminCard.replaceChildren(el("summary","","World Championship"));adminCard.open=wasOpen;
  if(!e)adminCard.append(button("Open contenders registration",async()=>{await rpc("kf_wc_open_registration");await refresh(true)}));
- if(e?.status==="registration")adminCard.append(el("p","","Registration closes automatically: "+new Date(e.registration_closes_at).toLocaleString()));
+ if(e?.status==="registration")adminCard.append(el("p","","Registration closes automatically: "+slotLabel(e.registration_closes_at)));
  if(e&&["challenger_ready","scheduled"].includes(e.status)){
  showAdminChoices(e);
  const transfer=button(tr("Transfer belt without a match","انتقال کمربند بدون مسابقه"),async()=>{
