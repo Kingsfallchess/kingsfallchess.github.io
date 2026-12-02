@@ -39,6 +39,9 @@ body.game-focus #kfChampionPair{display:none!important}
 #pageHome.kf-wc-event-home .wc-break-clock strong{font-size:clamp(34px,8vw,54px)}
 #pageHome.kf-wc-event-home .wc-watch-main{width:min(100%,420px);min-height:48px;margin:6px 0;font-size:clamp(15px,3vw,20px)}
 #pageHome.kf-wc-event-home .wc-live-label{color:#ffe0a2;font-weight:800;letter-spacing:1px}
+#kfWc.wc-compact{background:none;border:0;padding:0;box-shadow:none;margin:0 0 14px;text-align:start}
+.wc-contender-card{box-sizing:border-box;width:100%;display:flex;align-items:center;gap:12px;padding:13px 15px;border:1px solid #d5b674;border-radius:12px;color:#f6ead3;background:linear-gradient(120deg,#4d4330,#283341);font:inherit;text-align:start;cursor:pointer;min-height:82px}
+.wc-contender-card img{width:59px;height:auto;flex:none}.wc-contender-copy{flex:1;min-width:0}.wc-contender-copy strong{display:block;color:#f4d28c;font:600 clamp(16px,4vw,23px)/1.15 Georgia,serif}.wc-contender-copy small{display:block;margin-top:5px;font-size:11px;color:#e3ddcf;line-height:1.35}.wc-contender-meta{display:flex;flex-direction:column;align-items:center;gap:5px;flex:none}.wc-contender-meta .wc-registration-clock{direction:ltr;font-size:13px;padding:5px;border:1px solid #a48b56;border-radius:6px;color:#ffe0a2;font-variant-numeric:tabular-nums}.wc-contender-meta small{font-size:11px}.wc-reg-details{margin:12px 0;padding:12px;border:1px solid #9a8b70;border-radius:9px}.wc-reg-details p{margin:6px 0}
 #kfWc .wc-kicker,#kfWcHonors .wc-kicker{font-size:11px;letter-spacing:2px;color:#dab76a;font-weight:800}
 #kfWc h2{color:#f4d28c;font-size:clamp(19px,4vw,30px);margin:5px 0;letter-spacing:.5px}
 #kfWc .wc-belt{width:min(270px,75%);display:block;margin:9px auto}
@@ -96,7 +99,7 @@ async function refresh(force=false){
 }
 function registrationRemaining(e){return Math.max(0,Math.ceil((Date.parse(e?.registration_closes_at)-serverNow())/1000))||0}
 function registrationClock(e){const n=registrationRemaining(e);return [Math.floor(n/3600),Math.floor(n/60)%60,n%60].map(v=>String(v).padStart(2,"0")).join(":")}
-function countdown(){const reg=panel.querySelector(".wc-registration-clock"),re=event();if(reg&&re?.status==="registration"){reg.textContent=registrationClock(re);if(registrationRemaining(re)===0){panel.querySelector(".wc-register-button")?.setAttribute("disabled","");refresh()}}const next=panel.querySelector(".wc-break-clock"),s0=publicTitle();if(next&&s0?.ready_at){const n=Math.max(0,Math.ceil((Date.parse(s0.ready_at)-serverNow())/1000));const vals=[Math.floor(n/60),n%60];next.querySelectorAll("strong").forEach((el,i)=>el.textContent=String(vals[i]).padStart(2,"0"));}const e=event(),clock=panel.querySelector(".wc-start-clock");if(!clock||!e?.starts_at)return;const s=Math.max(0,Math.ceil((Date.parse(e.starts_at)-serverNow())/1000));const vals=[Math.floor(s/86400),Math.floor(s/3600)%24,Math.floor(s/60)%60,s%60];clock.querySelectorAll("strong").forEach((n,i)=>n.textContent=String(vals[i]).padStart(2,"0"));if(s===0&&e.status==="scheduled")refresh()}
+function countdown(){const reg=panel.querySelector(".wc-registration-clock"),re=event();if(reg&&re?.status==="registration"){reg.textContent=registrationClock(re);if(!dialog.hidden){const dialogClock=dialog.querySelector(".wc-registration-clock");if(dialogClock)dialogClock.textContent=registrationClock(re);}if(registrationRemaining(re)===0){dialog.querySelector(".wc-register-button")?.setAttribute("disabled","");refresh()}}const next=panel.querySelector(".wc-break-clock"),s0=publicTitle();if(next&&s0?.ready_at){const n=Math.max(0,Math.ceil((Date.parse(s0.ready_at)-serverNow())/1000));const vals=[Math.floor(n/60),n%60];next.querySelectorAll("strong").forEach((el,i)=>el.textContent=String(vals[i]).padStart(2,"0"));}const e=event(),clock=panel.querySelector(".wc-start-clock");if(!clock||!e?.starts_at)return;const s=Math.max(0,Math.ceil((Date.parse(e.starts_at)-serverNow())/1000));const vals=[Math.floor(s/86400),Math.floor(s/3600)%24,Math.floor(s/60)%60,s%60];clock.querySelectorAll("strong").forEach((n,i)=>n.textContent=String(vals[i]).padStart(2,"0"));if(s===0&&e.status==="scheduled")refresh()}
 const slotStep = 30 * 60000;
 const inviteLink = new URL(location.href).searchParams.get("wc_availability") === "1";
 let openedFor = "", formRequest = 0;
@@ -202,8 +205,20 @@ function render(){
   if(!e&&state.last_result?.transfer_method==="admin_transfer")honorsPanel.append(el("p","",tr("Title awarded by administrative decision","انتقال عنوان با تصمیم ادمین")));
   else if(!e&&state.last_result?.disqualified)honorsPanel.append(el("p","wc-dq",tr("Last final: series forfeited by ","فینال اخیر: محرومیت کل سری برای ")+(state.last_result.disqualified.name||"—")));
  }
- panel.replaceChildren();panel.hidden=!e;invitation(e);
- if(!e){renderAdmin();badges();return;}
+ panel.replaceChildren();panel.hidden=!e;panel.classList.toggle("wc-compact",!!e&&!scheduled&&!live);
+ if(!e){invitation(e);renderAdmin();badges();return;}
+ if(!scheduled&&!live){
+  const card=el("button","wc-contender-card");card.type="button";card.onclick=()=>{dialog.hidden=false;renderBracket()};
+  const copy=el("div","wc-contender-copy");
+  copy.append(el("strong","",tr("CHAMPIONSHIP BELT CHALLENGE","تورنمنت مدعیان کمربند")));
+  const registering=e.status==="registration";
+  copy.append(el("small","",registering?tr("Only the top 50 leaderboard players may register","فقط ۵۰ بازیکن برتر جدول می‌توانند ثبت‌نام کنند"):e.status==="contenders"?tr("Contenders tournament · Best of 3","تورنمنت مدعیان · دو برد از سه بازی"):tr("Challenger selected · Awaiting final schedule","مدعی مشخص شد · در انتظار تعیین زمان فینال")));
+  copy.append(el("small","",registering?(e.registered?tr("Registered · Tap to view or cancel","ثبت‌نام شده · مشاهده یا لغو"):e.eligible?tr("Tap to register","برای ثبت‌نام لمس کنید"):tr("Tap to view details","برای مشاهده جزئیات لمس کنید")):tr("Tap to view bracket","برای مشاهده جدول لمس کنید")));
+  const meta=el("div","wc-contender-meta");
+  if(registering)meta.append(el("strong","wc-registration-clock",registrationClock(e)),el("small","",String(e.registered_count)+" / 50"));else meta.append(el("strong","","›"));
+  card.append(image(belt,"",""),copy,meta);panel.append(card);invitation(e);renderAdmin();badges();return;
+ }
+ invitation(e);
 
  panel.append(el("div","wc-kicker",live?"CHAMPIONSHIP NIGHT":"KINGSFALL MAIN EVENT"),el("h2","",tr("WORLD CHAMPIONSHIP","قهرمانی جهان کینگزفال")),image(belt,"wc-belt","Kingsfall championship belt"));
  const players=el("div","wc-players");players.append(player(e?.champion||state.holder,tr("CHAMPION","قهرمان")));
@@ -225,13 +240,19 @@ function render(){
   else if(title.status==="active")panel.append(el("div","wc-game-number wc-live-label",tr("LIVE GAME","بازی در حال برگزاری")+" · "+Math.min(finished+1,5)+" / 5"));
  }
  countdown();
- if(e?.status==="registration"){panel.append(el("p","",tr("Contenders Tournament · Top 50 eligible","تورنمنت مدعیان · ۵۰ نفر برتر")),el("p","",String(e.registered_count)+" / 50"),el("small","",tr("REGISTRATION CLOSES IN","زمان باقی‌مانده ثبت‌نام")),el("strong","wc-registration-clock",registrationClock(e)));if(e.eligible){const register=button(e.registered?tr("Cancel registration","لغو ثبت‌نام"):tr("Register","ثبت‌نام"),async()=>{await rpc("kf_wc_register",{p_join:!e.registered});await refresh(true)},registrationRemaining(e)===0);register.classList.add("wc-register-button");panel.append(register)}}
+
  if(live&&typeof window.kfWcWatchOpen==="function"){const watch=button(tr("Watch championship live","تماشای زنده قهرمانی"),()=>window.kfWcWatchOpen());watch.classList.add("wc-watch-main");panel.append(watch);}
  if(e)panel.append(button(tr("Championship bracket","جدول قهرمانی"),()=>{dialog.hidden=false;renderBracket()}));
  renderAdmin();badges();
 }
 function score(s,id){return (s.games||[]).reduce((sum,g)=>sum+(g.result==="draw"?.5:g.result==="white"&&g.white===id||g.result==="black"&&g.black===id?1:0),0)}
-function renderBracket(){const e=event();dialog.replaceChildren();const shell=el("div","wc-shell"),head=el("div","wc-head");head.append(el("h2","",tr("Championship","قهرمانی")),button("×",()=>{dialog.hidden=true}));shell.append(head);dialog.append(shell);if(!e){shell.append(el("p","",tr("No active event","رویداد فعالی وجود ندارد")));return}const rounds=new Map();for(const s of e.series||[]){const key=s.stage==="title"?"Final · Best of 5":"Round "+s.round+" · Best of 3";if(!rounds.has(key))rounds.set(key,[]);rounds.get(key).push(s)}
+function renderBracket(){const e=event();dialog.replaceChildren();const shell=el("div","wc-shell"),head=el("div","wc-head");head.append(el("h2","",["registration","contenders"].includes(e?.status)?tr("Belt challenge","تورنمنت مدعیان کمربند"):tr("Championship","قهرمانی")),button("×",()=>{dialog.hidden=true}));shell.append(head);dialog.append(shell);if(!e){shell.append(el("p","",tr("No active event","رویداد فعالی وجود ندارد")));return}if(e.status==="registration"){
+ const details=el("div","wc-reg-details");
+ details.append(el("p","",tr("Only the top 50 leaderboard players may register for the championship belt challenge.","فقط ۵۰ بازیکن برتر جدول می‌توانند در تورنمنت مدعیان کمربند ثبت‌نام کنند.")),el("p","",tr("Best of 3 · 5+0 Blitz","دو برد از سه بازی · شطرنج ۵ دقیقه‌ای")),el("p","",tr("Registered players","بازیکنان ثبت‌نام‌شده")+" · "+String(e.registered_count)+" / 50"),el("p","",tr("Registration closes in","زمان باقی‌مانده ثبت‌نام")),el("strong","wc-registration-clock",registrationClock(e)));
+ if(e.eligible){const register=button(e.registered?tr("Cancel registration","لغو ثبت‌نام"):tr("Register","ثبت‌نام"),async()=>{await rpc("kf_wc_register",{p_join:!e.registered});await refresh(true)},registrationRemaining(e)===0);register.classList.add("wc-register-button");details.append(register)}
+ else details.append(el("p","",userId()?tr("Your account is not eligible for this event.","حساب شما شرایط ثبت‌نام در این تورنمنت را ندارد."):tr("Sign in to check your eligibility.","برای بررسی شرایط ثبت‌نام وارد حساب شوید.")));
+ shell.append(details);return;
+ }const rounds=new Map();for(const s of e.series||[]){const key=s.stage==="title"?"Final · Best of 5":"Round "+s.round+" · Best of 3";if(!rounds.has(key))rounds.set(key,[]);rounds.get(key).push(s)}
  for(const [label,series] of rounds){const section=el("div","wc-round");section.append(el("h3","",label));for(const s of series){const row=el("div","wc-match"),names=el("div");const a=el("div",s.winner===s.a?.id?"wc-winner":"",s.a?.name||"—"),b=el("div",s.winner===s.b?.id?"wc-winner":"",s.b?.name||"BYE");names.append(a,b);if(s.disqualified_player){const target=s.disqualified_player===s.a?.id?a:b;target.append(el("small","wc-dq",tr("Disqualified · cheating","محروم از کل سری · تقلب")));}row.append(names,el("strong","wc-score",score(s,s.a?.id)+" – "+score(s,s.b?.id)));if(s.awaiting_audit||s.status==="tie_pending"){row.append(el("small","wc-audit-wait",tr("Finalizing result","در حال ثبت نتیجه")));}else if(s.b&&[s.a?.id,s.b?.id].includes(userId())&&(s.stage==="title"?s.status==="active":["ready","active"].includes(s.status))){row.append(button(tr("Play","بازی"),async()=>{const gid=await rpc("kf_wc_join_series",{p_series:s.id});dialog.hidden=true;currentGameIsRoulette=false;if(s.stage==="title")await kfEnterTitleGame(gid);else await loadOnlineGame(gid,false)}))}else row.append(el("small","",s.status));section.append(row)}shell.append(section)}
  if(!rounds.size)shell.append(el("p","",tr("Awaiting tournament start","در انتظار آغاز تورنمنت")));
 }
