@@ -144,11 +144,11 @@ declare cid uuid;
 begin
  if auth.uid() is null then raise exception 'Sign in required'; end if;
  perform public.kf_admin_list_features();
- if p_starts_at is null or p_starts_at<=now()+interval '10 minutes' then raise exception 'Choose a future start with at least 10 minutes notice'; end if;
+ if p_starts_at is null or p_starts_at<now()+interval '48 hours' then raise exception 'Choose a future start with at least 48 hours notice'; end if;
  select id into cid from kf_wc.cycles where status in ('challenger_ready','scheduled') and champion is not null and challenger is not null for update;
  if cid is null then raise exception 'No official challenger and champion'; end if;
- if exists(select 1 from kf_league.fixtures where starts between p_starts_at-interval '10 minutes' and p_starts_at+interval '60 minutes' and state not in ('completed','cancelled'))
- or exists(select 1 from public.kf_tournaments where scheduled_at between p_starts_at-interval '10 minutes' and p_starts_at+interval '60 minutes' and status not in ('completed','cancelled'))
+ if exists(select 1 from kf_league.fixtures where starts < p_starts_at+interval '75 minutes' and starts+interval '15 minutes' > p_starts_at-interval '15 minutes' and state not in ('completed','cancelled'))
+ or exists(select 1 from public.kf_tournaments where scheduled_at between p_starts_at-interval '15 minutes' and p_starts_at+interval '75 minutes' and status not in ('completed','cancelled'))
  then raise exception 'Conflicting league or tournament fixture'; end if;
  update kf_wc.cycles set starts_at=p_starts_at,status='scheduled' where id=cid;
  return true;
