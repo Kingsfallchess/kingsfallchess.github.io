@@ -2,7 +2,7 @@
 (function(){
 "use strict";
 let root,board,topName,bottomName,topClock,bottomClock,score,caption,connection,flipBtn;
-let data=null,position=null,channel=null,poll=null,clock=null,generation=0,pending=false,flipped=false,connected=false,lastRpc=0,offset=0;
+let data=null,position=null,channel=null,poll=null,clock=null,generation=0,pending=false,refreshAgain=false,flipped=false,connected=false,lastRpc=0,offset=0;
 const t=(en,fa)=>window.kfGetLanguage?.()==="fa"||document.documentElement.lang==="fa"?fa:en;
 const node=(tag,cls,txt)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(txt!=null)x.textContent=txt;return x;};
 const makeButton=(txt,fn)=>{const b=node("button","wc-btn",txt);b.type="button";b.onclick=fn;return b;};
@@ -52,7 +52,7 @@ function paintClock(){
  let w=Number(b.white_time),k=Number(b.black_time);const active=b.status==="active",anchor=Date.parse(b.anchor);
  if(active&&Number.isFinite(anchor)){const elapsed=Math.max(0,(Date.now()+offset-anchor)/1000);if(b.turn==="w")w-=elapsed;else k-=elapsed;}
  topClock.textContent=format(flipped?w:k);bottomClock.textContent=format(flipped?k:w);topClock.classList.toggle("running",active&&b.turn===(flipped?"w":"b"));bottomClock.classList.toggle("running",active&&b.turn===(flipped?"b":"w"));
- if(data?.series_status==="ready"&&data.ready_at){const n=Math.max(0,Math.ceil((Date.parse(data.ready_at)-Date.now()-offset)/1000));caption.textContent=n?t("Next game in ","بازی بعدی تا ")+format(n):t("Waiting for players","در انتظار بازیکنان");}
+ if(data?.series_status==="ready"&&data.ready_at){const n=Math.max(0,Math.ceil((Date.parse(data.ready_at)-Date.now()-offset)/1000));caption.textContent=n?t("Next game in ","بازی بعدی تا ")+format(n):t("Starting next game…","در حال آغاز بازی بعدی…");}
 }
 function paintMeta(){
  if(!data){score.textContent="—";caption.textContent=t("Waiting for championship","در انتظار مسابقه قهرمانی");return;}
@@ -60,12 +60,16 @@ function paintMeta(){
  caption.textContent=data.series_status==="completed"?t("Champion: ","قهرمان: ")+(data.winner?.name||"—"):data.series_status==="tie_pending"?t("Awaiting official review","در انتظار بررسی رسمی"):data.game_number?t("Game ","بازی ")+data.game_number+" / 5":t("Waiting for first game","در انتظار بازی اول");
 }
 async function refresh(force=false){
- if(!root||root.hidden||pending||(!force&&Date.now()-lastRpc<(connected?15000:3000)))return;
+ if(!root||root.hidden)return;
+ if(pending){if(force)refreshAgain=true;return;}
+ const nearBreak=data?.series_status==="ready"&&Date.parse(data.ready_at)-Date.now()-offset<10000;
+ const delay=nearBreak?1000:!position||position.status!=="active"||data?.series_status==="ready"?3000:connected?15000:3000;
+ if(!force&&Date.now()-lastRpc<delay)return;
  pending=true;lastRpc=Date.now();const g=generation,start=Date.now();try{const r=await sb.rpc("kf_wc_watch");if(g!==generation)return;if(r.error)throw r.error;const next=r.data;if(!next){data=null;position=null;paintMeta();paintBoard();return;}const dt=Date.parse(next.server_now);if(Number.isFinite(dt))offset=dt-(start+Date.now())/2;
  const incoming=next.board;data=next;
  if(!incoming||!position||incoming.id!==position.id||Date.parse(incoming.updated_at)>=Date.parse(position.updated_at)){position=incoming;paintBoard();}
  paintMeta();paintClock();connection.textContent=connected?t("LIVE · Broadcast","زنده · Broadcast"):t("Live · fallback","زنده · اتصال جایگزین");
- }catch(e){if(g===generation)connection.textContent=t("Reconnecting…","در حال اتصال مجدد…");}finally{if(g===generation)pending=false;}
+ }catch(e){if(g===generation)connection.textContent=t("Reconnecting…","در حال اتصال مجدد…");}finally{if(g===generation){pending=false;if(refreshAgain){refreshAgain=false;refresh(true);}}}
 }
 function receive(message){
  if(root.hidden)return;const b=message?.payload;if(!b||!b.id||!decode(b.fen))return;
@@ -74,13 +78,13 @@ function receive(message){
  position=b;paintBoard();
 }
 async function open(){
- mount();if(!root.hidden)return;generation++;const g=generation;root.hidden=false;data=null;position=null;pending=false;connected=false;lastRpc=0;flipped=false;paintMeta();paintBoard();connection.textContent=t("Connecting…","در حال اتصال…");refresh(true);
+ mount();if(!root.hidden)return;generation++;const g=generation;root.hidden=false;data=null;position=null;pending=false;refreshAgain=false;connected=false;lastRpc=0;flipped=false;paintMeta();paintBoard();connection.textContent=t("Connecting…","در حال اتصال…");refresh(true);
  poll=setInterval(()=>{if(!document.hidden)refresh()},1000);clock=setInterval(paintClock,150);
  try{const session=await sb.auth.getSession();if(g!==generation)return;const token=session.data?.session?.access_token;if(token)await sb.realtime.setAuth(token);if(g!==generation)return;
  channel=sb.channel("kf-wc-spectator-v1",{config:{private:true}}).on("broadcast",{event:"board"},receive).subscribe(status=>{if(g!==generation)return;connected=status==="SUBSCRIBED";refresh(true);});
  }catch(e){connected=false;}
 }
-function close(){generation++;if(root)root.hidden=true;clearInterval(poll);clearInterval(clock);poll=clock=null;pending=false;connected=false;if(channel){const old=channel;channel=null;sb.removeChannel(old)}}
+function close(){generation++;if(root)root.hidden=true;clearInterval(poll);clearInterval(clock);poll=clock=null;pending=false;refreshAgain=false;connected=false;if(channel){const old=channel;channel=null;sb.removeChannel(old)}}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&root&&!root.hidden)refresh(true)});
 window.kfWcWatchOpen=open;window.kfWcWatchClose=close;
 })();
