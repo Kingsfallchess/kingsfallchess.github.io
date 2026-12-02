@@ -55,6 +55,17 @@ body.game-focus #kfChampionPair{display:none!important}
 .wc-shell{width:min(620px,100%);max-height:90vh;overflow:auto;background:linear-gradient(145deg,#535b65,#343b44);border:1px solid #d5b674;border-radius:14px;padding:16px;color:#f6ead3}
 .wc-head{display:flex;justify-content:space-between;align-items:center;gap:10px}.wc-head h2{margin:0;color:#f4d28c}.wc-round{margin:12px 0}.wc-match{display:flex;gap:10px;justify-content:space-between;align-items:center;padding:10px;border:1px solid #9a8b70;border-radius:8px;margin:5px 0}.wc-match .wc-winner{color:#f4d28c;font-weight:800}.wc-match .wc-score{font-variant-numeric:tabular-nums;white-space:nowrap}.wc-badge{width:34px!important;height:14px!important;object-fit:contain!important;display:inline-block;vertical-align:middle;border:0!important;margin-inline-start:5px}
 #kfWcAdmin{margin:12px 0;padding:12px;background:linear-gradient(145deg,#535b65,#343b44);color:#f6ead3;border:1px solid #d5b674;border-radius:10px}#kfWcAdmin input{color:#f6ead3;background:#454e59;border:1px solid #d5b674;padding:8px;border-radius:6px;max-width:100%}
+#kfWcDialog:has(.wc-bracket-shell){background:#090d16e8;padding:8px}
+.wc-shell.wc-bracket-shell{box-sizing:border-box;width:min(1120px,100%);max-height:92dvh;overflow:hidden;padding:15px 12px;background:linear-gradient(145deg,#191f29,#10151e);border:1px solid #92774a;box-shadow:0 12px 50px #0009}
+.wc-bracket-shell .wc-head h2{font:700 clamp(20px,5vw,30px)/1.2 Georgia,serif;color:#f3d28b}.wc-bracket-shell .wc-head .wc-btn{margin:0;padding:7px 12px;background:#282c35;color:#e8c77d;border:1px solid #8e754a;border-radius:8px}
+.wc-bracket-sub{display:flex;justify-content:space-between;align-items:center;gap:8px;color:#aca99f;font-size:10px;letter-spacing:.5px;padding:12px 0;border-bottom:1px solid #44404a}
+.wc-bracket-viewport{overflow:auto;max-height:calc(92dvh - 124px);overscroll-behavior:contain;touch-action:pan-x pan-y;scrollbar-color:#b5965b #1d222d;padding:8px 0 12px;direction:ltr}
+.wc-bracket-stage{position:relative;display:flex;align-items:stretch;gap:30px;width:max-content;min-width:100%;padding:0 5px 8px;box-sizing:border-box}
+.wc-bracket-round{width:216px;flex:none;position:relative;z-index:1}.wc-bracket-heading{text-align:center;height:52px;box-sizing:border-box;padding:8px 4px;color:#e8c77d;letter-spacing:.8px}.wc-bracket-heading strong,.wc-bracket-heading small{display:block}.wc-bracket-heading strong{font-size:12px}.wc-bracket-heading small{font-size:9px;color:#9da3b0;margin-top:3px}
+.wc-bracket-track{min-height:var(--wc-track-height);display:flex;flex-direction:column;justify-content:space-around;gap:12px;padding:4px 0}.wc-bracket-match{box-sizing:border-box;background:#242c39;border:1px solid #64583f;border-radius:9px;padding:7px 8px;box-shadow:0 4px 12px #0003}.wc-own-match{border-color:#e1c276;box-shadow:0 0 10px #d5b67422}.wc-match-top{display:flex;justify-content:space-between;align-items:center;color:#8f9aac;padding:0 1px 5px;font-size:10px}.wc-match-state{font-size:9px;letter-spacing:.5px;color:#bdc5d1}.wc-state-live{color:#8ce4a6}.wc-state-done{color:#d8b86d}
+.wc-bracket-player{display:flex;align-items:center;gap:7px;min-height:30px;padding:4px;border-radius:5px;color:#e6e9ef}.wc-bracket-player+.wc-bracket-player{border-top:1px solid #ffffff0f}.wc-bracket-avatar,.wc-bracket-empty{width:25px;height:25px;flex:none;object-fit:cover;border-radius:50%;border:1px solid #7d755f;box-sizing:border-box}.wc-bracket-empty{display:grid;place-items:center;color:#9199a5}.wc-bracket-name{flex:1;min-width:0;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wc-bracket-points{font-size:15px;font-variant-numeric:tabular-nums;color:#f4d28c}.wc-bracket-winner{background:#3a3425;color:#ffdfa0;font-weight:700}.wc-bracket-check{color:#e6c478;font-size:11px}.wc-bracket-dq{opacity:.6;text-decoration:line-through}.wc-bracket-play{display:block;width:100%;box-sizing:border-box;margin:5px 0 0;padding:6px;font-size:12px}
+.wc-bracket-pending,.wc-bracket-prize{background:#1d2430;border:1px dashed #7e704f;border-radius:10px;padding:18px 10px;text-align:center;color:#acb2be}.wc-bracket-pending strong,.wc-bracket-pending small,.wc-bracket-prize strong{display:block}.wc-bracket-pending strong{font-size:24px;color:#b49861}.wc-bracket-prize{border-style:solid;border-color:#bc9b60;color:#eac67e}.wc-bracket-prize>img:not(.wc-bracket-avatar){display:block;width:120px;max-width:100%;margin:0 auto 8px}.wc-bracket-prize .wc-bracket-avatar{margin:8px auto 0;width:38px;height:38px}.wc-bracket-lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}.wc-bracket-lines path{stroke:#c5a564;stroke-width:1.6;fill:none;stroke-linejoin:round}
+@media(max-width:500px){.wc-bracket-round{width:198px}.wc-bracket-stage{gap:24px}.wc-bracket-shell .wc-bracket-sub{font-size:9px}}
 .wc-audit-card{border:1px solid #9a8b70;border-radius:8px;padding:10px;margin:8px 0;overflow-wrap:anywhere}.wc-audit-card p{margin:6px 0}.wc-dq{display:block;color:#ffb5ab;font-weight:800;font-size:12px}.wc-audit-wait{color:#efce87;font-size:12px;font-weight:700}
 `;
 document.head.appendChild(style);
@@ -252,10 +263,64 @@ function renderBracket(){const e=event();dialog.replaceChildren();const shell=el
  if(e.eligible){const register=button(e.registered?tr("Cancel registration","لغو ثبت‌نام"):tr("Register","ثبت‌نام"),async()=>{await rpc("kf_wc_register",{p_join:!e.registered});await refresh(true)},registrationRemaining(e)===0);register.classList.add("wc-register-button");details.append(register)}
  else details.append(el("p","",userId()?tr("Your account is not eligible for this event.","حساب شما شرایط ثبت‌نام در این تورنمنت را ندارد."):tr("Sign in to check your eligibility.","برای بررسی شرایط ثبت‌نام وارد حساب شوید.")));
  shell.append(details);return;
- }const rounds=new Map();for(const s of e.series||[]){const key=s.stage==="title"?"Final · Best of 5":"Round "+s.round+" · Best of 3";if(!rounds.has(key))rounds.set(key,[]);rounds.get(key).push(s)}
- for(const [label,series] of rounds){const section=el("div","wc-round");section.append(el("h3","",label));for(const s of series){const row=el("div","wc-match"),names=el("div");const a=el("div",s.winner===s.a?.id?"wc-winner":"",s.a?.name||"—"),b=el("div",s.winner===s.b?.id?"wc-winner":"",s.b?.name||"BYE");names.append(a,b);if(s.disqualified_player){const target=s.disqualified_player===s.a?.id?a:b;target.append(el("small","wc-dq",tr("Disqualified · cheating","محروم از کل سری · تقلب")));}row.append(names,el("strong","wc-score",score(s,s.a?.id)+" – "+score(s,s.b?.id)));if(s.awaiting_audit||s.status==="tie_pending"){row.append(el("small","wc-audit-wait",tr("Finalizing result","در حال ثبت نتیجه")));}else if(s.b&&[s.a?.id,s.b?.id].includes(userId())&&(s.stage==="title"?s.status==="active":["ready","active"].includes(s.status))){row.append(button(tr("Play","بازی"),async()=>{const gid=await rpc("kf_wc_join_series",{p_series:s.id});dialog.hidden=true;currentGameIsRoulette=false;if(s.stage==="title")await kfEnterTitleGame(gid);else await loadOnlineGame(gid,false)}))}else row.append(el("small","",s.status));section.append(row)}shell.append(section)}
- if(!rounds.size)shell.append(el("p","",tr("Awaiting tournament start","در انتظار آغاز تورنمنت")));
+ }
+ renderKnockout(shell,e);
 }
+function renderKnockout(shell,e){
+ const series=(e.series||[]).filter(s=>s.stage==="contender").sort((a,b)=>a.round-b.round||a.match-b.match);
+ const title=(e.series||[]).find(s=>s.stage==="title");
+ if(!series.length&&!title){shell.append(el("p","",tr("Awaiting tournament start","در انتظار آغاز تورنمنت")));return;}
+ shell.classList.add("wc-bracket-shell");
+ const subtitle=el("div","wc-bracket-sub");subtitle.append(el("span","",tr("KNOCKOUT · BEST OF 3","حذفی · بهترین از سه بازی")),el("span","",tr("Swipe to explore rounds →","برای دیدن دورها به طرفین بکشید")));shell.append(subtitle);
+ const viewport=el("div","wc-bracket-viewport"),stage=el("div","wc-bracket-stage");viewport.append(stage);shell.append(viewport);
+ const groups=new Map();
+ for(const m of series){if(!groups.has(m.round))groups.set(m.round,[]);groups.get(m.round).push(m);}
+ const first=groups.get(1)||[], entrants=first.reduce((n,m)=>n+(m.a?1:0)+(m.b?1:0),0);
+ let count=entrants, total=0;while(count>1&&total<10){count=Math.ceil(count/2);total++;}
+ total=Math.max(total,...groups.keys(),0);
+ const maxCards=Math.max(1,...Array.from(groups.values(),v=>v.length));
+ stage.style.setProperty("--wc-track-height",Math.max(240,maxCards*142)+"px");
+ const map=new Map();
+ const makeColumn=(label,sub)=>{const col=el("section","wc-bracket-round"),heading=el("header","wc-bracket-heading"),track=el("div","wc-bracket-track");heading.append(el("strong","",label),el("small","",sub));col.append(heading,track);stage.append(col);return track;};
+ function matchCard(m){
+  const card=el("article","wc-bracket-match"+([m.a?.id,m.b?.id].includes(userId())&&userId()?" wc-own-match":""));
+  const top=el("div","wc-match-top");let status=m.status==="completed"?tr(m.b?"FINISHED":"BYE · ADVANCED",m.b?"پایان‌یافته":"صعود بدون بازی"):m.awaiting_audit||m.status==="tie_pending"?tr("REVIEW","در حال بررسی"):m.status==="active"?tr("LIVE","زنده"):m.status==="ready"?tr("READY","آماده"):tr("WAITING","در انتظار");
+  top.append(el("small","","#"+m.match),el("small","wc-match-state"+(m.status==="active"?" wc-state-live":m.status==="completed"?" wc-state-done":""),status));card.append(top);
+  for(const p of [m.a,m.b]){
+   const winner=!!p&&m.winner===p.id, row=el("div","wc-bracket-player"+(winner?" wc-bracket-winner":"")+(p&&m.disqualified_player===p.id?" wc-bracket-dq":""));
+   if(p)row.append(image(safeAvatar(p),"wc-bracket-avatar",""));else row.append(el("span","wc-bracket-empty","—"));
+   const name=el("span","wc-bracket-name",p?.name||"BYE");name.title=p?.name||"BYE";row.append(name,el("strong","wc-bracket-points",p?String(score(m,p.id)):"—"));if(winner)row.append(el("span","wc-bracket-check","✓"));card.append(row);
+  }
+  if(m.disqualified_player)card.append(el("small","wc-dq",tr("Disqualified · cheating","محرومیت به دلیل تقلب")));
+  if(m.b&&[m.a?.id,m.b?.id].includes(userId())&&!m.awaiting_audit&&(m.stage==="title"?m.status==="active":["ready","active"].includes(m.status))){
+   const play=button(tr("Play match","ورود به بازی"),async()=>{const gid=await rpc("kf_wc_join_series",{p_series:m.id});dialog.hidden=true;currentGameIsRoulette=false;if(m.stage==="title")await kfEnterTitleGame(gid);else await loadOnlineGame(gid,false)});play.classList.add("wc-bracket-play");card.append(play);
+  }
+  map.set(m.id,{m,card});return card;
+ }
+ for(let r=1;r<=total;r++){
+  const label=r===total?tr("CONTENDERS FINAL","فینال مدعیان"):r===total-1?tr("SEMIFINAL","نیمه‌نهایی"):tr("ROUND "+r,"دور "+r);
+  const matches=groups.get(r)||[],track=makeColumn(label,tr("BEST OF 3","بهترین از سه بازی"));
+  if(matches.length)for(const m of matches)track.append(matchCard(m));else{const pending=el("div","wc-bracket-pending");pending.append(el("strong","","◇"),el("small","",tr("Pairings pending","در انتظار مشخص شدن حریفان")));track.append(pending);}
+ }
+ const winnerTrack=makeColumn(tr("CHALLENGER","مدعی کمربند"),tr("TITLE SHOT","فرصت مبارزه برای کمربند"));
+ const trophy=el("div","wc-bracket-prize");trophy.append(image(belt,"",""),el("strong","",e.challenger?.name||tr("To be decided","هنوز مشخص نشده")));if(e.challenger)trophy.append(image(safeAvatar(e.challenger),"wc-bracket-avatar",""));winnerTrack.append(trophy);
+ if(title){const track=makeColumn(tr("WORLD TITLE","قهرمانی جهان"),tr("BEST OF 5","بهترین از پنج بازی"));track.append(matchCard(title));}
+ const lines=document.createElementNS("http://www.w3.org/2000/svg","svg");lines.setAttribute("class","wc-bracket-lines");lines.setAttribute("aria-hidden","true");stage.prepend(lines);
+ function drawLinks(){
+  if(!stage.isConnected)return;lines.replaceChildren();const base=stage.getBoundingClientRect();lines.setAttribute("viewBox","0 0 "+stage.offsetWidth+" "+stage.offsetHeight);
+  for(const {m,card} of map.values()){
+   if(m.stage!=="contender"||!m.winner)continue;
+   const dest=[...map.values()].find(x=>x.m.stage==="contender"&&x.m.round===m.round+1&&[x.m.a?.id,x.m.b?.id].includes(m.winner));
+   const target=dest?.card||(m.round===total&&e.challenger?.id===m.winner?trophy:null);if(!target)continue;
+   const x=card.getBoundingClientRect(),y=target.getBoundingClientRect(),x1=x.right-base.left,x2=y.left-base.left,y1=x.top+x.height/2-base.top,y2=y.top+y.height/2-base.top,mid=(x1+x2)/2;
+   const p=document.createElementNS("http://www.w3.org/2000/svg","path");p.setAttribute("d","M "+x1+" "+y1+" H "+mid+" V "+y2+" H "+x2);lines.append(p);
+  }
+ }
+ requestAnimationFrame(drawLinks);
+ const previous=dialog.dataset.bracketScroll;if(previous){try{const pos=JSON.parse(previous);viewport.scrollLeft=pos[0];viewport.scrollTop=pos[1];}catch{}}
+ viewport.addEventListener("scroll",()=>{dialog.dataset.bracketScroll=JSON.stringify([viewport.scrollLeft,viewport.scrollTop]);},{passive:true});
+}
+
 async function loadAudits(){
  if(!owner()||auditLoading)return;
  const uid=userId();auditLoading=true;auditLast=Date.now();auditError='';
