@@ -156,7 +156,7 @@ begin
  update kf_wc.cycles set status='live' where id=c.id;
 end $$;
 
--- Only an assigned player may create/recover the next board. The private
+-- Internal scheduler or authenticated participant wrapper uses this function. The private
 -- mapping and cycle/series locks make retries safe. No client sets a result.
 create function kf_wc.create_or_recover_game(p_series uuid) returns uuid
 language plpgsql security definer set search_path='' as $$
@@ -195,7 +195,7 @@ end $$;
 
 -- Participants may recover their own games; only the private scheduler starts title boards.
 create function public.kf_wc_join_series(p_series uuid) returns uuid
-language plpgsql security definer set search_path='' as $
+language plpgsql security definer set search_path='' as $$
 declare s kf_wc.series%rowtype;
 begin
  if auth.uid() is null then raise exception 'Sign in required'; end if;
@@ -203,7 +203,7 @@ begin
  if not found then raise exception 'Series not accessible'; end if;
  if s.stage='title' and s.status<>'active' then raise exception 'Waiting for server start'; end if;
  return kf_wc.create_or_recover_game(p_series);
-end $;
+end $$;
 
 -- Server scheduler entry point; no public access.
 create function public.kf_wc_tick() returns void
@@ -219,7 +219,7 @@ begin
  select s.id into sid from kf_wc.series s join kf_wc.cycles c on c.id=s.cycle_id
  where c.status='live' and s.stage='title' and s.status='ready' and s.ready_at<=now() limit 1;
  if sid is not null then perform kf_wc.create_or_recover_game(sid); end if;
-end $;
+end $$;
 revoke all on all functions in schema kf_wc from public,anon,authenticated;
 revoke all on function public.kf_wc_join_series(uuid),public.kf_wc_tick() from public,anon,authenticated;
 grant execute on function public.kf_wc_join_series(uuid) to authenticated;
