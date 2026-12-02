@@ -16,6 +16,7 @@
     "Exit Guest": "خروج از مهمان",
     "Guest": "مهمان",
     "Get VIP": "دریافت VIP",
+    "Themes": "تم‌ها",
     "WELCOME TO KINGSFALL": "به کینگزفال خوش آمدید",
     "Create your account": "ساخت حساب کاربری",
     "Create account": "ساخت حساب",
