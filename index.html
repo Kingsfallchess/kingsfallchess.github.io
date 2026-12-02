@@ -2302,6 +2302,7 @@ body.kf-wc-title #gfsTopHumil,body.kf-wc-title #gfsBotHumil{display:none!importa
     <p id="tokenShopMessage">Please turn off your VPN.</p>
     <p id="tokenShopExplanation">Your connection region will be used to select the appropriate currency and payment method.</p>
     <button class="btn gold" id="tokenShopContinue" type="button" style="width:100%;margin-bottom:10px">Continue</button>
+    <div id="tokenShopPackages" hidden style="margin:0 0 16px"></div>
     <form method="dialog"><button class="btn" id="tokenShopClose" type="submit">Close</button></form>
   </div>
 </dialog>
@@ -2313,20 +2314,58 @@ body.kf-wc-title #gfsTopHumil,body.kf-wc-title #gfsBotHumil{display:none!importa
   const explanation=document.getElementById("tokenShopExplanation");
   const next=document.getElementById("tokenShopContinue");
   const close=document.getElementById("tokenShopClose");
+  const packages=document.getElementById("tokenShopPackages");
+  let request=0;
+  shop.addEventListener("close",()=>{request++;});
   function local(en,fa){return (window.kfGetLanguage?.()==="fa"||document.documentElement.lang==="fa")?fa:en;}
   document.getElementById("buyTokensBtn").addEventListener("click",function(){
     if(shop.open)return;
     title.textContent=local("Buy Tokens","خرید توکن");
     message.textContent=local("Please turn off your VPN.","لطفاً وی‌پی‌ان خود را خاموش کنید.");
     explanation.textContent=local("Your connection region will be used to select the appropriate currency and payment method.","منطقه اتصال شما برای تعیین واحد پول و روش پرداخت مناسب استفاده خواهد شد.");
-    explanation.hidden=false;next.hidden=false;
+    request++;packages.hidden=true;packages.replaceChildren();
+    explanation.hidden=false;next.hidden=false;next.disabled=false;
     next.textContent=local("Continue","ادامه");
     close.textContent=local("Close","بستن");
     shop.showModal();
   });
-  next.addEventListener("click",function(){
-    message.textContent=local("Token purchases are coming soon. Payments are not available yet.","خرید توکن به‌زودی فعال می‌شود. در حال حاضر امکان پرداخت وجود ندارد.");
-    explanation.hidden=true;next.hidden=true;
+  next.addEventListener("click",async function(){
+    const seq=++request;
+    next.disabled=true;explanation.hidden=true;packages.hidden=true;
+    message.textContent=local("Checking your connection region…","در حال بررسی منطقه اتصال شما…");
+    try{
+      if(!window.sb)throw Error("Client not ready");
+      const result=await window.sb.rpc("kf_token_shop_catalog");
+      if(seq!==request||!shop.open)return;
+      if(result.error)throw result.error;
+      const data=result.data;
+      if(!data||!["IR","INTL"].includes(data.region)){
+        message.textContent=local("Could not determine your connection region. Turn off your VPN and try again.","منطقه اتصال مشخص نشد. وی‌پی‌ان را خاموش کنید و دوباره تلاش کنید.");
+        next.textContent=local("Retry","تلاش مجدد");return;
+      }
+      const iran=data.region==="IR";
+      if(data.currency!==(iran?"TOMAN":"USD")||!Array.isArray(data.packages))throw Error("Invalid catalog");
+      packages.replaceChildren();
+      for(const row of data.packages){
+        if(![20,50].includes(row.tokens))continue;
+        const card=document.createElement("div");
+        card.style.cssText="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px;margin:8px 0;border:1px solid var(--gold);border-radius:12px;text-align:start";
+        const label=document.createElement("strong");
+        label.textContent=row.tokens+" "+local("Tokens","توکن");
+        const price=document.createElement("strong");
+        price.style.color="var(--gold)";
+        const amount=Number(row.amount);
+        price.textContent=row.amount==null||!Number.isFinite(amount)||amount<=0?local("Unavailable","ناموجود"):iran?amount.toLocaleString("en-US")+" "+local("Toman","تومان"):"$"+amount.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+        card.append(label,price);packages.append(card);
+      }
+      packages.hidden=false;next.hidden=true;
+      message.textContent=iran?local("Iran · Toman","ایران · تومان"):local("International · USD","بین‌المللی · دلار");
+      explanation.textContent=local("Payments are not available yet.","در حال حاضر امکان پرداخت وجود ندارد.");explanation.hidden=false;
+    }catch(error){
+      if(seq!==request||!shop.open)return;
+      message.textContent=local("Could not load token prices. Please retry.","دریافت قیمت توکن‌ها ممکن نشد. دوباره تلاش کنید.");
+      next.textContent=local("Retry","تلاش مجدد");
+    }finally{if(seq===request)next.disabled=false;}
   });
 })();
 </script>
