@@ -133,9 +133,30 @@ public class MainActivity extends Activity {
                 if (url.startsWith(URL)) { hideOffline(); dismissStartupSplash(); if (!url.startsWith(URL + "__apk/")) addOfflineLinks(); }
             }
         });
-        if (savedInstanceState == null || web.restoreState(savedInstanceState) == null) {
-            web.loadUrl(hasNetwork() ? URL : OFFLINE_GAME);
+        boolean upgraded = refreshWebCacheForUpgrade();
+        if (upgraded || savedInstanceState == null || web.restoreState(savedInstanceState) == null) {
+            if (hasNetwork()) loadLiveSite(); else web.loadUrl(OFFLINE_GAME);
         }
+    }
+
+    // Invalidate only HTTP cache on app upgrades. Cookies, local storage, music
+    // preferences and the bundled offline/opening assets remain untouched.
+    private boolean refreshWebCacheForUpgrade() {
+        final int version;
+        try {
+            version = getPackageManager().getPackageInfo(getPackageName(), 0).versionCode;
+        } catch (android.content.pm.PackageManager.NameNotFoundException e) {
+            return false;
+        }
+        android.content.SharedPreferences prefs = getSharedPreferences("kf_web_cache", MODE_PRIVATE);
+        if (prefs.getInt("version", 0) == version) return false;
+        web.clearCache(true);
+        prefs.edit().putInt("version", version).apply();
+        return true;
+    }
+
+    private void loadLiveSite() {
+        web.loadUrl(URL, java.util.Collections.singletonMap("Cache-Control", "no-cache"));
     }
 
     private boolean hasNetwork() {
@@ -221,7 +242,7 @@ public class MainActivity extends Activity {
         layout.addView(message);
         Button retry = new Button(this);
         retry.setText("Retry");
-        retry.setOnClickListener(v -> { hideOffline(); web.loadUrl(URL); });
+        retry.setOnClickListener(v -> { hideOffline(); loadLiveSite(); });
         layout.addView(retry);
         offline = layout;
         root.addView(layout, new FrameLayout.LayoutParams(-1, -1));
