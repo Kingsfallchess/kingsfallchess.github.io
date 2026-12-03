@@ -115,7 +115,7 @@ let leagueModule;
 function loadLeagueModule(){
   if(leagueModule) return;
   leagueModule=document.createElement("script");
-  leagueModule.src="assets/league.js?v=slots-20261203";
+  leagueModule.src="assets/league.js?v=phone-time-20261203";
   leagueModule.onerror=()=>{leagueModule.remove();leagueModule=null;};
   document.head.appendChild(leagueModule);
 }
