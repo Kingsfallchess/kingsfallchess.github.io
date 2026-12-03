@@ -692,30 +692,57 @@
     if(!opts.length || !(sc.peers||[]).length){
       const empty=document.createElement('p');empty.textContent=label('No eligible time or opponent remains today.','زمان یا حریف واجد شرایط دیگری برای امروز باقی نمانده است.');card.append(empty);
     }else{
-      const slots=document.createElement('div');
-      slots.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:7px;max-height:210px;overflow:auto;';
-      const picked=new Set(opts.filter(t=>!championshipBlocked(group,t,t+step)&&(sc.windows||[]).some(w=>Date.parse(w.start)<=t && Date.parse(w.end)>=t+step)));
-      for(const t of opts){
-        const lab=document.createElement('label');lab.style.cssText='display:flex;gap:6px;align-items:center;padding:8px;border:1px solid #a07a4c;border-radius:8px;font-size:12px;';
-        lab.dataset.slotStart=String(t);
-        const input=document.createElement('input');input.type='checkbox';input.checked=picked.has(t);input.onchange=()=>{if(championshipBlocked(group,t,t+step)||Date.now()+lead>t||Date.now()>=Date.parse(sc.closes)){input.checked=false;picked.delete(t);pruneExpired();return;}if(input.checked)picked.add(t);else picked.delete(t);};
-        const txt=document.createElement('span');txt.textContent=fmt.format(new Date(t));
-        if((sc.peers||[]).some(p=>(p.windows||[]).some(w=>Date.parse(w.start)<=t && Date.parse(w.end)>=t+step))) lab.style.background='#23563c';
-        if(championshipBlocked(group,t,t+step)){
-          input.disabled=true;input.checked=false;lab.style.background='#505761';lab.style.color='#c4c7cc';lab.style.borderColor='#777e88';lab.style.cursor='not-allowed';
-          txt.append(' · '+label('Reserved','رزرو فینال'));lab.title=label('World Championship reserved time','زمان رزروشده فینال کمربند');
-        }
-        lab.append(input,txt);slots.append(lab);
+      const picker=document.createElement('div');picker.className='kf-time-window';
+      const daySelect=document.createElement('select');daySelect.className='kf-league-day-select';daySelect.setAttribute('aria-label',label('Choose date','انتخاب تاریخ'));
+      const slots=document.createElement('div');slots.className='kf-league-slot-grid';slots.dir='ltr';
+      const locale=leagueHourLocale();
+      const clockFmt=new Intl.DateTimeFormat(locale,{hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+      const dayFmt=new Intl.DateTimeFormat(locale,{weekday:'long',day:'numeric',month:'short'});
+      const covers=(windows,t)=>Array.isArray(windows)&&windows.some(w=>Date.parse(w.start)<=t&&Date.parse(w.end)>=t+step);
+      const picked=new Set(opts.filter(t=>!championshipBlocked(group,t,t+step)&&covers(sc.windows,t)));
+      const days=new Map();
+      for(const t of opts){const day=new Date(t).toDateString();if(!days.has(day))days.set(day,[]);days.get(day).push(t);}
+      for(const [day,times] of days){const option=document.createElement('option');option.value=day;option.textContent=dayFmt.format(times[0]);daySelect.append(option);}
+      const legend=document.createElement('div');legend.className='kf-league-slot-legend';
+      for(const [cls,en,fa] of [['mine','You selected','انتخاب شما'],['theirs','Opponent selected','انتخاب حریف'],['both','Both selected','انتخاب مشترک'],['reserved','Championship reserved','رزرو فینال']]){
+        if(cls==='reserved'&&!opts.some(t=>championshipBlocked(group,t,t+step)))continue;
+        const item=document.createElement('span'),swatch=document.createElement('i');swatch.className=cls;item.append(swatch,document.createTextNode(label(en,fa)));legend.append(item);
       }
-      card.append(slots);
+      const count=document.createElement('p');count.className='kf-league-time-note kf-league-slot-count';count.setAttribute('role','status');
+      function updateCount(){count.textContent=label('Selected half-hour slots: ','تعداد بازه‌های نیم‌ساعته انتخاب‌شده: ')+picked.size.toLocaleString(locale);}
+      function paintSlot(btn,t){
+        const blocked=championshipBlocked(group,t,t+step),mine=picked.has(t),theirs=(sc.peers||[]).some(p=>covers(p.windows,t));
+        btn.classList.toggle('mine',mine&&!theirs&&!blocked);btn.classList.toggle('theirs',!mine&&theirs&&!blocked);btn.classList.toggle('both',mine&&theirs&&!blocked);btn.classList.toggle('reserved',blocked);
+        btn.disabled=blocked;btn.setAttribute('aria-pressed',String(mine));
+        const state=blocked?label('Championship reserved','رزرو فینال'):mine&&theirs?label('Both selected','انتخاب مشترک'):mine?label('You selected','انتخاب شما'):theirs?label('Opponent selected','انتخاب حریف'):label('Not selected','انتخاب نشده');
+        btn.title=state;btn.setAttribute('aria-label',clockFmt.format(t)+' · '+state);
+      }
+      function drawSlots(){
+        slots.replaceChildren();
+        for(const t of days.get(daySelect.value)||[]){
+          if(t<Date.now()+lead)continue;
+          const btn=document.createElement('button');btn.type='button';btn.className='kf-league-slot';btn.dataset.slotStart=String(t);btn.textContent=clockFmt.format(t);
+          paintSlot(btn,t);
+          btn.onclick=()=>{if(Date.now()+lead>t||Date.now()>=Date.parse(sc.closes)||championshipBlocked(group,t,t+step)){pruneExpired();return;}if(picked.has(t))picked.delete(t);else picked.add(t);paintSlot(btn,t);updateCount();};
+          slots.append(btn);
+        }
+        updateCount();
+      }
+      daySelect.onchange=drawSlots;
+      const timeNote=document.createElement('p');timeNote.className='kf-league-time-note';timeNote.textContent=label('Times are shown according to your phone’s time settings · 30-minute increments.','ساعت‌ها بر اساس ساعت گوشی خودتان نمایش داده می‌شوند · بازه‌های ۳۰ دقیقه‌ای.');
+      picker.append(daySelect,slots,legend,count);card.append(timeNote,picker);drawSlots();
       const save=document.createElement('button');save.type='button';save.className='kf-league-save';save.textContent=label('Save second chance hours','ثبت ساعت شانس مجدد');
       const status=document.createElement('p');status.className='kf-league-save-status';status.setAttribute('role','status');
       function pruneExpired(){
         const now=Date.now();
         if(!card.isConnected){clearInterval(expiryTimer);if(secondChanceExpiryTimer===expiryTimer)secondChanceExpiryTimer=null;return false;}
         if(now>=Date.parse(sc.closes)){picked.clear();card.remove();clearInterval(expiryTimer);if(secondChanceExpiryTimer===expiryTimer)secondChanceExpiryTimer=null;return false;}
-        for(const lab of slots.querySelectorAll('[data-slot-start]')){const t=Number(lab.dataset.slotStart);if(t<now+lead){picked.delete(t);lab.remove();}}
-        if(!slots.querySelector('[data-slot-start]')){save.disabled=true;if(!slots.textContent)slots.textContent=label('No eligible time remains today.','زمان مجاز دیگری برای امروز باقی نمانده است.');return false;}
+        for(const t of picked){if(t<now+lead||championshipBlocked(group,t,t+step))picked.delete(t);}
+        for(const btn of slots.querySelectorAll('[data-slot-start]')){const t=Number(btn.dataset.slotStart);if(t<now+lead)btn.remove();else paintSlot(btn,t);}
+        for(const option of [...daySelect.options]){if(!(days.get(option.value)||[]).some(t=>t>=now+lead&&!championshipBlocked(group,t,t+step)))option.disabled=true;}
+        if(!opts.some(t=>t>=now+lead&&!championshipBlocked(group,t,t+step))){save.disabled=true;slots.textContent=label('No eligible time remains today.','زمان مجاز دیگری برای امروز باقی نمانده است.');updateCount();return false;}
+        if(daySelect.selectedOptions[0]?.disabled){const next=[...daySelect.options].find(o=>!o.disabled);if(next){daySelect.value=next.value;drawSlots();}}
+        updateCount();
         return true;
       }
       const expiryTimer=setInterval(pruneExpired,1000);secondChanceExpiryTimer=expiryTimer;
