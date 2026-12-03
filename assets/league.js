@@ -913,11 +913,7 @@
       return card;
     }
 
-    const initialStyle = group.style || {};
     let chosenMode = ['classic', 'roulette', 'bloodblade'].includes(group.mode) ? group.mode : 'classic';
-    let chosenBoard = vipBoardThemes.some(t => t.id === initialStyle.board) ? initialStyle.board : 'default';
-    let chosenPieces = vipPieceStyles.some(t => t.id === initialStyle.pieces) ? initialStyle.pieces : 'classic';
-    let chosenColor = vipPieceColors.some(t => t.id === initialStyle.color) ? initialStyle.color : 'standard';
 
     const timeCard = makeCard(1, 'Please select the times when you can play', 'لطفاً ساعت‌هایی را که می‌توانید بازی کنید تعیین کنید.', 'Tap the half-hour slots when you can play', 'بازه‌های نیم‌ساعته مناسب خود را لمس کنید');
     const modeCard = makeCard(2, 'Game mode', 'نوع بازی', 'Choose the game played when you host', 'نوع بازی در زمان میزبانی شما');
@@ -948,94 +944,6 @@
       });
     }
     drawModes();
-
-    const boardCard = makeCard(3, 'Choose a board', 'انتخاب تخته', 'Tap a miniature board to select it', 'روی تصویر کوچک تخته بزن');
-    const boardGrid = document.createElement('div');
-    boardGrid.className = 'kf-league-board-grid';
-    boardCard.append(boardGrid);
-    function drawBoards() {
-      boardGrid.replaceChildren();
-      vipBoardThemes.forEach(item => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'kf-league-option kf-league-board-option';
-        btn.setAttribute('aria-pressed', String(chosenBoard === item.id));
-        btn.setAttribute('aria-label', item.name);
-        const preview = document.createElement('span');
-        preview.className = 'kf-league-mini-board';
-        preview.style.setProperty('--league-light', item.light);
-        preview.style.setProperty('--league-dark', item.dark);
-        [[0,0,'♜',true],[3,0,'♞',true],[1,3,'♙',false],[2,3,'♔',false]].forEach(([x,y,glyph,dark]) => {
-          const piece = document.createElement('span');
-          piece.className = 'kf-league-mini-piece ' + (dark ? 'dark' : 'light');
-          piece.textContent = glyph;
-          piece.style.left = (12.5 + x * 25) + '%';
-          piece.style.top = (12.5 + y * 25) + '%';
-          preview.append(piece);
-        });
-        const title = document.createElement('span');
-        title.className = 'kf-league-board-name';
-        title.textContent = item.name;
-        btn.append(preview, title);
-        btn.onclick = () => { chosenBoard = item.id; drawBoards(); };
-        boardGrid.append(btn);
-      });
-    }
-    drawBoards();
-
-    const pieceCard = makeCard(4, 'Piece design', 'شکل مهره‌ها', 'Preview the actual piece set', 'پیش‌نمایش ظاهر واقعی مهره‌ها');
-    const pieceGrid = document.createElement('div');
-    pieceGrid.className = 'kf-league-style-grid';
-    pieceCard.append(pieceGrid);
-    function drawPieces() {
-      pieceGrid.replaceChildren();
-      vipPieceStyles.forEach(item => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'kf-league-option kf-league-style-option';
-        btn.setAttribute('aria-pressed', String(chosenPieces === item.id));
-        const preview = document.createElement('span');
-        preview.className = 'kf-league-piece-preview';
-        try {
-          preview.innerHTML = svg({color:'w',type:'n'}, item.id, chosenColor) +
-            svg({color:'b',type:'k'}, item.id, chosenColor);
-        } catch (e) { preview.textContent = '♘  ♚'; }
-        const title = document.createElement('strong');
-        title.textContent = item.name;
-        btn.append(preview, title);
-        btn.onclick = () => { chosenPieces = item.id; drawPieces(); };
-        pieceGrid.append(btn);
-      });
-    }
-    drawPieces();
-
-    const colorCard = makeCard(5, 'Piece colors', 'رنگ مهره‌ها', 'Select a matching palette', 'ترکیب رنگ دلخواه را انتخاب کن');
-    const colorGrid = document.createElement('div');
-    colorGrid.className = 'kf-league-color-grid';
-    colorCard.append(colorGrid);
-    vipPieceColors.forEach(item => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'kf-league-option kf-league-color-option';
-      const swatch = document.createElement('span');
-      swatch.className = 'kf-league-color-swatch';
-      for (const shade of [item.white, item.black]) {
-        const dot = document.createElement('i');
-        dot.style.background = shade;
-        swatch.append(dot);
-      }
-      const title = document.createElement('span');
-      title.className = 'kf-league-color-name';
-      title.textContent = item.name;
-      btn.append(swatch, title);
-      btn.setAttribute('aria-pressed', String(chosenColor === item.id));
-      btn.onclick = () => {
-        chosenColor = item.id;
-        colorGrid.querySelectorAll('button').forEach(node => node.setAttribute('aria-pressed', String(node === btn)));
-        drawPieces();
-      };
-      colorGrid.append(btn);
-    });
 
     const note = document.createElement('p');
     note.className = 'kf-league-time-note';
@@ -1150,7 +1058,7 @@
     const save = document.createElement('button');
     save.type = 'button';
     save.className = 'kf-league-save';
-    save.textContent = label('Save game settings and playing times','ذخیرهٔ مشخصات بازی و ساعت‌ها');
+    save.textContent = label('Save game mode and playing times','ذخیرهٔ نوع بازی و ساعت‌ها');
     const status = document.createElement('p');
     status.className = 'kf-league-save-status';
     status.setAttribute('role','status');
@@ -1165,7 +1073,7 @@
           cutoff:group.deadline,
           windows,
           mode:chosenMode,
-          style:{board:chosenBoard,pieces:chosenPieces,color:chosenColor}
+          style:{}
         });
         if (result.error) throw result.error;
         status.textContent = label('Settings saved successfully.','تنظیمات با موفقیت ذخیره شد.');
@@ -1324,12 +1232,6 @@
     }
     button.hidden = button.disabled = false;
   }
-  new MutationObserver(()=>{
-    if(window.kfLeagueStyledGame && !document.body.classList.contains('game-focus')){
-      window.kfLeagueStyledGame=null;
-      vipApplyAppearance(vipSelectedBoard,vipSelectedPiece,vipSelectedColor);
-    }
-  }).observe(document.body,{attributes:true,attributeFilter:['class']});
   let wake, busy=false, tracking=null;
   async function monitorLeague() {
     clearTimeout(wake);
@@ -1355,11 +1257,6 @@
         showPage('home');
         currentGameIsRoulette=match.mode==='roulette';
         await loadOnlineGame(match.id,true);
-      }
-      if(onlineGameId===match.id && match.state==='playing' && window.kfLeagueStyledGame!==match.id) {
-        const style=match.style;
-        vipApplyAppearance(style.board||'default',style.pieces||'classic',style.color||'standard');
-        window.kfLeagueStyledGame=match.id;
       }
     } finally {
       busy=false;
