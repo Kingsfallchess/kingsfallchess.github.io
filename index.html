@@ -2827,6 +2827,89 @@ async function startKingsfall(){
   window.Chess = KingsfallChess;
   const kingsfallChunks = ["assets/core-start.js","assets/vip.js?v=league-second-chance-20261203","assets/core-game.js?v=ai-guest-20261203","assets/analysis.js?v=c4a3fd5","assets/core-final.js?v=wallet-header-20261202","assets/chat.js","assets/i18n.js?v=wallet-header-20261202"];
   for(const source of kingsfallChunks) await loadScript(source);
+  // Quick Play AI practice only: use a dedicated local Stockfish worker.
+  // Its suggestions are accepted only for the authenticated human's own
+  // unranked bot session, exact server FEN, and legal bot turn.
+  (function installQuickPlayStockfish(){
+    let session=null;
+    function snapshot(){
+      const g=window.onlineGame, u=window.currentUser;
+      if(!g || !u || !window.sb || !g.is_bot_game || g.status!=="active" ||
+         g.id!==window.onlineGameId || g.is_tournament || g.is_championship ||
+         g.is_roulette || g.is_bloodblade ||
+         (u.id!==g.white_id && u.id!==g.black_id)) return null;
+      return {g,u,botTurn:g.turn==="w"?g.white_id!==u.id:g.turn==="b"?g.black_id!==u.id:false};
+    }
+    function dispose(){
+      const old=session; session=null;
+      if(old){clearTimeout(old.timeout);try{old.worker?.terminate();}catch(e){}}
+    }
+    function current(s){const x=snapshot();return session===s && x && x.g.id===s.id && x.u.id===s.uid?x:null;}
+    function send(s,command){if(session===s && s.worker)s.worker.postMessage(command);}
+    function fail(s){if(session!==s)return;clearTimeout(s.timeout);try{s.worker?.terminate();}catch(e){}s.worker=null;s.ready=false;s.job=null;s.retryAt=Date.now()+10000;}
+    function boot(s){
+      try{
+        const worker=new Worker("engine/stockfish-19-lite-single.js?v=19.0.1");
+        s.worker=worker;s.ready=false;
+        worker.onerror=function(e){if(e.preventDefault)e.preventDefault();if(s.worker===worker)fail(s);};
+        worker.onmessage=function(e){
+          if(session!==s||s.worker!==worker)return;
+          for(const line of String(e.data||"").split(/\r?\n/)){
+            if(line.trim()==="uciok"){
+              send(s,"setoption name Threads value 1");
+              send(s,"setoption name Hash value 16");
+              send(s,"setoption name UCI_LimitStrength value false");
+              send(s,"isready");
+            }else if(line.trim()==="readyok"){
+              clearTimeout(s.timeout);s.ready=true;
+            }else if(line.startsWith("bestmove ")){
+              clearTimeout(s.timeout);
+              const j=s.job;s.job=null;
+              const move=line.trim().split(/\s+/)[1], x=current(s);
+              if(!j||!x||!x.botTurn||x.g.fen!==j.fen||!/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(move))continue;
+              s.offered=j.fen;
+              window.sb.rpc("kf_bot_stockfish_offer",{p_game_id:s.id,p_fen:j.fen,p_move:move}).then(function(r){
+                if(session!==s)return;
+                if(r.error){s.offered=null;s.retryAt=Date.now()+1200;}
+              }).catch(function(){if(session===s){s.offered=null;s.retryAt=Date.now()+1200;}});
+            }
+          }
+        };
+        s.timeout=setTimeout(()=>fail(s),30000);
+        send(s,"uci");
+      }catch(e){fail(s);}
+    }
+    function tick(){
+      const x=snapshot();
+      if(!x){if(session)dispose();return;}
+      if(!session||session.id!==x.g.id||session.uid!==x.u.id){
+        dispose();
+        session={id:x.g.id,uid:x.u.id,worker:null,ready:false,skill:null,job:null,offered:null,retryAt:0,registering:false};
+      }
+      const s=session;
+      if(Date.now()<s.retryAt)return;
+      if(!s.worker)boot(s);
+      if(!s.skill&&!s.registering){
+        s.registering=true;
+        window.sb.rpc("kf_bot_stockfish_offer",{p_game_id:s.id,p_fen:x.g.fen,p_move:null}).then(function(r){
+          if(session!==s)return;
+          if(!r.error&&r.data?.status==="ready")s.skill=Number(r.data.skill)>=3?3:2;
+          else s.retryAt=Date.now()+2000;
+        }).catch(function(){if(session===s)s.retryAt=Date.now()+2000;}).finally(function(){s.registering=false;});
+      }
+      if(!s.ready||!s.skill||s.job||!x.botTurn||s.offered===x.g.fen||typeof x.g.fen!=="string"||/[\r\n]/.test(x.g.fen))return;
+      s.job={fen:x.g.fen};
+      try{
+        send(s,"setoption name Skill Level value "+(s.skill===3?20:14));
+        send(s,"position fen "+x.g.fen);
+        send(s,"go movetime "+(s.skill===3?850:450));
+        s.timeout=setTimeout(()=>fail(s),4500);
+      }catch(e){fail(s);}
+    }
+    const timer=setInterval(tick,200);
+    window.addEventListener("pagehide",dispose);
+    window.addEventListener("pageshow",tick);
+  })();
   await loadScript("assets/world-championship-watch.js?v=2ff237f2").catch(console.warn);
   await loadScript("assets/world-championship.js?v=801640b2").catch(console.warn);
   if(window.kfIsNativeApp) loadScript("assets/game-music.js?v=2").catch(()=>{});
