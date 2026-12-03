@@ -1039,8 +1039,8 @@
 
     const note = document.createElement('p');
     note.className = 'kf-league-time-note';
-    note.textContent = label('Times are shown in your local timezone · 30-minute increments.',
-      'ساعت‌ها به وقت محلی شما هستند · گام‌های ۳۰ دقیقه‌ای.');
+    note.textContent = label('Times are shown according to your phone’s time settings · 30-minute increments.',
+      'ساعت‌ها بر اساس ساعت گوشی خودتان نمایش داده می‌شوند · بازه‌های ۳۰ دقیقه‌ای.');
     timeCard.append(note);
     const timeRows = document.createElement('div');
     timeRows.className = 'kf-time-windows';
