@@ -3872,7 +3872,7 @@ function renderHistory(){
             return;
           }
         }
-        say("PGN copied.", {silentToast:true});
+        say("PGN copied.");
       };
       actions.appendChild(ana);
       actions.appendChild(copy);
