@@ -472,12 +472,15 @@ h3{font-size:11px;color:var(--muted);letter-spacing:1.5px;text-transform:upperca
 .hist-result-badge.win{background:rgba(26,58,14,.8);color:#a8e57a;border:1px solid var(--success)}
 .hist-result-badge.loss{background:rgba(58,14,14,.8);color:#ff9b8b;border:1px solid var(--danger)}
 .hist-result-badge.draw{background:rgba(58,52,14,.8);color:#f7c631;border:1px solid #f7c631}
+.hist-actions{display:flex;align-items:center;gap:6px;flex:none}
+.hist-copy-pgn{white-space:nowrap}
 .hist-analyze{font-size:11px;padding:5px 10px;border-radius:8px;background:var(--btn-bg);color:var(--text);border:1px solid var(--line);cursor:pointer;font-weight:800;flex:none}
 .hist-analyze:hover:not(:disabled){background:var(--btn-hover);border-color:var(--gold)}
 .hist-analyze:disabled{cursor:default;opacity:.65;font-weight:600;white-space:normal;max-width:125px;line-height:1.25}
 @media(max-width:600px){
   .history-section{padding:12px}
-  .hist-row{padding:8px 10px;gap:8px}
+  .hist-row{padding:8px 10px;gap:8px;display:grid;grid-template-columns:20px 32px minmax(0,1fr) auto}
+  .hist-actions{grid-column:3/-1;justify-content:flex-end;flex-wrap:wrap}
   .hist-avatar{width:32px;height:32px}
   .hist-outcome{font-size:16px;width:20px}
   .hist-name{font-size:13px}
@@ -2825,7 +2828,7 @@ async function startKingsfall(){
     }
   }
   window.Chess = KingsfallChess;
-  const kingsfallChunks = ["assets/core-start.js","assets/vip.js?v=league-second-chance-20261203","assets/core-game.js?v=ai-guest-20261203","assets/analysis.js?v=c4a3fd5","assets/core-final.js?v=wallet-header-20261202","assets/chat.js","assets/i18n.js?v=wallet-header-20261202"];
+  const kingsfallChunks = ["assets/core-start.js","assets/vip.js?v=league-second-chance-20261203","assets/core-game.js?v=history-pgn-20261204","assets/analysis.js?v=c4a3fd5","assets/core-final.js?v=wallet-header-20261202","assets/chat.js","assets/i18n.js?v=history-pgn-20261204"];
   for(const source of kingsfallChunks) await loadScript(source);
   // Quick Play AI practice only: use a dedicated local Stockfish worker.
   // Its suggestions are accepted only for the authenticated human's own
