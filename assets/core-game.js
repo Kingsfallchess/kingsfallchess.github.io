@@ -3841,7 +3841,42 @@ function renderHistory(){
       row.appendChild(img);
       row.appendChild(info);
       row.appendChild(badge);
-      row.appendChild(ana);
+      var actions = document.createElement("div");
+      actions.className = "hist-actions";
+      var copy = document.createElement("button");
+      copy.className = "hist-analyze hist-copy-pgn";
+      copy.type = "button";
+      copy.textContent = "Copy PGN";
+      copy.disabled = !hasReplay;
+      copy.onclick = async function(e){
+        e.stopPropagation();
+        if(!hasReplay) return;
+        try{
+          if(!navigator.clipboard || !navigator.clipboard.writeText) throw Error("Clipboard unavailable");
+          await navigator.clipboard.writeText(g.pgn);
+        } catch(e){
+          var area = document.createElement("textarea");
+          area.value = g.pgn;
+          area.setAttribute("readonly", "");
+          area.style.cssText = "position:fixed;top:0;left:0;opacity:0;pointer-events:none";
+          document.body.appendChild(area);
+          var copied = false;
+          try{
+            area.focus();
+            area.select();
+            area.setSelectionRange(0, area.value.length);
+            copied = document.execCommand("copy");
+          } catch(ignore) {} finally { area.remove(); }
+          if(!copied){
+            say("Could not copy PGN.", {error:true});
+            return;
+          }
+        }
+        say("PGN copied.", {silentToast:true});
+      };
+      actions.appendChild(ana);
+      actions.appendChild(copy);
+      row.appendChild(actions);
       list.appendChild(row);
     })(historyData[i]);
   }
