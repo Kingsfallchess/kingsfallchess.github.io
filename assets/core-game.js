@@ -680,9 +680,9 @@ var leaderboardBusy = false;
 var leaderboardMore = false;
 var leaderboardPageSize = 20;
 var leaderboardSort = "overall";
-var leaderboardSortLabels = {overall:"Overall",wins:"Crowns",tournament_wins:"Tournament wins",humiliation_losses:"Humiliation"};
+var leaderboardSortLabels = {overall:"Overall",wins:"Crowns",tournament_wins:"Tournament wins",humiliation_losses:"Humiliation",league_level:"League Level"};
 function getLeaderboardOverall(row){
-  return (Number(row.wins) || 0) + 20 * (Number(row.tournament_wins) || 0);
+  return (Number(row.wins) || 0) + 20 * (Number(row.tournament_wins) || 0) + 50 * (Number(row.league_level) || 0);
 }
 function appendLeaderboardRows(rows){
   var list = $("lbList");
@@ -708,7 +708,8 @@ function appendLeaderboardRows(rows){
       '<div class="lb-stat wins"></div>' +
       '<div class="lb-stat trophies"></div>' +
       '<div class="lb-stat humil"></div>' +
-      '<div class="lb-stat overall" title="Crowns + 20 × Tournament wins"></div>';
+      '<div class="lb-stat league-level"></div>' +
+      '<div class="lb-stat overall" title="Crowns + 20 × Tournament wins + 50 × League Level"></div>';
     div.querySelector(".lb-rank").textContent = rankText;
     var avatar = div.querySelector(".lb-user img");
     var avatarUrl = typeof row.avatar_url === "string" ? row.avatar_url.trim() : "";
@@ -725,6 +726,7 @@ function appendLeaderboardRows(rows){
     div.querySelector(".lb-stat.wins").textContent = fmtStat(row.wins || 0);
     div.querySelector(".lb-stat.trophies").textContent = fmtStat(row.tournament_wins || 0);
     div.querySelector(".lb-stat.humil").textContent = fmtStat(row.humiliation_losses || 0);
+    div.querySelector(".lb-stat.league-level").textContent = fmtStat(row.league_level || 0);
     div.querySelector(".lb-stat.overall").textContent = fmtStat(getLeaderboardOverall(row));
     fragment.appendChild(div);
   }
