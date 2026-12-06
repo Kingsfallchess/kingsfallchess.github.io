@@ -330,7 +330,8 @@ var _sqEls = {};
 var tournCurrent = null;
 var tournChannel = null;
 var tournTickTimer = null;
-var tournMyEntry = null;
+var tournEntryState = null;
+var tournEntrySaving = false;
 var kfTournMatchNoticeChannel = null;
 var kfTournMatchNoticeUserId = null;
 var kfTournMatchRecoveryPromise = null;
@@ -874,7 +875,7 @@ async function loadTournamentState(recoverAssignedMatch,forceFresh){
       ++tournBracketRequestId;
       ++tournEntryRequestId;
       tournBracketRendered = null;
-      tournMyEntry = null;
+      tournEntryState = null;
       tournPlayersLoadState = "loading";
     }
     tournCurrent = nextTournament;
@@ -904,7 +905,7 @@ async function loadTournamentState(recoverAssignedMatch,forceFresh){
       await loadLastTournamentState();
     }
     if(requestId !== tournStateRequestId) return;
-    if(currentUser) await checkMyTournamentEntry();
+    if(currentUser) await checkMyTournamentEntry(chRes);
     if(requestId !== tournStateRequestId) return;
     updateTournButton();
     if($("tournDialog").open && tournView === "next") renderTournDialog();
@@ -913,27 +914,40 @@ async function loadTournamentState(recoverAssignedMatch,forceFresh){
   } catch(err){ if(requestId === tournStateRequestId) console.warn("Tournament state error:", err); }
 }
 
-async function checkMyTournamentEntry(){
-  var requestId = ++tournEntryRequestId;
-  tournMyEntry = null;
-  if(!sb || !currentUser || !tournCurrent || !tournCurrent.id) return;
-  var tournamentId = tournCurrent.id;
-  var userId = currentUser.id;
+// A confirmed absence is null. An unknown status must not enable Register or Cancel.
+function getMyTournamentEntry(){
+  if(!currentUser) return null;
+  if(tournEntryState && tournCurrent && tournEntryState.tournamentId === tournCurrent.id &&
+     tournEntryState.userId === currentUser.id) return tournEntryState.entry;
+  return undefined;
+}
 
-  // Never use registration entries cached for a different tournament.
-  var entries = tournBracketRendered && tournBracketRendered.id === tournamentId &&
-    Array.isArray(tournBracketRendered.entries) ? tournBracketRendered.entries : null;
-  if(entries){
-    tournMyEntry = entries.find(function(e){ return e.user_id === userId; }) || null;
+async function checkMyTournamentEntry(fullResult){
+  var requestId = ++tournEntryRequestId;
+  if(!sb || !currentUser || !tournCurrent || !tournCurrent.id){
+    tournEntryState = null;
     return;
   }
-
-  // Fallback only when the tournament RPC has not supplied its entries yet.
-  var res = await sb.from("kf_tournament_entries")
-    .select("*").eq("tournament_id", tournamentId).eq("user_id", userId).maybeSingle();
-  if(requestId !== tournEntryRequestId || !tournCurrent ||
-     tournCurrent.id !== tournamentId || !currentUser || currentUser.id !== userId) return;
-  if(!res.error && res.data) tournMyEntry = res.data;
+  var tournamentId = tournCurrent.id;
+  var userId = currentUser.id;
+  // Reuse a fresh bracket response when the caller already read it. A membership
+  // lookup from Home must never replace the bracket used for match recovery.
+  if(!fullResult){
+    try{
+      fullResult = await sb.rpc("kf_get_tournament_full", {p_tournament_id:tournamentId});
+    } catch(err){
+      fullResult = {error:err};
+    }
+  }
+  if(requestId !== tournEntryRequestId || !tournCurrent || tournCurrent.id !== tournamentId ||
+     !currentUser || currentUser.id !== userId) return;
+  var bracket = fullResult && !fullResult.error && fullResult.data;
+  if(!bracket || bracket.id !== tournamentId || !Array.isArray(bracket.entries)){
+    tournEntryState = null;
+    return;
+  }
+  var entry = bracket.entries.find(function(e){return e.user_id === userId;}) || null;
+  tournEntryState = {tournamentId:tournamentId, userId:userId, entry:entry};
 }
 
 var tournChannelRetryTimer = null;
@@ -1005,7 +1019,7 @@ async function refreshTournLive(){
   } else if(!tournBracketRendered){
     tournPlayersLoadState = "error";
   }
-  await checkMyTournamentEntry();
+  await checkMyTournamentEntry(chRes);
   if(requestId !== tournBracketRequestId || !tournCurrent ||
      tournCurrent.id !== tournamentId) return;
   if($("tournDialog").open) renderTournDialog();
@@ -1039,22 +1053,23 @@ function updateTournButton(){
   }
   var now = Date.now();
   var start = new Date(tournCurrent.scheduled_at).getTime();
+  var entry = getMyTournamentEntry();
   if(tournCurrent.status === "registration"){
     tmr.textContent = now >= start ? "STARTING..." : fmtCountdown(start - now);
     if(now >= start){
       btn.classList.remove("registered");
       btn.classList.add("live");
       sub.textContent = "Preparing tournament bracket...";
-    } else if(tournMyEntry){
+    } else if(entry){
       btn.classList.add("registered"); btn.classList.remove("live");
       sub.textContent = "Registered · Tap to view";
     } else{
       btn.classList.remove("registered","live");
-      sub.textContent = "Tap to register";
+      sub.textContent = entry === undefined ? "Registration open" : "Tap to register";
     }
   } else if(tournCurrent.status === "active"){
     btn.classList.add("live"); btn.classList.remove("registered"); tmr.textContent = "LIVE";
-    sub.textContent = tournMyEntry ? (tournMyEntry.eliminated_round ? "Eliminated" : "Playing now") : "In progress";
+    sub.textContent = entry ? (entry.eliminated_round ? "Eliminated" : "Playing now") : "In progress";
   } else {
     tmr.textContent = "DONE"; btn.classList.remove("live"); btn.classList.add("registered");
     sub.textContent = "View bracket · champion crowned";
@@ -1085,7 +1100,9 @@ function startTournTick(){
       $("tournBigSub").textContent = "Preparing tournament bracket...";
     } else {
       $("tournBigTimer").textContent = fmtCountdown(start - now);
-      $("tournBigSub").textContent = "Registration open · " + (tournMyEntry ? "You are registered" : "Tap Register to join");
+      var entry = getMyTournamentEntry();
+      $("tournBigSub").textContent = entry === undefined ? "Registration open"
+        : "Registration open · " + (entry ? "You are registered" : "Tap Register to join");
     }
   } else if(tournCurrent.status === "active"){
     $("tournBigTimer").textContent = "LIVE";
@@ -1168,11 +1185,12 @@ function renderTournDialog(){
     updateTournBigTimer();
     var actionBtn = $("tournRegisterBtn");
     if(displayTourn.status === "registration"){
-      actionBtn.hidden = false;
-      actionBtn.textContent = tournMyEntry ? "Cancel" : "Register";
-      actionBtn.classList.toggle("primary", !tournMyEntry);
-      actionBtn.classList.toggle("danger", !!tournMyEntry);
-      actionBtn.disabled = false;
+      var entry = getMyTournamentEntry();
+      actionBtn.hidden = entry === undefined;
+      actionBtn.disabled = tournEntrySaving || entry === undefined;
+      actionBtn.textContent = entry ? "Cancel" : "Register";
+      actionBtn.classList.toggle("primary", !entry);
+      actionBtn.classList.toggle("danger", !!entry);
     } else actionBtn.hidden = true;
   }
   var hasBracket = displayBracket && displayBracket.matches && displayBracket.matches.length > 0;
@@ -1239,23 +1257,20 @@ function renderPlayerList(){
 
 $("tournRegisterBtn").onclick = async function(){
   if(!sb){ say("Supabase is unavailable.", {error:true}); return; }
-  if(!currentUser){
-    try{
-      await kfEnsurePlaySession();
-    }catch(err){
-      $("tournMsg").textContent="Could not join as guest: "+(err.message||err);
-      $("tournMsg").classList.add("error");
-      return;
-    }
-  }
-
-  var actionBtn = $("tournRegisterBtn");
-  var cancelling = !!tournMyEntry;
-  actionBtn.disabled = true;
-  $("tournMsg").textContent = cancelling ? "Cancelling…" : "Registering…";
-  $("tournMsg").classList.remove("error");
-
+  var entry = getMyTournamentEntry();
+  if(tournEntrySaving || entry === undefined || tournView !== "next" ||
+     !tournCurrent || tournCurrent.status !== "registration") return;
+  var tournamentId = tournCurrent.id;
+  var userId = currentUser && currentUser.id;
+  var cancelling = !!entry;
+  tournEntrySaving = true;
+  $("tournRegisterBtn").disabled = true;
   try {
+    if(!currentUser) await kfEnsurePlaySession();
+    if(!currentUser || (userId && currentUser.id !== userId) ||
+       !tournCurrent || tournCurrent.id !== tournamentId || tournCurrent.status !== "registration") return;
+    $("tournMsg").textContent = cancelling ? "Cancelling…" : "Registering…";
+    $("tournMsg").classList.remove("error");
     var res = cancelling
       ? await sb.rpc("kf_cancel_tournament_registration")
       : await sb.rpc("kf_register_tournament");
@@ -1281,11 +1296,15 @@ $("tournRegisterBtn").onclick = async function(){
       ? "Registration cancelled."
       : "✅ Registered! You'll be paired when the tournament starts.";
 
-    await refreshTournLive();
+    if($("tournDialog").open && tournView === "next") await refreshTournLive();
+    else await checkMyTournamentEntry();
   } catch(err) {
     $("tournMsg").textContent = err.message || "Something went wrong. Please try again.";
     $("tournMsg").classList.add("error");
-    actionBtn.disabled = false;
+  } finally {
+    tournEntrySaving = false;
+    updateTournButton();
+    if($("tournDialog").open) renderTournDialog();
   }
 };
 
