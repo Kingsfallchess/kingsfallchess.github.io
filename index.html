@@ -1907,6 +1907,151 @@ body.kf-wc-title .game-fullscreen{
 }
 body.kf-wc-title #gfsTopHumil,body.kf-wc-title #gfsBotHumil{display:none!important}
 </style>
+<style id="kf-visual-system-v1">
+/* Kingsfall visual system — presentation only. Board geometry, visibility,
+   navigation transforms, match states and official title theme are untouched. */
+:root {
+  --kf-ui-radius: 14px;
+  --kf-ui-edge: #67424a;
+  --kf-ui-surface: #21191e;
+  --kf-ui-raised: #2b2026;
+  --kf-ui-ink: #f9f1e8;
+  --kf-ui-muted: #d3c2c2;
+  --kf-ui-focus: #f6d58b;
+  --kf-ui-ease: cubic-bezier(.23,1,.32,1);
+}
+body.theme-ocean {
+  --kf-ui-edge: #3e586c;
+  --kf-ui-surface: #14232e;
+  --kf-ui-raised: #1c3040;
+  --kf-ui-muted: #c1d2df;
+}
+body:not(.game-focus):not(.online):not(.computer-mode) {
+  background: radial-gradient(ellipse at 50% 0%, #48212e 0%, #21151d 42%, #140f15 100%);
+}
+body.theme-ocean:not(.game-focus):not(.online):not(.computer-mode) {
+  background: radial-gradient(ellipse at 50% 0%, #24445e 0%, #152633 42%, #0c151e 100%);
+}
+body:not(.game-focus) > .wrap > header.topnav {
+  border-bottom-color: var(--kf-ui-edge);
+}
+header.topnav .brand-text { letter-spacing: .095em; color: var(--kf-ui-ink); }
+header.topnav .brand-tag { color: var(--kf-ui-muted); font-weight: 600; }
+header.topnav .brand-crown {
+  background: var(--kf-ui-raised); border: 1px solid #a48a56;
+  box-shadow: 0 2px 6px #0004; animation: none;
+}
+header.topnav .brand-crown::after { animation: none; opacity: 0; }
+header.topnav .nav-tab.active {
+  background: #e8c67a16; color: #ffe3a5; box-shadow: inset 0 -2px 0 #e9c57c;
+}
+header.topnav .nav-tab, header.topnav .btn, header.topnav #buyTokensBtn {
+  min-height: 44px;
+}
+header.topnav .btn, #pageHome .computer-head .btn, #pageVip .btn,
+#pageVipOffer .btn, #pageTable .lb-refresh, #pageHonors .lb-refresh {
+  border-radius: 10px; transition: background-color 150ms, border-color 150ms, color 150ms;
+}
+#pageHome .quickbar { 
+  margin-block: 18px 12px; border-radius: var(--kf-ui-radius);
+  background: linear-gradient(110deg,#163d36,#102b29 68%,#183832);
+  border-color: #8a9e77; box-shadow: 0 8px 20px #0003;
+}
+#pageHome .quickbar .quickplay {
+  min-height: 104px; padding: 18px 22px; border-radius: 13px;
+  color: #ffdf97; gap: 16px;
+  transition: background-color 160ms var(--kf-ui-ease);
+}
+#pageHome .quick-title {
+  font: 800 clamp(21px,3vw,30px)/1.12 system-ui,Arial,sans-serif;
+  letter-spacing: .035em;
+}
+#pageHome .quickstate { font-size: 13px; color: #d6e8df; }
+#pageHome .quick-copy small { line-height: 1.4; font-size: 12px !important; color: #d6e8df; opacity: 1 !important; }
+#pageHome .quick-arrow { background: #1e453b; border-color: #a9bd8f; }
+#pageHome .tournament-bar, #pageHome .league-bar,
+#pageHome .roulette-bar, #pageHome .bloodblade-bar { margin-block-end: 10px; }
+#pageHome #tournamentBtn, #pageHome #leagueBtn,
+#pageHome #rouletteBtn, #pageHome #bloodbladeBtn {
+  min-height: 80px; border-radius: var(--kf-ui-radius);
+  padding: 12px 16px; box-shadow: 0 3px 10px #0003;
+  transition: border-color 160ms var(--kf-ui-ease), background-color 160ms;
+}
+#pageHome #tournamentBtn:not(.registered):not(.live) {
+  background: linear-gradient(110deg,#233847,#152732); border-color: #536e7c;
+}
+#pageHome #tournamentBtn.registered { border-color: #78b989; }
+#pageHome #tournamentBtn.live { border-color: #eb947f; }
+#pageHome #leagueBtn { background: linear-gradient(110deg,#452b38,#2d2029); border-color: #805664; }
+#pageHome #rouletteBtn { background: linear-gradient(110deg,#253b32,#182c26); border-color: #667e66; }
+#pageHome #bloodbladeBtn { background: linear-gradient(110deg,#462630,#2e1b22); border-color: #91616a; }
+#pageHome #tournamentBtn::before, #pageHome #leagueBtn::before,
+#pageHome #rouletteBtn::before { opacity: .35; }
+#pageHome #tournamentBtn .tb-title, #pageHome #leagueBtn .league-name,
+#pageHome #rouletteBtn .rb-title, #pageHome #bloodbladeBtn strong {
+  font: 750 clamp(16px,2.4vw,20px)/1.2 system-ui,Arial,sans-serif;
+  letter-spacing: .025em; overflow-wrap: anywhere;
+}
+#pageHome #tournamentBtn .tb-sub, #pageHome #rouletteBtn .rb-sub,
+#pageHome #bloodbladeBtn small { font-size: 12px; line-height: 1.45; }
+#pageHome #tournamentBtn .tb-timer { font-variant-numeric: tabular-nums; min-width: 9ch; text-align:center; }
+#pageHome .computer-panel, #pageHome .history-section,
+#pageTable .lb-wrap, #pageHonors .honors-container,
+#pageVip .vip-studio, #pageVipOffer .vip-studio {
+  background: var(--kf-ui-surface); border-color: var(--kf-ui-edge);
+  border-radius: var(--kf-ui-radius); box-shadow: 0 8px 22px #0003;
+}
+#pageHome .computer-title, #pageHome .history-head h2, #pageTable .lb-head h2 {
+  letter-spacing: .025em; font-weight: 750;
+}
+#pageHome .computer-sub, #pageHome .rating-scale,
+#pageHome .history-head .hi-sub, #pageTable .lb-sub, #pageVip .vip-studio-note {
+  color: var(--kf-ui-muted);
+}
+#pageHome .computer-head .btn, #pageTable .lb-refresh,
+#pageHonors .lb-refresh, #pageHome .hist-analyze, #pageHome .hist-copy-pgn {
+  min-height: 44px;
+}
+#pageHome .history-head { flex-wrap: wrap; }
+#pageHome .hist-row, #pageTable .lb-table-head, #pageTable .lb-list,
+#pageVip .vip-choice:not(.selected) { background: var(--kf-ui-raised); border-color: var(--kf-ui-edge); }
+#pageTable .lb-stat, #pageHome #computerRatingLabel { font-variant-numeric: tabular-nums; }
+#pageHome .champion-banner { border-radius: var(--kf-ui-radius); }
+#pageHome .champion-trophy { animation: none; filter: none; }
+header.topnav :is(button,a):focus-visible,
+#pageHome :is(.quickbar,.tournament-bar,.league-bar,.roulette-bar,.bloodblade-bar,.computer-panel,.history-section) :is(button,input,a):focus-visible,
+:is(#pageTable,#pageHonors,#pageVip,#pageVipOffer) :is(button,input,a):focus-visible {
+  outline: 2px solid var(--kf-ui-focus); outline-offset: -3px;
+}
+@media (hover:hover) and (pointer:fine) {
+  #pageHome #tournamentBtn:hover:not(:disabled), #pageHome #leagueBtn:hover:not(:disabled),
+  #pageHome #rouletteBtn:hover:not(:disabled), #pageHome #bloodbladeBtn:hover:not(:disabled) {
+    border-color: var(--kf-ui-focus);
+  }
+}
+@media (max-width:600px) {
+  #pageHome .quickbar { margin-block-start: 12px; }
+  #pageHome .quickbar .quickplay { min-height: 92px; padding: 12px; gap: 10px; }
+  #pageHome .quick-mark { width: 32px; height: 40px; }
+  #pageHome .quick-copy small { font-size: 11px !important; }
+  #pageHome #tournamentBtn, #pageHome #leagueBtn, #pageHome #rouletteBtn, #pageHome #bloodbladeBtn {
+    min-height: 74px; padding: 10px 12px; gap: 9px;
+  }
+  #pageHome #tournamentBtn .tb-sub, #pageHome #rouletteBtn .rb-sub, #pageHome #bloodbladeBtn small { font-size: 11px; }
+  #pageHome .computer-head .btn { font-size: 12px; }
+  #pageHome .rating-scale { font-size: 11px; }
+  #pageTable .lb-wrap { padding: 8px; }
+  #pageTable .lb-table-head, #pageTable .lb-row { font-variant-numeric: tabular-nums; }
+}
+@media (prefers-reduced-motion: reduce) {
+  header.topnav .nav-tab, header.topnav .btn, header.topnav #buyTokensBtn,
+  #pageHome .quickbar .quickplay, #pageHome #tournamentBtn, #pageHome #leagueBtn,
+  #pageHome #rouletteBtn, #pageHome #bloodbladeBtn,
+  #pageHome .computer-head .btn, #pageVip .btn, #pageVipOffer .btn,
+  #pageTable .lb-refresh, #pageHonors .lb-refresh { transition: none; }
+  header.topnav .nav-tabs::before, header.topnav .nav-tabs::after { animation: none; opacity: 1; }
+}
+</style>
 </head>
 <body class="kf-home-active">
 <div id="kfTabGate"><p id="kfTabMessage" role="status"></p><button type="button" id="kfTabRetry" class="btn" hidden></button></div>
