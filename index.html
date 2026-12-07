@@ -2225,6 +2225,33 @@ body:not(.game-focus) ::selection{background:var(--arena-action);color:var(--are
 }
 
 </style>
+<style id="kf-arena-bottom-nav">
+/* Mobile bottom navigation: retain the existing buttons, IDs and handlers. */
+@media(max-width:700px){
+  html{--arena-nav-safe:env(safe-area-inset-bottom,0px);--arena-nav-height:72px}
+  html.kf-native-app{--arena-nav-safe:max(36px,env(safe-area-inset-bottom,0px))}
+  body:not(.game-focus){padding-bottom:calc(var(--arena-nav-height) + var(--arena-nav-safe) + 12px)}
+  html:not(:has(body.game-focus)){scroll-padding-bottom:calc(var(--arena-nav-height) + var(--arena-nav-safe) + 12px)}
+  body:not(.game-focus) header.topnav .nav-tabs{
+    position:fixed;inset:auto 0 0;z-index:180;width:100%;height:auto;min-height:calc(var(--arena-nav-height) + var(--arena-nav-safe));
+    display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-evenly;gap:4px;
+    box-sizing:border-box;padding:8px max(12px,env(safe-area-inset-right,0px)) calc(8px + var(--arena-nav-safe)) max(12px,env(safe-area-inset-left,0px));
+    background:var(--arena-bg);border:0;border-top:1px solid var(--arena-line);box-shadow:0 -6px 24px #0003;
+  }
+  body:not(.game-focus) header.topnav .nav-tabs .nav-tab:not([hidden]){
+    position:static;inset:auto;flex:1 1 0;max-width:140px;min-width:44px;min-height:54px;
+    padding:6px 2px;gap:4px;border-radius:10px;justify-content:center;align-items:center;
+    color:var(--arena-muted);touch-action:manipulation;transition:background-color .15s,color .15s;
+  }
+  body:not(.game-focus) header.topnav .nav-tabs .nav-tab.active{background:var(--arena-raised);color:var(--arena-action)}
+  body:not(.game-focus) header.topnav .nav-tabs .nav-tab .nt-label{font-size:11px;font-weight:650;line-height:1.15}
+  body:not(.game-focus) header.topnav .nav-tabs .nav-tab .nt-icon svg{width:22px;height:22px}
+  body:not(.game-focus) header.topnav .nav-tabs .nav-tab:focus-visible{outline:2px solid var(--arena-action);outline-offset:-2px}
+  body:not(.game-focus) #kfChatLauncher{bottom:calc(var(--arena-nav-height) + var(--arena-nav-safe) + 14px)}
+  body.game-focus header.topnav .nav-tabs,html.kf-native-app #navAdmin,#navAdmin[hidden]{display:none!important}
+  @media(prefers-reduced-motion:reduce){body:not(.game-focus) header.topnav .nav-tabs .nav-tab{transition:none}}
+}
+</style>
 </head>
 <body class="kf-home-active">
 <div id="kfTabGate"><p id="kfTabMessage" role="status"></p><button type="button" id="kfTabRetry" class="btn" hidden></button></div>
