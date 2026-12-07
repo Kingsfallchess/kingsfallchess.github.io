@@ -2218,7 +2218,34 @@ body:not(.game-focus) ::selection{background:var(--arena-action);color:var(--are
 .arena-preview-note{width:min(1360px,calc(100% - 24px));margin:12px auto 0;padding:9px 12px;border:1px solid var(--arena-line);border-radius:8px;font-size:12px;color:var(--arena-muted);display:flex;justify-content:space-between;align-items:center;gap:8px}
 .arena-demo-piece{font-family:"DejaVu Sans","Segoe UI Symbol",serif;font-size:clamp(20px,7vw,72px);line-height:1;text-shadow:0 1px 2px #0008;pointer-events:none}
 #navAdmin{display:none!important}.arena-preview-note button{background:var(--arena-panel);color:var(--arena-ink);border:1px solid var(--arena-line);padding:6px 9px;border-radius:6px}
-</style></head><body class="kf-home-active" data-kf-daily-mode="roulette"><div class="arena-preview-note"><span>ARENA 2026 · Static design preview · No live accounts or matches</span><button id="previewMode" type="button">Switch mode</button></div><div class="wrap">
+</style><style id="kf-arena-bottom-nav">
+/* Mobile bottom navigation: retain the existing buttons, IDs and handlers. */
+@media(max-width:700px){
+  html{--arena-nav-safe:env(safe-area-inset-bottom,0px);--arena-nav-height:72px}
+  html.kf-native-app{--arena-nav-safe:max(36px,env(safe-area-inset-bottom,0px))}
+  body:not(.game-focus){padding-bottom:calc(var(--arena-nav-height) + var(--arena-nav-safe) + 12px)}
+  html:not(:has(body.game-focus)){scroll-padding-bottom:calc(var(--arena-nav-height) + var(--arena-nav-safe) + 12px)}
+  body:not(.game-focus) header.topnav .nav-tabs{
+    position:fixed;inset:auto 0 0;z-index:180;width:100%;height:auto;min-height:calc(var(--arena-nav-height) + var(--arena-nav-safe));
+    display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-evenly;gap:4px;
+    box-sizing:border-box;padding:8px max(12px,env(safe-area-inset-right,0px)) calc(8px + var(--arena-nav-safe)) max(12px,env(safe-area-inset-left,0px));
+    background:var(--arena-bg);border:0;border-top:1px solid var(--arena-line);box-shadow:0 -6px 24px #0003;
+  }
+  body:not(.game-focus) header.topnav .nav-tabs .nav-tab:not([hidden]){
+    position:static;inset:auto;flex:1 1 0;max-width:140px;min-width:44px;min-height:54px;
+    padding:6px 2px;gap:4px;border-radius:10px;justify-content:center;align-items:center;
+    color:var(--arena-muted);touch-action:manipulation;transition:background-color .15s,color .15s;
+  }
+  body:not(.game-focus) header.topnav .nav-tabs .nav-tab.active{background:var(--arena-raised);color:var(--arena-action)}
+  body:not(.game-focus) header.topnav .nav-tabs .nav-tab .nt-label{font-size:11px;font-weight:650;line-height:1.15}
+  body:not(.game-focus) header.topnav .nav-tabs .nav-tab .nt-icon svg{width:22px;height:22px}
+  body:not(.game-focus) header.topnav .nav-tabs .nav-tab:focus-visible{outline:2px solid var(--arena-action);outline-offset:-2px}
+  body:not(.game-focus) #kfChatLauncher{bottom:calc(var(--arena-nav-height) + var(--arena-nav-safe) + 14px)}
+  body.game-focus header.topnav .nav-tabs,html.kf-native-app #navAdmin,#navAdmin[hidden]{display:none!important}
+  @media(prefers-reduced-motion:reduce){body:not(.game-focus) header.topnav .nav-tabs .nav-tab{transition:none}}
+}
+</style>
+</head><body class="kf-home-active" data-kf-daily-mode="roulette"><div class="arena-preview-note"><span>ARENA 2026 · Static design preview · No live accounts or matches</span><button id="previewMode" type="button">Switch mode</button></div><div class="wrap">
   <header class="topnav">
     <div class="topnav-left">
       <div class="brand">
