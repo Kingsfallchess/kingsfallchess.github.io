@@ -2052,6 +2052,179 @@ header.topnav :is(button,a):focus-visible,
   header.topnav .nav-tabs::before, header.topnav .nav-tabs::after { animation: none; opacity: 1; }
 }
 </style>
+<style id="kf-arena-experiment">
+
+/* ARENA / 2026 — isolated visual experiment. No engine, timers or auth changes. */
+:root{
+ --arena-bg:#111411;--arena-panel:#1b201c;--arena-raised:#252c26;--arena-line:#424c43;
+ --arena-ink:#f4f5e9;--arena-muted:#b8c2b5;--arena-action:#d4fc72;
+ --arena-on:#17210c;--arena-ease:cubic-bezier(.23,1,.32,1);
+}
+body.theme-ocean{
+ --arena-bg:#101821;--arena-panel:#192633;--arena-raised:#243747;--arena-line:#415566;
+ --arena-ink:#f0f7fa;--arena-muted:#b9c9d6;--arena-action:#9ce7ff;--arena-on:#10232d;
+}
+body:not(.game-focus):not(.online):not(.computer-mode){
+ --bg1:var(--arena-bg);--bg2:var(--arena-bg);--bg3:var(--arena-bg);
+ --panel-bg1:var(--arena-panel);--panel-bg2:var(--arena-bg);
+ --line:var(--arena-line);--line2:var(--arena-line);--header-border:var(--arena-line);
+ --text:var(--arena-ink);--muted:var(--arena-muted);--btn-bg:var(--arena-raised);--btn-hover:var(--arena-panel);
+ --kf-ui-edge:var(--arena-line);--kf-ui-surface:var(--arena-panel);--kf-ui-raised:var(--arena-raised);
+ --kf-ui-ink:var(--arena-ink);--kf-ui-muted:var(--arena-muted);--kf-ui-focus:var(--arena-action);
+ background:var(--arena-bg);color:var(--arena-ink);
+}
+body:not(.game-focus){font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+body:not(.game-focus) > .wrap{width:min(1360px,calc(100% - 64px))}
+body:not(.game-focus) > .wrap > header.topnav{padding:18px 0;border-bottom:1px solid var(--arena-line);gap:14px}
+header.topnav .brand-text{font-size:clamp(17px,2vw,24px);font-weight:900;letter-spacing:-.025em}
+header.topnav .brand-tag{font-size:9px;letter-spacing:.07em;color:var(--arena-muted)}
+header.topnav .brand-crown{border-color:var(--arena-line);background:var(--arena-panel);box-shadow:none;border-radius:12px}
+header.topnav .nav-tab{color:var(--arena-muted);border-radius:8px;font-weight:650;gap:8px}
+header.topnav .nav-tab.active{color:var(--arena-action);background:var(--arena-raised);box-shadow:none}
+header.topnav .nav-tab .nt-icon{display:inline-grid;place-items:center;flex:none}
+header.topnav .nav-tab .nt-icon svg{width:20px;height:20px;display:block}
+header.topnav #avatarThumb{width:40px;height:40px;object-fit:cover;aspect-ratio:1;border:1px solid var(--arena-line)}
+body:not(.game-focus) header.topnav .btn,body:not(.game-focus) header.topnav #buyTokensBtn{min-height:44px;border-radius:8px;box-shadow:none}
+body:not(.game-focus) header.topnav #signUp{background:var(--arena-action);border-color:var(--arena-action);color:var(--arena-on)}
+body:not(.game-focus) header.topnav #buyTokensBtn{background:transparent;color:var(--gold2);border-color:var(--arena-line)}
+body:not(.game-focus) .page{min-width:0}
+body:not(.game-focus) #pageHome.active{padding-top:22px}
+#pageHome .quickbar{
+ position:relative;isolation:isolate;overflow:hidden;margin:0;
+ background:var(--arena-action);border:0;border-radius:16px;box-shadow:none;min-width:0;
+}
+#pageHome .quickbar .quickplay{
+ position:relative;isolation:isolate;align-items:center;text-align:start;min-width:0;
+ min-height:206px;padding:24px 26px;color:var(--arena-on);gap:16px;border-radius:16px;
+}
+#pageHome .quickbar .quickplay:not(:disabled):hover{background:#ffffff16}
+#pageHome .quick-copy{z-index:1;position:relative;gap:9px;max-width:65%;min-width:0}
+#pageHome .quick-title{font:900 clamp(32px,5vw,68px)/.93 system-ui,sans-serif;letter-spacing:-.038em;overflow-wrap:normal;text-wrap:balance}
+#pageHome .quickstate{color:var(--arena-on);font-size:15px;font-weight:650;line-height:1.4}
+#pageHome .quick-copy small{color:var(--arena-on);font-size:12px!important;font-weight:500;max-width:38ch;line-height:1.45}
+#pageHome .quick-mark{display:none}
+#pageHome .quick-arrow{position:relative;z-index:1;align-self:flex-end;background:var(--arena-on);color:var(--arena-action);border:0;width:44px;height:44px}
+#pageHome .quick-arrow::after{width:10px;height:10px}
+#pageHome .arena-knight{position:absolute;inset:auto 4% -12% auto;width:42%;height:118%;pointer-events:none;color:var(--arena-on);opacity:.88;z-index:0}
+html.kf-fa #pageHome .arena-knight{inset:auto auto -12% 4%;transform:scaleX(-1)}
+#pageHome .quickbar #cancelQueue:not([hidden]){position:relative;z-index:2;background:var(--arena-on);color:var(--arena-action);border-color:transparent;margin:8px}
+#pageHome .quickbar .quickplay:focus-visible{outline:3px solid var(--arena-on);outline-offset:-6px}
+#pageHome :is(.tournament-bar,.league-bar,.roulette-bar,.bloodblade-bar){margin:0;min-width:0}
+#pageHome :is(#tournamentBtn,#leagueBtn,#rouletteBtn,#bloodbladeBtn){
+ position:relative;min-width:0;min-height:100px;padding:16px 18px;gap:12px;
+ background:var(--arena-panel);color:var(--arena-ink);border:1px solid var(--arena-line);
+ border-radius:14px;box-shadow:none;transition:background-color .16s,border-color .16s,transform .16s var(--arena-ease)
+}
+#pageHome #tournamentBtn:not(.registered):not(.live){background:var(--arena-panel);border-color:var(--arena-line)}
+#pageHome #tournamentBtn.registered{border-color:#97ce8f}
+#pageHome #tournamentBtn.live{border-color:#f2a28f}
+#pageHome :is(#tournamentBtn,#leagueBtn,#rouletteBtn,#bloodbladeBtn)::before{opacity:0}
+#pageHome :is(.tb-left,.rb-left,.tb-text,.rb-text,.bloodblade-text){min-width:0}
+#pageHome :is(.tb-title,.league-name,.rb-title,.bloodblade-text strong){font:800 clamp(16px,2.1vw,22px)/1.15 system-ui,sans-serif;letter-spacing:-.02em;color:var(--arena-ink);text-wrap:balance}
+#pageHome :is(.tb-sub,.rb-sub,.bloodblade-text small){font-size:12px;line-height:1.45;color:var(--arena-muted)}
+#pageHome .tb-timer{color:var(--arena-action);font-size:14px;min-width:8ch;font-variant-numeric:tabular-nums}
+#pageHome :is(.league-arrow,.mode-arrow){border-color:var(--arena-line);background:var(--arena-raised);color:var(--arena-action)}
+#pageHome :is(.cup-mark,.league-crest,.mode-emblem){width:40px;flex:none}
+#pageHome .champion-banner{margin:0;background:var(--arena-panel);border:1px solid var(--arena-line);border-radius:14px;box-shadow:none;min-height:80px}
+#pageHome .champion-banner::before{display:none}
+#pageHome .champion-label{color:var(--arena-muted);letter-spacing:.08em}
+#pageHome .champion-name{color:var(--arena-ink)}
+#pageHome .computer-panel,#pageHome .history-section,#pageTable .lb-wrap,#pageHonors .honors-container,#pageVip .vip-studio,#pageVipOffer .vip-studio{
+ margin-block:0;border:1px solid var(--arena-line);border-radius:14px;background:var(--arena-panel);box-shadow:none;padding:20px
+}
+#pageHome .computer-title,#pageHome .history-head h2,#pageTable .lb-head h2,#pageHonors .honors-container h1{
+ color:var(--arena-ink);font-weight:850;letter-spacing:-.025em;font-size:clamp(19px,2.6vw,30px)
+}
+#pageHome .computer-sub,#pageHome .rating-scale,#pageHome .history-head .hi-sub,#pageTable .lb-sub,#pageHonors .honors-sub{color:var(--arena-muted)}
+#pageHome .computer-head .btn.gold,#pageHome .side .btn.gold,#pageVip .vip-studio-actions .btn.gold{
+ background:var(--arena-action);color:var(--arena-on);border-color:var(--arena-action)
+}
+#pageHome .computer-strength input{accent-color:var(--arena-action)}
+#pageHome .computer-head{gap:16px;align-items:center}
+#pageHome .computer-strength{margin-top:16px}
+#pageHome .history-section{margin-block:0 22px}
+#pageHome .hist-row,#pageTable .lb-table-head,#pageTable .lb-list,#pageVip .vip-choice:not(.selected){background:var(--arena-raised);border-color:var(--arena-line);border-radius:8px}
+#pageTable .lb-row.me{background:#c9ec731a;box-shadow:none}
+#pageTable .lb-row{border-color:var(--arena-line);font-variant-numeric:tabular-nums}
+#pageTable .lb-refresh,#pageHonors .lb-refresh{background:var(--arena-raised);color:var(--arena-ink);border-color:var(--arena-line)}
+#pageHonors .honors-grid{gap:24px 12px}
+#pageHonors .honors-avatar{border:2px solid var(--arena-line);box-shadow:none}
+#pageHonors .honors-champion:first-child .honors-avatar{border-color:var(--arena-action);box-shadow:none}
+#pageVip .vip-studio h3{color:var(--arena-ink)}
+#pageHome main{padding:0}
+body:not(.game-focus):not(.online):not(.computer-mode) #pageHome :is(.board-panel,.side){background:var(--arena-panel);border-color:var(--arena-line);border-radius:14px;box-shadow:none}
+body:not(.game-focus):not(.online):not(.computer-mode) #pageHome .board-panel{justify-content:flex-start}
+body:not(.game-focus):not(.online):not(.computer-mode) #pageHome #board{max-width:660px}
+body:not(.game-focus):not(.kf-wc-title) .game-fullscreen .gfs-clock{font-variant-numeric:tabular-nums}
+body.game-focus:not(.kf-wc-title) .game-fullscreen{background:var(--arena-bg)}
+body.game-focus:not(.kf-wc-title) .game-fullscreen :is(.gfs-topbar,.gfs-bottombar){background:var(--arena-panel);border-color:var(--arena-line)}
+body.game-focus:not(.kf-wc-title) .game-fullscreen .gfs-clock{background:var(--arena-bg);border-color:var(--arena-line);box-shadow:none;color:var(--arena-ink)}
+body.game-focus:not(.kf-wc-title) .game-fullscreen .gfs-clock.active{background:var(--arena-action);border-color:var(--arena-action);color:var(--arena-on);box-shadow:none}
+body.game-focus:not(.kf-wc-title) .game-fullscreen .gfs-avatar{border-color:var(--arena-line);object-fit:cover}
+body:not(.game-focus) #pageHome .side .controls button{min-height:44px}
+body:not(.game-focus) :is(#pageTable,#pageHonors,#pageVip,#pageVipOffer,#pageAdmin).active{padding-block:24px}
+body:not(.game-focus) .admin-stat,body:not(.game-focus) .admin-section{border-color:var(--arena-line);box-shadow:none}
+body:not(.game-focus) dialog{border-color:var(--arena-line);border-radius:14px}
+body:not(.game-focus) :is(button,input,a,select):focus-visible{outline:2px solid var(--arena-action);outline-offset:3px}
+body:not(.game-focus) .quickplay:focus-visible{outline-offset:-5px}
+body:not(.game-focus) ::selection{background:var(--arena-action);color:var(--arena-on)}
+@media(min-width:901px){
+ body:not(.game-focus):not(.online):not(.computer-mode) #pageHome.active{
+  display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:14px;align-items:start;
+ }
+ body:not(.game-focus):not(.online):not(.computer-mode) #pageHome.active > *{grid-column:1/-1;min-width:0}
+ body:not(.game-focus):not(.online):not(.computer-mode) #pageHome.active > .quickbar{grid-column:1;grid-row:auto/span 2;align-self:stretch}
+ body:not(.game-focus):not(.online):not(.computer-mode) #pageHome.active > :is(.tournament-bar,.league-bar){grid-column:2;align-self:stretch}
+ body:not(.game-focus):not(.online):not(.computer-mode) #pageHome .quickbar .quickplay{min-height:214px;height:100%}
+}
+@media(max-width:900px){
+ body:not(.game-focus) > .wrap{width:calc(100% - 32px)}
+ body:not(.game-focus) #pageHome.active{padding-top:16px}
+ #pageHome :is(.quickbar,.tournament-bar,.league-bar,.roulette-bar,.bloodblade-bar,.computer-panel,.champion-banner){margin-bottom:10px}
+ #pageHome .quickbar .quickplay{min-height:170px;padding:20px}
+ #pageHome main{margin-top:12px}
+ #pageHome .history-section{margin-top:12px}
+}
+@media(max-width:700px){
+ body:not(.game-focus) > .wrap{width:calc(100% - 24px)}
+ body:not(.game-focus) > .wrap > header.topnav{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding:12px 0}
+ html.kf-native-app body:not(.game-focus) > .wrap > header.topnav{padding-top:calc(10px + max(36px,env(safe-area-inset-top,0px)))}
+ header.topnav .topnav-left{display:contents}
+ header.topnav .brand{grid-row:1;grid-column:1;justify-self:start}
+ header.topnav .topnav-right{grid-row:2;grid-column:1;justify-content:flex-start;gap:6px;min-width:0}
+ header.topnav .topnav-right .btn,header.topnav #buyTokensBtn{font-size:12px;padding:7px 10px}
+ header.topnav .nav-tabs{position:static;grid-row:3;grid-column:1;display:flex;width:100%;height:auto;gap:3px;flex-wrap:wrap;border-top:1px solid var(--arena-line);padding-top:6px}
+ header.topnav .nav-tabs .nav-tab:not([hidden]){position:static;transform:none!important;opacity:1!important;pointer-events:auto!important;flex:1 1 0;min-width:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;padding:6px 3px;min-height:48px}
+ header.topnav .nav-tabs .nav-tab .nt-label{display:block;font-size:10px;line-height:1.2;white-space:normal;text-align:center;overflow-wrap:anywhere}
+ header.topnav .nav-tabs::before,header.topnav .nav-tabs::after{display:none!important}
+ #pageHome .quickbar .quickplay{min-height:158px;padding:17px 14px;gap:5px}
+ #pageHome .quick-title{font-size:clamp(28px,8.5vw,44px)}
+ #pageHome .quickstate{font-size:13px}
+ #pageHome .quick-copy{max-width:70%;gap:6px}
+ #pageHome .quick-copy small{font-size:11px!important}
+ #pageHome .arena-knight{width:44%;opacity:.70}
+ #pageHome .quick-arrow{width:36px;height:36px}
+ #pageHome :is(#tournamentBtn,#leagueBtn,#rouletteBtn,#bloodbladeBtn){min-height:80px;padding:12px;gap:8px}
+ #pageHome :is(.cup-mark,.league-crest,.mode-emblem){width:34px}
+ #pageHome .tb-timer{min-width:7ch;font-size:12px}
+ #pageHome :is(.computer-panel,.history-section),#pageTable .lb-wrap,#pageHonors .honors-container,#pageVip .vip-studio{padding:14px}
+ #pageHome .computer-head .btn{font-size:12px}
+ #pageTable .lb-wrap{padding:8px}
+}
+@media(max-width:360px){#pageHome .quick-copy{max-width:77%}#pageHome .arena-knight{opacity:.42}#pageHome .quick-title{font-size:26px}#pageHome .tb-timer{font-size:11px}}
+@media(hover:hover) and (pointer:fine){
+ #pageHome :is(#tournamentBtn,#leagueBtn,#rouletteBtn,#bloodbladeBtn):hover:not(:disabled){background:var(--arena-raised);border-color:var(--arena-action);transform:translateY(-2px)}
+}
+#pageHome :is(#tournamentBtn,#leagueBtn,#rouletteBtn,#bloodbladeBtn,.quickplay):active:not(:disabled){transform:scale(.987)}
+@media(prefers-reduced-motion:no-preference){
+ body:not(.game-focus) #pageHome.active > .quickbar{animation:arena-arrive .36s var(--arena-ease) both}
+ @keyframes arena-arrive{from{opacity:.72;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+}
+@media(prefers-reduced-motion:reduce){
+ #pageHome :is(.quickbar,.quickplay,#tournamentBtn,#leagueBtn,#rouletteBtn,#bloodbladeBtn){animation:none;transition:none;transform:none}
+}
+
+</style>
 </head>
 <body class="kf-home-active">
 <div id="kfTabGate"><p id="kfTabMessage" role="status"></p><button type="button" id="kfTabRetry" class="btn" hidden></button></div>
@@ -2068,18 +2241,18 @@ header.topnav :is(button,a):focus-visible,
       </div>
       <nav class="nav-tabs">
         <button class="nav-tab active" id="navHome" type="button" data-page="home">
-          <span class="nt-icon">🏠</span>
+          <span class="nt-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10H15v-6H9v6H3z"/></svg></span>
           <span class="nt-label">Home</span>
         </button>
         <button class="nav-tab" id="navTable" type="button" data-page="table">
-          <span class="nt-icon">📊</span>
+          <span class="nt-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10h4v10M10 20V4h4v16M16 20v-7h4v7M2 20h20"/></svg></span>
           <span class="nt-label">Table</span>
         </button>
         <button class="nav-tab" id="navHonors" type="button" data-page="honors">
-  <span class="nt-icon">🏅</span>
+  <span class="nt-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="6"/><path d="m8 14-2 7 6-3 6 3-2-7"/></svg></span>
   <span class="nt-label">Honors</span>
         </button>
-        <button class="nav-tab" id="navVip" type="button" data-page="vip" title="Themes" aria-label="Themes"><span class="nt-icon" aria-hidden="true">🎨</span><span class="nt-label">Themes</span></button>
+        <button class="nav-tab" id="navVip" type="button" data-page="vip" title="Themes" aria-label="Themes"><span class="nt-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 21 9 12 21 3 9zM3 9h18M8 9l4 12 4-12M8 9l4-6 4 6"/></svg></span><span class="nt-label">Themes</span></button>
         <button class="nav-tab" id="navAdmin" type="button" data-page="admin" hidden><span class="nt-icon admin-knight-icon" aria-hidden="true"><svg viewBox="0 0 64 64" width="30" height="30" xmlns="http://www.w3.org/2000/svg" focusable="false"><defs><linearGradient id="knightSteel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".42" stop-color="#cfd9e6"/><stop offset=".75" stop-color="#7b8b9f"/><stop offset="1" stop-color="#e8f0f6"/></linearGradient><linearGradient id="knightField" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#213858"/><stop offset="1" stop-color="#0b152b"/></linearGradient></defs><circle cx="32" cy="32" r="30" fill="url(#knightField)" stroke="#c7a65e" stroke-width="2"/><path d="M18 53 21 44 13 39 16 32 12 23 18 15 30 10 41 14 47 23 50 34 46 39 52 52Z" fill="url(#knightSteel)" stroke="#42546b" stroke-width="2"/><path d="m23 18 10-7 10 7 4 12-5-4-6-10-8 12-9 3z" fill="#f5f7fa" stroke="#8494a8" stroke-width="1.3"/><path d="m19 31 16-4 11 5-5 5-19-1z" fill="#17253b" stroke="#9eafc4" stroke-width="1.5"/><path d="m29 35 3 16 10-13-5 2-3 7-1-13z" fill="#5e7188"/><path d="m18 51 11-6 7 7 9-9 4 10" fill="none" stroke="#f1dfad" stroke-width="2"/><path d="m30 10 2-7 5 7" fill="#d9c18b" stroke="#66522c" stroke-width="1"/></svg></span><span class="nt-label">Admin</span></button>
       </nav>
     </div>
@@ -2143,7 +2316,7 @@ header.topnav :is(button,a):focus-visible,
         <span class="quickstate" id="quickState" aria-live="polite">5-minute game · Match by wins</span>
         <small style="display:block;font-size:10px;opacity:.72">If no human is available, unranked AI practice may be offered.</small>
       </span>
-      <span class="quick-arrow" aria-hidden="true"></span>
+      <svg class="arena-knight" viewBox="0 0 220 230" aria-hidden="true" focusable="false" fill="none" xmlns="http://www.w3.org/2000/svg"><g stroke="currentColor" opacity=".18" stroke-width="1"><circle cx="115" cy="112" r="95"/><circle cx="115" cy="112" r="72"/><path d="M115 0v230M0 112h220M20 17l190 190M210 17L20 207"/></g><path d="M53 198h126l7 18H42l11-18ZM64 188l10-25c8-20 23-38 36-56l-24 13-27-4-21-19 34-40 12-6 10-34 25 22c34 0 58 26 60 59 2 28-17 49-20 74l4 16H64Z" fill="currentColor"/><path d="M81 77l19-9 12 6-14 8-17-5Zm40-23 16 15 13 29-8 30-17 23 10-36-5-27-9-34Z" fill="var(--arena-action)"/><path d="M63 93l15-5-8 12-7-7Z" fill="var(--arena-action)"/></svg><span class="quick-arrow" aria-hidden="true"></span>
     </button>
     <button class="btn" id="cancelQueue" hidden>Cancel</button>
   </div>
