@@ -1863,7 +1863,7 @@ async function kfPollQueueOnce(){
     .maybeSingle();
   if(res.error || !kfQueueSearching || !currentUser || currentUser.id!==queueUserId) return;
   var data = res.data;
-  if(data?.status==="waiting"&&!pendingQueueIsRoulette&&!pendingQueueIsBloodblade&&kfFeatureFlags.quick_play_bot===true&&Date.now()-Date.parse(data.queued_at)>=10000){
+  if(data?.status==="waiting"&&!pendingQueueIsRoulette&&!pendingQueueIsBloodblade&&kfFeatureFlags.quick_play_bot===true&&Date.now()-Date.parse(data.queued_at)>=25000){
     var fallback=await sb.rpc("kf_quick_play_bot_fallback");
     if(!kfQueueSearching||!currentUser||currentUser.id!==queueUserId)return;
     if(!fallback.error&&fallback.data?.status==="matched")data=Object.assign({},data,fallback.data);
