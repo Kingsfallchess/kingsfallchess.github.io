@@ -2252,6 +2252,88 @@ body:not(.game-focus) ::selection{background:var(--arena-action);color:var(--are
   @media(prefers-reduced-motion:reduce){body:not(.game-focus) header.topnav .nav-tabs .nav-tab{transition:none}}
 }
 </style>
+<style id="kf-nocturne">
+/* Kingsfall NOCTURNE — editorial royal club, not a game dashboard. */
+:root{--arena-bg:#16131a;--arena-panel:#211c25;--arena-raised:#302632;--arena-line:#50404e;--arena-ink:#f7ede3;--arena-muted:#c6b7c1;--arena-action:#efcc91;--arena-on:#281821}
+body.theme-ocean{--arena-bg:#111925;--arena-panel:#1c2635;--arena-raised:#29384b;--arena-line:#405167;--arena-ink:#f0f3f8;--arena-muted:#c2cddd;--arena-action:#e6c997;--arena-on:#1b2633}
+body:not(.game-focus):not(.online):not(.computer-mode){background:radial-gradient(ellipse at 86% 0%,#402431 0%,transparent 42%),var(--arena-bg)}
+body.theme-ocean:not(.game-focus):not(.online):not(.computer-mode){background:radial-gradient(ellipse at 86% 0%,#24394d 0%,transparent 42%),var(--arena-bg)}
+body:not(.game-focus) > .wrap{width:min(1216px,calc(100% - 64px))}
+header.topnav .brand-text{font:700 clamp(20px,2.4vw,27px)/1 Georgia,"Times New Roman",serif;letter-spacing:.13em;color:var(--arena-ink)}
+header.topnav .brand-tag{font-size:9px;letter-spacing:.16em;margin-top:5px}
+header.topnav .brand-crown{border:1px solid #ac895c;background:transparent;border-radius:50%}
+header.topnav .nav-tab.active{background:#efcc9112;color:var(--arena-action)}
+body:not(.game-focus) header.topnav #signUp{background:var(--arena-action);color:var(--arena-on)}
+#pageHome .quickbar{background:linear-gradient(112deg,#3b202f 0%,#2b1d2b 59%,#211b25 100%);border:1px solid #946d60;border-radius:6px;box-shadow:0 12px 40px #09060d38}
+body.theme-ocean #pageHome .quickbar{background:linear-gradient(112deg,#27374a,#192633 70%);border-color:#80705e}
+#pageHome .quickbar::before{content:"";position:absolute;inset:8px;border:1px solid #e6c99724;pointer-events:none;border-radius:2px;z-index:2}
+#pageHome .quickbar .quickplay{min-height:256px;color:#fae3b9;padding:30px 28px;border-radius:6px;gap:12px}
+#pageHome .quick-copy{max-width:62%;gap:10px}
+#pageHome .quick-copy::before{content:"KINGSFALL / CHESS";font:650 10px/1.2 system-ui,sans-serif;letter-spacing:.22em;color:#e5bfa2}
+#pageHome .quick-title{font:500 clamp(38px,5.2vw,72px)/.95 Georgia,"Times New Roman",serif;letter-spacing:-.045em;color:#fff0d3;text-wrap:balance}
+#pageHome .quickstate{color:#f5e1c7;font-weight:650;font-size:14px}
+#pageHome .quick-copy small{color:#d9c4c6;font-weight:400}
+#pageHome .quick-arrow{align-self:flex-end;background:#efcc91;border:0;color:#281821;width:42px;height:42px;box-shadow:0 0 0 5px #efcc9116}
+#pageHome .quickbar .quickplay:focus-visible{outline:2px solid #fbe0ad;outline-offset:-5px}
+#pageHome .arena-knight{width:39%;height:100%;inset:0 2% auto auto;color:#e8c38b;opacity:1}
+html.kf-fa #pageHome .arena-knight{inset:0 auto auto 2%}
+#pageHome .arena-knight .nocturne-piece{filter:drop-shadow(0 8px 8px #0005)}
+#pageHome .quickbar #cancelQueue:not([hidden]){background:#f3d9aa;color:#2b1d2b}
+#pageHome :is(#tournamentBtn,#leagueBtn,#rouletteBtn,#bloodbladeBtn){border-radius:6px;border-color:var(--arena-line);background:var(--arena-panel);min-height:120px;padding:17px 18px;box-shadow:none}
+#pageHome #tournamentBtn:not(.registered):not(.live){background:var(--arena-panel);border-color:var(--arena-line)}
+#pageHome #tournamentBtn.registered{border-color:#a2c696}
+#pageHome #tournamentBtn.live{border-color:#f2a28f}
+#pageHome :is(.tb-title,.league-name,.rb-title,.bloodblade-text strong){font:600 clamp(17px,2.1vw,25px)/1.12 Georgia,"Times New Roman",serif;letter-spacing:0;color:var(--arena-ink)}
+#pageHome .tb-timer{color:var(--arena-action);font-size:13px;border:1px solid var(--arena-line);padding:5px 7px;border-radius:4px;background:var(--arena-bg)}
+#pageHome .champion-banner{border:0;border-bottom:1px solid var(--arena-line);background:transparent;box-shadow:none;border-radius:0;padding:12px 2px}
+#pageHome .champion-label{letter-spacing:.14em;color:var(--arena-action)}
+#pageHome .champion-name{font-family:Georgia,"Times New Roman",serif;font-size:23px}
+#pageHome .computer-panel,#pageHome .history-section,#pageTable .lb-wrap,#pageHonors .honors-container,#pageVip .vip-studio,#pageVipOffer .vip-studio{border-radius:6px;background:var(--arena-panel);border-color:var(--arena-line)}
+#pageHome .computer-title,#pageHome .history-head h2,#pageTable .lb-head h2,#pageHonors .honors-container h1{font:600 clamp(20px,2.6vw,32px)/1.15 Georgia,"Times New Roman",serif;letter-spacing:0}
+#pageHome .computer-head .btn.gold,#pageHome .side .btn.gold,#pageVip .vip-studio-actions .btn.gold{background:var(--arena-action);color:var(--arena-on)}
+#pageHome .computer-head .btn,#pageHome .side .btn,#pageVip .btn{border-radius:5px}
+#pageHome .hist-row,#pageTable .lb-table-head,#pageTable .lb-list,#pageVip .vip-choice:not(.selected){border-radius:4px}
+#pageTable .lb-row.me{background:#efcc9117}
+#pageHonors .honors-champion:first-child .honors-avatar{border-color:var(--arena-action)}
+body:not(.game-focus):not(.online):not(.computer-mode) #pageHome :is(.board-panel,.side){border-radius:6px}
+body.game-focus:not(.kf-wc-title) .game-fullscreen .gfs-clock.active{background:var(--arena-action);color:var(--arena-on)}
+body:not(.game-focus) header.topnav .nav-tabs .nav-tab.active{color:var(--arena-action);background:#efcc9114}
+@media(min-width:901px){
+ body:not(.game-focus):not(.online):not(.computer-mode) #pageHome.active{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px}
+ body:not(.game-focus):not(.online):not(.computer-mode) #pageHome .quickbar .quickplay{min-height:256px}
+}
+@media(max-width:900px){
+ body:not(.game-focus) > .wrap{width:calc(100% - 32px)}
+ #pageHome .quickbar .quickplay{min-height:210px;padding:24px 20px}
+ #pageHome :is(#tournamentBtn,#leagueBtn,#rouletteBtn,#bloodbladeBtn){min-height:88px;padding:13px 15px}
+}
+@media(max-width:700px){
+ body:not(.game-focus) > .wrap{width:calc(100% - 24px)}
+ body:not(.game-focus) > .wrap > header.topnav{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px}
+ header.topnav .brand{grid-column:1;grid-row:1;min-width:0}
+ header.topnav .brand-text{font-size:clamp(15px,4.2vw,20px);letter-spacing:.06em}
+ header.topnav .brand-tag{display:none}
+ header.topnav .topnav-right{grid-column:2;grid-row:1;justify-content:flex-end;max-width:100%;gap:4px}
+ header.topnav .topnav-right .btn,header.topnav #buyTokensBtn{font-size:11px;padding:5px 7px}
+ header.topnav #avatarThumb{width:34px;height:34px}
+ #pageHome .quickbar .quickplay{min-height:196px;padding:20px 16px}
+ #pageHome .quick-title{font-size:clamp(34px,10vw,50px)}
+ #pageHome .quick-copy{max-width:64%;gap:7px}
+ #pageHome .quick-copy::before{font-size:9px;letter-spacing:.14em}
+ #pageHome .quickstate{font-size:12px}
+ #pageHome .quick-copy small{font-size:11px!important}
+ #pageHome .arena-knight{width:37%;opacity:.9}
+ #pageHome .quick-arrow{width:33px;height:33px}
+ #pageHome :is(#tournamentBtn,#leagueBtn,#rouletteBtn,#bloodbladeBtn){min-height:78px;padding:10px 12px}
+ #pageHome .tb-timer{font-size:11px;padding:4px;min-width:7ch}
+ #pageHome .computer-panel,#pageHome .history-section,#pageTable .lb-wrap,#pageHonors .honors-container,#pageVip .vip-studio{padding:14px}
+ body:not(.game-focus) header.topnav .nav-tabs{background:var(--arena-bg);border-top-color:var(--arena-line)}
+ body:not(.game-focus) header.topnav .nav-tabs .nav-tab.active{background:#efcc9114;color:var(--arena-action)}
+}
+@media(max-width:420px){body:not(.game-focus) > .wrap > header.topnav{grid-template-columns:minmax(0,1fr);gap:7px}header.topnav .topnav-right{grid-column:1;grid-row:2;justify-content:flex-start}}
+@media(max-width:360px){#pageHome .quick-copy{max-width:70%}#pageHome .arena-knight{opacity:.52}#pageHome .quick-title{font-size:32px}}
+@media(hover:hover) and (pointer:fine){#pageHome :is(#tournamentBtn,#leagueBtn,#rouletteBtn,#bloodbladeBtn):hover:not(:disabled){background:var(--arena-raised);border-color:var(--arena-action)}}
+</style>
 </head>
 <body class="kf-home-active">
 <div id="kfTabGate"><p id="kfTabMessage" role="status"></p><button type="button" id="kfTabRetry" class="btn" hidden></button></div>
@@ -2343,7 +2425,7 @@ body:not(.game-focus) ::selection{background:var(--arena-action);color:var(--are
         <span class="quickstate" id="quickState" aria-live="polite">5-minute game · Match by wins</span>
         <small style="display:block;font-size:10px;opacity:.72">If no human is available, unranked AI practice may be offered.</small>
       </span>
-      <svg class="arena-knight" viewBox="0 0 220 230" aria-hidden="true" focusable="false" fill="none" xmlns="http://www.w3.org/2000/svg"><g stroke="currentColor" opacity=".18" stroke-width="1"><circle cx="115" cy="112" r="95"/><circle cx="115" cy="112" r="72"/><path d="M115 0v230M0 112h220M20 17l190 190M210 17L20 207"/></g><path d="M53 198h126l7 18H42l11-18ZM64 188l10-25c8-20 23-38 36-56l-24 13-27-4-21-19 34-40 12-6 10-34 25 22c34 0 58 26 60 59 2 28-17 49-20 74l4 16H64Z" fill="currentColor"/><path d="M81 77l19-9 12 6-14 8-17-5Zm40-23 16 15 13 29-8 30-17 23 10-36-5-27-9-34Z" fill="var(--arena-action)"/><path d="M63 93l15-5-8 12-7-7Z" fill="var(--arena-action)"/></svg><span class="quick-arrow" aria-hidden="true"></span>
+      <svg class="arena-knight" viewBox="0 0 220 230" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="nocturne-metal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f8e9c9"/><stop offset=".48" stop-color="#e4bc83"/><stop offset="1" stop-color="#946347"/></linearGradient></defs><g fill="none" stroke="#e9c58f" opacity=".27"><circle cx="110" cy="114" r="95"/><circle cx="110" cy="114" r="84"/><path d="M110 8v212M4 114h212M35 39l150 150M185 39 35 189" stroke-dasharray="2 7"/></g><g class="nocturne-piece" transform="translate(22 26) scale(1.76)"><path d="M32.3 88Q32.3 82.7 33.6 78.3Q34.9 73.9 36.5 71.6Q37.4 70.4 39.1 68.4Q40.9 66.4 43.8 63.5Q47.3 60 48.8 57.8Q50.2 55.6 50.2 53.3Q50.2 52.3 50 51.4H49.6Q49.5 52.3 48 53.9Q46.5 55.5 44.4 56.1Q43.3 56.5 41.5 56.7Q39.7 57 37.3 57.2Q36 58.1 34.5 59.6Q33 61.1 31.4 63.3Q28.2 67.5 25.6 67.5Q22.8 67.5 21 66.8Q19.2 66.2 18.1 64.5L13.3 56.8Q14 55.4 14.8 53.2Q15.7 51.1 16.6 48.4Q17.6 45.6 18.6 43.6Q19.7 41.6 20.5 40.5Q22.4 38.1 23.6 33.5Q24.5 30.3 25.3 28.3Q26.1 26.3 27.6 24.8Q29.2 23.3 32.2 21.7Q33.2 18.6 33.2 15.1Q33.2 13.4 32.9 11.7Q32.7 10 32.3 8.3H34.9Q40.6 10.5 41.8 15.9H42.4Q42.9 14.9 43.1 12.6Q43.3 10.3 43.3 8.8Q43.3 7.9 43.2 6.9Q43.2 5.9 43.1 5.2H46.9Q50.1 6.9 52.1 10.5Q54 14 54 18.1Q60.7 20 66.7 24.9Q72.7 29.9 77.2 37.6Q81.6 45.2 83.7 55.2Q85.2 62.6 86 70.6Q86.7 78.5 86.7 87V88ZM72.2 80.8H79.4Q79.4 72.3 78.5 64.3Q77.5 56.4 75.6 49.7Q73.7 43 70.4 38.4Q68 35 65.6 32.4Q63.1 29.8 60.5 28.2L59.5 28.8Q64 32.6 67 37.2Q70 41.8 71.5 48.7Q73 55.6 73 66.6Q73 70.6 72.8 74.2Q72.7 77.7 72.2 80.8ZM34.7 34.6Q36.1 34.6 37.4 33.6Q38.7 32.5 40.1 32.5L40.9 32.6V31.6L37.9 30.8Q37.3 30.5 36.6 30.4Q35.9 30.3 35.2 30.3Q33.5 30.3 32.3 31Q31.2 31.6 31.2 32.8V33.6L31.3 34Q32.2 34.6 34.7 34.6ZM23.9 57.9Q24.2 56.4 25.4 54.4Q26.6 52.4 28.7 50.8L28.3 50.3Q25.3 50.4 23.4 51.9Q21.5 53.3 20.9 55.5Q21.4 56.4 22.3 57.1Q23.2 57.8 23.9 57.9Z" fill="url(#nocturne-metal)" stroke="#251923" stroke-width="1.1" stroke-linejoin="round"/></g><path d="M68 210h84" stroke="#d7a876" opacity=".6"/></svg><span class="quick-arrow" aria-hidden="true"></span>
     </button>
     <button class="btn" id="cancelQueue" hidden>Cancel</button>
   </div>
