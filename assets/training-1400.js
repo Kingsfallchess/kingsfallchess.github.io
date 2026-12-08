@@ -6,46 +6,939 @@ if(!anchor||document.getElementById("pageTraining")||typeof window.Chess!=="func
 const lang=()=>{try{const p=localStorage.getItem("kf_android_ui_language_v1");if(p)return p==="fa";}catch(e){}return /^fa/i.test(navigator.language||"");};
 let fa=lang();const tr=(en,ir)=>fa?ir:en;
 const lessons=[
-{id:"english-sym",side:"w",name:["English • Symmetrical Four Knights","انگلیسی متقارن • چهار اسب"],line:"c4 c5 Nc3 Nc6 Nf3 Nf6 g3 g6 Bg2 Bg7 O-O O-O d4 cxd4 Nxd4 Nxd4 Qxd4 d6 Rd1 Be6 Be3 Qc7 Rac1",
-notes:[["Control d5 without committing the d-pawn.","کنترل d5 بدون حرکت پیاده d."],["Develop the knight and support d5.","اسب را توسعه بده و d5 را کنترل کن."],["Develop and prepare to castle.","توسعه و آماده‌سازی قلعه."],["Prepare the kingside fianchetto.","آماده‌سازی فیل جناح شاه."],["Place the bishop on the long diagonal.","فیل در قطر بلند."],["Secure the king before opening the center.","قبل از باز کردن مرکز شاه را امن کن."],["Challenge the center now that the king is safe.","حالا با d4 مرکز را باز کن."],["Recapture with a central knight.","با اسب در مرکز پس بگیر."],["Recapture the knight; do not lose material.","اسب را با وزیر پس بگیر."],["Place the f-rook on the semi-open d-file.","رخ جناح شاه را به ستون نیمه‌باز d ببر."],["Develop the bishop; clear c1 for the other rook.","فیل را توسعه بده تا c1 برای رخ آزاد شود."],["Bring the a-rook to c1 to support the c4-pawn and future activity.","رخ a را به c1 ببر تا از پیاده c4 حمایت کند و برای فعالیت آینده آماده باشد."]],
-plan:["Pressure the semi-open d-file and support c4 from c1. Consider Nd5 only if it cannot be profitably exchanged or chased by pawns; c4 can support d5. Never move a rook automatically into a tactical threat.","روی ستون نیمه‌باز d فشار بیاور و از c4 با رخ c1 حمایت کن. اگر اسب قابل تعویض سودآور یا رانده شدن با پیاده نیست، Nd5 را بررسی کن؛ پیاده c4 می‌تواند پشتیبان d5 باشد. رخ را کورکورانه حرکت نده."]},
-{id:"english-e5",side:"w",name:["English • Against ...e5","انگلیسی • مقابل e5"],line:"c4 e5 Nc3 Nf6 g3 d5 cxd5 Nxd5 Bg2 Nb6 Nf3 Nc6 O-O Be7 d3 O-O Be3 Be6 Rc1 f6 d4 exd4 Nxd4 Nxd4 Bxd4 c6 Qd2 Qd7 Rfd1",
-notes:[["Start with c4.","با c4 شروع کن."],["Develop and control d5.","اسب را توسعه بده و d5 را کنترل کن."],["Prepare Bg2.","فیل g2 را آماده کن."],["Challenge Black's central break.","با پیشروی مرکزی سیاه مقابله کن."],["Activate the long diagonal.","قطر بلند را فعال کن."],["Develop before attacking.","قبل از حمله توسعه بده."],["Castle to safety.","قلعه برو."],["Support e4 and develop the bishop next.","e4 را کنترل کن و فیل را توسعه بده."],["Develop and clear c1.","فیل را توسعه بده و c1 را آزاد کن."],["Use the open c-file.","از ستون باز c استفاده کن."],["Break with d4 when ready.","وقتی آماده‌ای d4 را بازی کن."],["Recapture centrally.","در مرکز پس بگیر."],["Recapture with the bishop.","با فیل پس بگیر."],["Connect the rooks and clear d1.","رخ‌ها را متصل و d1 را آزاد کن."],["Bring the other rook to d1.","رخ دیگر را به d1 ببر."]],
-plan:["This is a model line, not a forced sequence. Against ...e5, watch ...d5 and time your own d4. Use the files after exchanges, and seek supported knight squares rather than forcing an outpost.","این شاخه نمونه است، نه اجباری. در مقابل e5 مراقب d5 باش و زمان d4 را انتخاب کن. بعد از تعویض‌ها از ستون‌ها استفاده کن و دنبال خانه امن اسب باش."]},
-{id:"english-d5",side:"w",name:["English • Against early ...d5","انگلیسی • مقابل d5 زودهنگام"],line:"c4 Nf6 Nc3 e6 Nf3 d5 d4 Be7 Bg5 O-O e3 Nbd7 Rc1 c6 Bd3 dxc4 Bxc4",
-notes:[["Control the center from the flank.","مرکز را از جناح کنترل کن."],["Develop a knight.","اسب را توسعه بده."],["Develop the other knight.","اسب دیگر را توسعه بده."],["Transpose into the Queen's Gambit structure.","به ساختار گامبی وزیر تبدیل شو."],["Develop with pressure on f6.","فیل را با فشار بر f6 توسعه بده."],["Support d4 and open the bishop.","d4 را حمایت کن و راه فیل را باز کن."],["Use c1 when the bishop has left.","با آزاد شدن c1 رخ را به آنجا ببر."],["Develop the bishop.","فیل را توسعه بده."],["Recover the pawn.","پیاده را پس بگیر."]],
-plan:["When Black plays ...d5 early, d4 can transpose into a Queen's Gambit Declined. Castle next when safe. Do not insist on a fianchetto or rook placement if the position calls for something else.","وقتی سیاه زود d5 بازی کند، d4 می‌تواند به گامبی وزیر پذیرفته‌نشده تبدیل شود. در فرصت مناسب قلعه برو؛ به آرایش ثابت یا فیل g2 اصرار نکن."]},
-{id:"scandi-a5",side:"b",name:["Scandinavian • Queen to a5","اسکاندیناوی • وزیر a5"],line:"e4 d5 exd5 Qxd5 Nc3 Qa5 d4 Nf6 Nf3 c6 Bc4 Bf5 O-O e6 Re1 Nbd7",
-notes:[["Challenge e4 immediately.","فوراً با e4 مقابله کن."],["Recover the pawn with the queen.","با وزیر پیاده را پس بگیر."],["Retreat to a5 when Nc3 attacks the queen.","وقتی Nc3 وزیر را تهدید کرد به a5 برو."],["Develop the knight and control e4.","اسب را توسعه بده و e4 را کنترل کن."],["Give the queen a retreat route and support the center.","مسیر عقب‌نشینی وزیر و حمایت مرکز."],["Develop the bishop before ...e6 blocks it.","قبل از بسته شدن مسیر فیل با e6 آن را توسعه بده."],["Open the dark-squared bishop and stabilize the center.","راه فیل سیاه‌خانه را باز و مرکز را محکم کن."],["Develop the remaining knight.","اسب دیگر را توسعه بده."]],
-plan:["Develop the dark-squared bishop, then castle when legal and safe. Watch for Nb5, Bd2 and discovered attacks on the queen. If a5 becomes unsafe, retreat rather than defending it at all costs.","فیل سیاه‌خانه را توسعه بده و سپس در شرایط امن قلعه برو. مراقب Nb5 و Bd2 و حمله کشفی به وزیر باش. اگر a5 ناامن شد وزیر را عقب ببر."]},
-{id:"scandi-d8",side:"b",name:["Scandinavian • Safe retreat to d8","اسکاندیناوی • بازگشت وزیر به d8"],line:"e4 d5 exd5 Qxd5 Nc3 Qd8 d4 Nf6 Nf3 c6 Bc4 Bf5 O-O e6",
-notes:[["Challenge the center.","با مرکز مقابله کن."],["Recover the pawn.","پیاده را پس بگیر."],["Return the queen home and avoid further attacks.","وزیر را به خانه اولیه برگردان."],["Develop a knight.","اسب را توسعه بده."],["Build a stable pawn structure.","ساختار پیاده‌ای محکم بساز."],["Develop outside the pawn chain.","فیل را خارج از زنجیره پیاده توسعه بده."],["Open the other bishop.","راه فیل دیگر را باز کن."]],
-plan:["Qd8 gives up queen activity for a safer queen. Develop quickly and castle. Do not waste further queen moves.","d8 وزیر را امن‌تر می‌کند اما فعالیت آن کمتر است. سریع توسعه بده و قلعه برو؛ حرکت اضافی وزیر نکن."]},
-{id:"scandi-advance",side:"b",name:["Scandinavian • If White plays e5","اسکاندیناوی • اگر سفید e5 بازی کرد"],line:"e4 d5 e5 c5 Nf3 Nc6 Bb5 Bg4 O-O e6",
-notes:[["Challenge e4.","e4 را به چالش بکش."],["Attack the base of the advanced pawn chain with c5.","با c5 پایه زنجیره پیاده‌ها را هدف بگیر."],["Increase pressure on d4.","فشار روی d4 را بیشتر کن."],["Develop the bishop before e6.","فیل را قبل از e6 توسعه بده."],["Support d5 and open the other bishop.","d5 را حمایت کن و راه فیل دیگر را باز کن."]],
-plan:["If White does not capture on d5, do not bring the queen out. Attack the center and develop; this is one sample response to e5.","اگر سفید در d5 نگرفت، وزیر را بیرون نیاور. مرکز را هدف بگیر و توسعه بده؛ این یک پاسخ نمونه به e5 است."]},
-{id:"nimzo",side:"b",name:["Nimzo-Indian • c4 and Nc3","نیمزو ایندین • مقابل c4 و Nc3"],line:"d4 Nf6 c4 e6 Nc3 Bb4 e3 O-O Bd3 d5 Nf3 c5 O-O Nc6",
-notes:[["Control e4 and keep your options open.","e4 را کنترل کن و انتخاب‌ها را باز نگه دار."],["White has played c4; prepare Bb4 if Nc3 follows.","سفید c4 بازی کرده؛ برای Bb4 در صورت Nc3 آماده شو."],["Pin the c3-knight to the king and restrain e4.","اسب c3 را به شاه آچمز کن و e4 را مهار کن."],["Secure the king.","شاه را امن کن."],["Fight for the center with d5.","با d5 برای مرکز بجنگ."],["Pressure d4 using c5.","با c5 روی d4 فشار بیاور."],["Develop the other knight.","اسب دیگر را توسعه بده."]],
-plan:["Against c4 and Nc3, use ...Bb4 and pressure e4/d4. Exchange on c3 only when justified; doubled c-pawns are a possible target, not a guaranteed advantage.","در مقابل c4 و Nc3 با Bb4 روی e4 و d4 فشار بیاور. فقط در صورت توجیه فیل را با اسب c3 تعویض کن؛ پیاده دوبل به‌خودی‌خود برتری قطعی نیست."]},
-{id:"qgd",side:"b",name:["Queen's Gambit Declined • Nf3 instead of Nc3","گامبی وزیر پذیرفته‌نشده • Nf3 به‌جای Nc3"],line:"d4 Nf6 c4 e6 Nf3 d5 Nc3 Be7 Bg5 O-O e3 h6 Bh4 Nbd7",
-notes:[["Start flexibly with Nf6.","با Nf6 انعطاف‌پذیر شروع کن."],["Prepare the Indian defense.","دفاع هندی را آماده کن."],["No knight on c3 yet; use d5 instead of forcing the Nimzo.","هنوز اسب روی c3 نیست؛ به‌جای نیمزو، d5 بازی کن."],["Develop the bishop.","فیل را توسعه بده."],["Castle.","قلعه برو."],["Ask the bishop to choose.","فیل سفید را وادار به انتخاب کن."],["Develop the knight.","اسب را توسعه بده."]],
-plan:["When White avoids the Nimzo, this is a reliable alternative. Develop, support d5 and look for the ...c5 or ...e5 break when the position allows.","وقتی سفید از نیمزو اجتناب کرد، این دفاع جایگزین است. توسعه بده، d5 را حمایت کن و در زمان مناسب c5 یا e5 را بررسی کن."]},
-{id:"london",side:"b",name:["Against London • King's Indian setup","مقابل لندن • آرایش کینگز ایندین"],line:"d4 Nf6 Bf4 g6 e3 Bg7 Nf3 O-O Be2 d6 O-O c5 c3 Nc6",
-notes:[["Control e4 and wait for White's setup.","e4 را کنترل کن و آرایش سفید را ببین."],["Bf4 reveals the London; prepare Bg7.","Bf4 نشانه لندن است؛ فیل g7 را آماده کن."],["Develop on the long diagonal.","فیل را روی قطر بلند توسعه بده."],["Castle before central action.","پیش از درگیری مرکزی قلعه برو."],["Control e5 and keep the center flexible.","e5 را کنترل کن و مرکز را منعطف نگه دار."],["Challenge d4 with c5 in this position.","در این وضعیت با c5 به d4 فشار بیاور."],["Develop and increase central pressure.","توسعه بده و فشار مرکز را زیاد کن."]],
-plan:["This is a King's Indian-style setup against the London, not a standard KID move order. Look for ...c5 or ...e5 based on the position. Watch White's pressure on h7 and do not play a routine kingside attack.","این آرایش شبیه کینگز ایندین در برابر لندن است، نه ترتیب استاندارد آن. براساس وضعیت c5 یا e5 را بررسی کن و مراقب فشار سفید روی h7 باش."]},
-{id:"london-late",side:"b",name:["Against London • Nf3 first","مقابل لندن • ابتدا Nf3"],line:"d4 Nf6 Nf3 g6 Bf4 Bg7 e3 O-O Be2 d6 O-O c5",
-notes:[["Start flexibly.","انعطاف‌پذیر شروع کن."],["Choose the fianchetto route; if White plays c4 instead, the King's Indian remains possible.","مسیر فینکتو را انتخاب کن؛ اگر سفید c4 بازی کند، کینگز ایندین ممکن است."],["White has chosen London; develop the bishop.","سفید لندن را انتخاب کرده؛ فیل را توسعه بده."],["Castle.","قلعه برو."],["Support the center.","مرکز را حمایت کن."],["Challenge d4.","d4 را هدف بگیر."]],
-plan:["If White plays Nf3 before showing their plan, ...g6 is a flexible choice for this repertoire. It also commits you to a different defense if c4 follows; do not assume the Nimzo is still available. If you already played ...e6, prefer a timely ...c5 or ...d5 rather than blindly copying the KID setup.","اگر سفید اول Nf3 بازی کرد، g6 انتخاب منعطف این مجموعه است؛ اما اگر بعداً c4 بازی کند دیگر لزوماً نیمزو در دسترس نیست. اگر قبلاً e6 بازی کرده‌ای، به جای تقلید کورکورانه کینگز ایندین، c5 یا d5 مناسب را بررسی کن."]}];
+ {
+  "id": "english-sym",
+  "side": "w",
+  "name": [
+   "English • Symmetrical Four Knights",
+   "انگلیسی متقارن • چهار اسب"
+  ],
+  "line": "c4 c5 Nc3 Nc6 Nf3 Nf6 g3 g6 Bg2 Bg7 O-O O-O d4 cxd4 Nxd4 Nxd4 Qxd4 d6 Rd1 Be6 Be3 Qc7 Rac1 a6 Nd5 Bxd5 cxd5 Qd7 Qd2",
+  "notes": [
+   [
+    "Control d5 without committing the d-pawn.",
+    "کنترل d5 بدون حرکت پیاده d."
+   ],
+   [
+    "Develop the knight and support d5.",
+    "اسب را توسعه بده و d5 را کنترل کن."
+   ],
+   [
+    "Develop and prepare to castle.",
+    "توسعه و آماده‌سازی قلعه."
+   ],
+   [
+    "Prepare the kingside fianchetto.",
+    "آماده‌سازی فیل جناح شاه."
+   ],
+   [
+    "Place the bishop on the long diagonal.",
+    "فیل در قطر بلند."
+   ],
+   [
+    "Secure the king before opening the center.",
+    "قبل از باز کردن مرکز شاه را امن کن."
+   ],
+   [
+    "Challenge the center now that the king is safe.",
+    "حالا با d4 مرکز را باز کن."
+   ],
+   [
+    "Recapture with a central knight.",
+    "با اسب در مرکز پس بگیر."
+   ],
+   [
+    "Recapture the knight; do not lose material.",
+    "اسب را با وزیر پس بگیر."
+   ],
+   [
+    "Place the f-rook on the semi-open d-file.",
+    "رخ جناح شاه را به ستون نیمه‌باز d ببر."
+   ],
+   [
+    "Develop the bishop; clear c1 for the other rook.",
+    "فیل را توسعه بده تا c1 برای رخ آزاد شود."
+   ],
+   [
+    "Bring the a-rook to c1 to support the c4-pawn and future activity.",
+    "رخ a را به c1 ببر تا از پیاده c4 حمایت کند و برای فعالیت آینده آماده باشد."
+   ],
+   [
+    "Nd5 attacks the queen on c7. If ...Bxd5, cxd5 opens the c-file with tempo.",
+    "Nd5 وزیر c7 را تهدید می‌کند. اگر Bxd5 شد، cxd5 ستون c را با تمپو باز می‌کند."
+   ],
+   [
+    "Recapture with the c-pawn: the rook on c1 now attacks the queen on c7.",
+    "با پیاده c پس بگیر؛ اکنون رخ c1 وزیر c7 را تهدید می‌کند."
+   ],
+   [
+    "Support the c1-rook and prepare pressure on c7/d6.",
+    "رخ c1 را حمایت کن و فشار روی c7/d6 را آماده کن."
+   ]
+  ],
+  "plan": [
+   "After Rd1 and Rac1, ...a6 allows Nd5 with tempo. If ...Bxd5, cxd5 opens the c-file and attacks the queen. Target d6 and contest c7; check opposing rook activity before invading. This is pressure, not a forced win.",
+   "بعد از Rd1 و Rac1، حرکت a6 به سفید فرصت Nd5 با تمپو می‌دهد. اگر Bxd5 شود، cxd5 ستون c را باز و وزیر را تهدید می‌کند. d6 را هدف بگیر و برای c7 بجنگ؛ قبل از نفوذ فعالیت رخ حریف را بررسی کن. این فشار است، نه برد اجباری."
+  ],
+  "attackFrom": 12,
+  "targets": [
+   "c7",
+   "d6",
+   "d5"
+  ]
+ },
+ {
+  "id": "english-e5",
+  "side": "w",
+  "name": [
+   "English • Against ...e5",
+   "انگلیسی • مقابل e5"
+  ],
+  "line": "c4 e5 Nc3 Nf6 g3 d5 cxd5 Nxd5 Bg2 Nb6 Nf3 Nc6 O-O Be7 d3 O-O Be3 Be6 Rc1 f6 d4 exd4 Nxd4 Nxd4 Bxd4 c6 Qd2 Qd7 Rfd1 Rfd8 Qe3 Bf8 Ne4 Nd5 Qf3",
+  "notes": [
+   [
+    "Start with c4.",
+    "با c4 شروع کن."
+   ],
+   [
+    "Develop and control d5.",
+    "اسب را توسعه بده و d5 را کنترل کن."
+   ],
+   [
+    "Prepare Bg2.",
+    "فیل g2 را آماده کن."
+   ],
+   [
+    "Challenge Black's central break.",
+    "با پیشروی مرکزی سیاه مقابله کن."
+   ],
+   [
+    "Activate the long diagonal.",
+    "قطر بلند را فعال کن."
+   ],
+   [
+    "Develop before attacking.",
+    "قبل از حمله توسعه بده."
+   ],
+   [
+    "Castle to safety.",
+    "قلعه برو."
+   ],
+   [
+    "Support e4 and develop the bishop next.",
+    "e4 را کنترل کن و فیل را توسعه بده."
+   ],
+   [
+    "Develop and clear c1.",
+    "فیل را توسعه بده و c1 را آزاد کن."
+   ],
+   [
+    "Use the open c-file; if Black later plays ...c6 it becomes semi-open.",
+    "از ستون باز c استفاده کن؛ اگر سیاه بعداً c6 بازی کند نیمه‌باز می‌شود."
+   ],
+   [
+    "Break with d4 when ready.",
+    "وقتی آماده‌ای d4 را بازی کن."
+   ],
+   [
+    "Recapture centrally.",
+    "در مرکز پس بگیر."
+   ],
+   [
+    "Recapture with the bishop.",
+    "با فیل پس بگیر."
+   ],
+   [
+    "Connect the rooks and clear d1.",
+    "رخ‌ها را متصل و d1 را آزاد کن."
+   ],
+   [
+    "Bring the other rook to d1.",
+    "رخ دیگر را به d1 ببر."
+   ],
+   [
+    "Place the queen centrally, supporting the bishop on d4.",
+    "وزیر را در مرکز قرار بده و از فیل d4 حمایت کن."
+   ],
+   [
+    "Centralize the remaining knight and prepare pressure on f6.",
+    "اسب باقی‌مانده را مرکزی کن و فشار روی f6 را آماده کن."
+   ],
+   [
+    "Keep the queen safe from the d5-knight and increase pressure toward f6.",
+    "وزیر را از حمله اسب d5 دور کن و فشار روی f6 را بیشتر کن."
+   ]
+  ],
+  "plan": [
+   "With Rc1 and Rfd1, target c6 and use the open d-file. Ne4 and Qf3 can increase pressure on f6, but Black's ...Nd5 is active counterplay. Do not force a sacrifice; improve the pieces and look for a concrete weakness.",
+   "با Rc1 و Rfd1 روی c6 فشار بیاور و از ستون باز d استفاده کن. Ne4 و Qf3 می‌توانند فشار روی f6 را بیشتر کنند، اما Nd5 سیاه ضدبازی فعالی است. قربانی اجباری نکن؛ مهره‌ها را بهتر کن و ضعف مشخص پیدا کن."
+  ],
+  "attackFrom": 11,
+  "targets": [
+   "c6",
+   "f6",
+   "d5"
+  ]
+ },
+ {
+  "id": "english-d5",
+  "side": "w",
+  "name": [
+   "English • Against early ...d5",
+   "انگلیسی • مقابل d5 زودهنگام"
+  ],
+  "line": "c4 Nf6 Nc3 e6 Nf3 d5 d4 Be7 Bg5 O-O e3 Nbd7 Rc1 c6 Bd3 dxc4 Bxc4 b5 Bd3 Bb7 O-O a6 e4 c5 e5 Nd5 Bxe7 Qxe7 Ne4",
+  "notes": [
+   [
+    "Control the center from the flank.",
+    "مرکز را از جناح کنترل کن."
+   ],
+   [
+    "Develop a knight.",
+    "اسب را توسعه بده."
+   ],
+   [
+    "Develop the other knight.",
+    "اسب دیگر را توسعه بده."
+   ],
+   [
+    "Transpose into the Queen's Gambit structure.",
+    "به ساختار گامبی وزیر تبدیل شو."
+   ],
+   [
+    "Develop with pressure on f6.",
+    "فیل را با فشار بر f6 توسعه بده."
+   ],
+   [
+    "Support d4 and open the bishop.",
+    "d4 را حمایت کن و راه فیل را باز کن."
+   ],
+   [
+    "Use c1 when the bishop has left.",
+    "با آزاد شدن c1 رخ را به آنجا ببر."
+   ],
+   [
+    "Develop the bishop.",
+    "فیل را توسعه بده."
+   ],
+   [
+    "Recover the pawn.",
+    "پیاده را پس بگیر."
+   ],
+   [
+    "Retreat to d3, where the bishop eyes h7.",
+    "به d3 برگرد؛ فیل h7 را هدف می‌گیرد."
+   ],
+   [
+    "Castle before central expansion.",
+    "قبل از پیشروی مرکزی قلعه برو."
+   ],
+   [
+    "Build a central pawn duo and gain space.",
+    "دو پیاده مرکزی بساز و فضا بگیر."
+   ],
+   [
+    "Push e5 to gain space and attack Nf6.",
+    "با e5 فضا بگیر و اسب f6 را تهدید کن."
+   ],
+   [
+    "Exchange the bishop for Black's e7-bishop and clear g5.",
+    "فیل e7 سیاه را تعویض کن و g5 را آزاد کن."
+   ],
+   [
+    "Centralize the c3-knight; look toward f6 and g5 with your pieces.",
+    "اسب c3 را مرکزی کن؛ با مهره‌ها به f6 و g5 توجه کن."
+   ]
+  ],
+  "plan": [
+   "The e5-pawn restricts Black and gives White room for a possible attack. Bd3 eyes h7, Ne4 improves coordination. Black has ...cxd4 and ...f5 possibilities; protect d4 and calculate before Ng5 or sacrifices.",
+   "پیاده e5 سیاه را محدود و فضا برای حمله احتمالی سفید ایجاد می‌کند. Bd3 به h7 نگاه دارد و Ne4 هماهنگی را بهتر می‌کند. سیاه امکان cxd4 و f5 دارد؛ از d4 محافظت کن و قبل از Ng5 یا قربانی حساب کن."
+  ],
+  "attackFrom": 10,
+  "targets": [
+   "h7",
+   "e5",
+   "d4"
+  ]
+ },
+ {
+  "id": "english-g6",
+  "side": "w",
+  "name": [
+   "English • Against ...g6 / King's Indian",
+   "انگلیسی • مقابل g6 و کینگز ایندین"
+  ],
+  "line": "c4 g6 Nc3 Bg7 g3 Nf6 Bg2 O-O Nf3 d6 O-O e5 d4 Nbd7 e4 c6 h3 Re8 Re1 Qc7 Be3 exd4 Nxd4 Nc5 Qc2 a5 Rad1",
+  "attackFrom": 7,
+  "notes": [
+   [
+    "Control d5.",
+    "d5 را کنترل کن."
+   ],
+   [
+    "Develop the knight.",
+    "اسب را توسعه بده."
+   ],
+   [
+    "Prepare Bg2.",
+    "فیل g2 را آماده کن."
+   ],
+   [
+    "Fight for the long diagonal.",
+    "برای قطر بلند بجنگ."
+   ],
+   [
+    "Develop and control e5.",
+    "توسعه بده و e5 را کنترل کن."
+   ],
+   [
+    "Castle before opening the center.",
+    "قبل از باز کردن مرکز قلعه برو."
+   ],
+   [
+    "Challenge Black's e5-pawn with d4.",
+    "با d4 پیاده e5 سیاه را به چالش بکش."
+   ],
+   [
+    "Build a broad center; e4 also supports d5.",
+    "مرکز پهن بساز؛ e4 از d5 هم حمایت می‌کند."
+   ],
+   [
+    "Prevent an easy ...Ng4 and give the bishop a safe route.",
+    "از Ng4 آسان جلوگیری کن و مسیر امن فیل را حفظ کن."
+   ],
+   [
+    "Support e4 with the rook.",
+    "با رخ از e4 حمایت کن."
+   ],
+   [
+    "Develop the bishop and defend d4.",
+    "فیل را توسعه بده و d4 را حمایت کن."
+   ],
+   [
+    "After ...exd4, occupy d4 with the knight.",
+    "بعد از exd4 اسب را در d4 مستقر کن."
+   ],
+   [
+    "Support e4 and connect the rooks.",
+    "e4 را حمایت کن و رخ‌ها را متصل کن."
+   ],
+   [
+    "Bring the a-rook to the semi-open d-file to target d6.",
+    "رخ a را به ستون نیمه‌باز d ببر تا d6 را هدف بگیری."
+   ]
+  ],
+  "plan": [
+   "Target d6 with Rd1 and coordinate the knights around d4/d5. If Black's c6-pawn remains, d5 is not a permanent outpost. If the center closes, consider b4 on the queenside; check Black's ...f5 counterplay before expanding. No automatic kingside attack.",
+   "با Rd1 پیاده d6 را هدف بگیر و اسب‌ها را در d4/d5 هماهنگ کن. تا وقتی پیاده c6 سیاه هست d5 پایگاه دائمی نیست. اگر مرکز بسته شد b4 را در جناح وزیر بررسی کن؛ پیش از پیشروی مراقب ضدحمله f5 باش. حمله به شاه اجباری نیست."
+  ],
+  "targets": [
+   "d6",
+   "d4",
+   "d5"
+  ]
+ },
+ {
+  "id": "english-c6",
+  "side": "w",
+  "name": [
+   "English • Against ...c6 / Slav",
+   "انگلیسی • مقابل c6 و اسلاو"
+  ],
+  "line": "c4 c6 Nf3 d5 d4 Nf6 Nc3 dxc4 a4 Bf5 e3 e6 Bxc4 Bb4 O-O O-O Qe2 Nbd7 Rd1 Qe7 e4 Bg6 e5 Nd5 Nxd5 cxd5 Bd3",
+  "attackFrom": 10,
+  "notes": [
+   [
+    "Start with c4.",
+    "با c4 شروع کن."
+   ],
+   [
+    "Develop before committing.",
+    "ابتدا اسب را توسعه بده."
+   ],
+   [
+    "Meet ...d5 with d4; transpose into a Slav structure.",
+    "با d4 به d5 پاسخ بده؛ ساختار اسلاو ایجاد می‌شود."
+   ],
+   [
+    "Develop the other knight.",
+    "اسب دیگر را توسعه بده."
+   ],
+   [
+    "Stop ...b5 from easily supporting the extra pawn.",
+    "نگذار b5 به‌آسانی از پیاده اضافی سیاه حمایت کند."
+   ],
+   [
+    "Open the bishop's path.",
+    "راه فیل را باز کن."
+   ],
+   [
+    "Recover the pawn.",
+    "پیاده را پس بگیر."
+   ],
+   [
+    "Secure the king.",
+    "شاه را امن کن."
+   ],
+   [
+    "Prepare e4 and clear d1.",
+    "e4 را آماده و d1 را آزاد کن."
+   ],
+   [
+    "Support d4 with the rook.",
+    "با رخ از d4 حمایت کن."
+   ],
+   [
+    "Expand in the center while attacking the bishop.",
+    "در مرکز پیشروی کن و به فیل حمله کن."
+   ],
+   [
+    "Gain space and attack the f6-knight.",
+    "فضا بگیر و اسب f6 را تهدید کن."
+   ],
+   [
+    "Exchange the central knight; Black must repair the center.",
+    "اسب مرکزی را تعویض کن تا ساختار مرکز تغییر کند."
+   ],
+   [
+    "Point the bishop toward h7; consider exchanging on g6 when useful.",
+    "فیل را به سمت h7 ببر؛ تعویض روی g6 را در صورت سودمند بودن بررسی کن."
+   ]
+  ],
+  "plan": [
+   "White's e5-pawn gives space and limits ...Nf6. Keep d4 protected. The bishop on d3 eyes g6/h7; use Ng5 or h4 only after checking tactics and king safety. Black can counter with ...f6 or ...f5, so do not sacrifice blindly.",
+   "پیاده e5 فضای سفید را زیاد می‌کند و Nf6 را محدود می‌کند. از d4 محافظت کن. فیل d3 به g6/h7 نگاه دارد؛ Ng5 یا h4 فقط پس از بررسی تاکتیک و امنیت شاه. سیاه می‌تواند با f6 یا f5 مقابله کند، پس قربانی کورکورانه نده."
+  ],
+  "targets": [
+   "e5",
+   "d4",
+   "g6",
+   "h7"
+  ]
+ },
+ {
+  "id": "english-f5",
+  "side": "w",
+  "name": [
+   "English • Against ...f5 / Dutch setup",
+   "انگلیسی • مقابل f5 و آرایش هلندی"
+  ],
+  "line": "c4 f5 Nc3 Nf6 g3 g6 Bg2 Bg7 d4 O-O Nf3 d6 O-O c6 b3 Na6 Bb2 Qe8 Qd2 e5 dxe5 dxe5 Rad1 e4 Nd4",
+  "attackFrom": 10,
+  "notes": [
+   [
+    "Start with c4 and keep a central option.",
+    "با c4 شروع کن و امکان حرکت مرکزی را حفظ کن."
+   ],
+   [
+    "Control d5.",
+    "d5 را کنترل کن."
+   ],
+   [
+    "Prepare the bishop.",
+    "فیل را آماده کن."
+   ],
+   [
+    "Place the bishop on g2.",
+    "فیل را به g2 ببر."
+   ],
+   [
+    "Challenge the weakened e5-square.",
+    "خانه تضعیف‌شده e5 را کنترل کن."
+   ],
+   [
+    "Develop the knight.",
+    "اسب را توسعه بده."
+   ],
+   [
+    "Castle.",
+    "قلعه برو."
+   ],
+   [
+    "Prepare Bb2 to add central pressure.",
+    "Bb2 را برای فشار مرکزی آماده کن."
+   ],
+   [
+    "Place the second bishop on the long diagonal.",
+    "فیل دوم را در قطر بلند قرار بده."
+   ],
+   [
+    "Connect the rooks and support a central exchange.",
+    "رخ‌ها را متصل و تعویض مرکزی را آماده کن."
+   ],
+   [
+    "Open the d-file when Black pushes e5.",
+    "وقتی سیاه e5 بازی کرد ستون d را باز کن."
+   ],
+   [
+    "Occupy the open d-file with the a-rook.",
+    "رخ a را به ستون باز d ببر."
+   ],
+   [
+    "Retreat to an active central square; do not allow ...e4 to win your knight.",
+    "به خانه فعال مرکزی برگرد؛ اجازه نده e4 اسب را ببرد."
+   ]
+  ],
+  "plan": [
+   "Use the open d-file and pressure the advanced e4-pawn with pieces. Black's f-pawn is far from its original square, but g7 is defended: attack the center before looking for a king attack. Consider f3 only if it does not expose your king or lose material.",
+   "از ستون باز d استفاده کن و با مهره‌ها روی پیاده پیشرفته e4 فشار بیاور. پیاده f سیاه جلو آمده اما g7 دفاع دارد؛ قبل از حمله به شاه مرکز را هدف بگیر. f3 تنها وقتی مناسب است که شاه را تضعیف نکند و مهره از دست ندهی."
+  ],
+  "targets": [
+   "d4",
+   "e4",
+   "d7"
+  ]
+ },
+ {
+  "id": "english-b6",
+  "side": "w",
+  "name": [
+   "English • Against ...b6 / Queen's fianchetto",
+   "انگلیسی • مقابل b6 و فینکتوی وزیر"
+  ],
+  "line": "c4 b6 Nc3 Bb7 Nf3 e6 g3 Nf6 Bg2 Be7 O-O O-O d4 d5 cxd5 exd5 Ne5 Nbd7 Bf4 c6 Rc1 Rc8 Qa4 a6 Rfd1",
+  "attackFrom": 9,
+  "notes": [
+   [
+    "Control d5.",
+    "d5 را کنترل کن."
+   ],
+   [
+    "Develop and contest the center.",
+    "توسعه بده و مرکز را کنترل کن."
+   ],
+   [
+    "Develop the knight.",
+    "اسب را توسعه بده."
+   ],
+   [
+    "Prepare Bg2.",
+    "Bg2 را آماده کن."
+   ],
+   [
+    "Contest the long diagonal.",
+    "با فیل قطر بلند را کنترل کن."
+   ],
+   [
+    "Castle.",
+    "قلعه برو."
+   ],
+   [
+    "Occupy the center.",
+    "مرکز را اشغال کن."
+   ],
+   [
+    "Open the c-file for future pressure.",
+    "ستون c را برای فشار آینده باز کن."
+   ],
+   [
+    "Place the knight on e5, supported by d4.",
+    "اسب را روی e5 بگذار؛ d4 از آن حمایت می‌کند."
+   ],
+   [
+    "Develop and reinforce e5.",
+    "توسعه بده و e5 را تقویت کن."
+   ],
+   [
+    "Put the rook on c1 and target c6.",
+    "رخ را به c1 ببر و c6 را هدف بگیر."
+   ],
+   [
+    "Add pressure to c6 along a4-b5-c6.",
+    "از قطر a4-b5-c6 فشار را روی c6 بیشتر کن."
+   ],
+   [
+    "Put the other rook behind d4 to maintain the center.",
+    "رخ دیگر را پشت d4 بگذار تا مرکز حفظ شود."
+   ]
+  ],
+  "plan": [
+   "Use the semi-open c-file and the a4 queen to pressure c6; e5 is an active square, not untouchable because ...Nxe5 is possible. Calculate captures on c6: a bishop and rook may defend it, so do not assume a pawn is free. If ...c5 comes, reassess the center.",
+   "با ستون نیمه‌باز c و وزیر a4 به c6 فشار بیاور. e5 خانه فعال است اما Nxe5 ممکن است؛ اسب مصون نیست. گرفتن c6 را حساب کن چون فیل و رخ ممکن است از آن دفاع کنند. اگر c5 بازی شد مرکز را دوباره بررسی کن."
+  ],
+  "targets": [
+   "c6",
+   "e5",
+   "d4"
+  ]
+ },
+ {
+  "id": "english-bb4",
+  "side": "w",
+  "name": [
+   "English • Against early ...Bb4",
+   "انگلیسی • مقابل Bb4 زودهنگام"
+  ],
+  "line": "c4 e5 Nc3 Nf6 g3 Bb4 Bg2 O-O Nf3 Nc6 O-O Re8 d3 Bxc3 bxc3 d6 e4 h6 Re1 Be6 Rb1 b6 Nd2 Qd7 Nf1",
+  "attackFrom": 9,
+  "notes": [
+   [
+    "Start with c4.",
+    "با c4 شروع کن."
+   ],
+   [
+    "Develop the knight.",
+    "اسب را توسعه بده."
+   ],
+   [
+    "Prepare Bg2.",
+    "Bg2 را آماده کن."
+   ],
+   [
+    "Develop the bishop.",
+    "فیل را توسعه بده."
+   ],
+   [
+    "Develop the other knight.",
+    "اسب دیگر را توسعه بده."
+   ],
+   [
+    "Castle first.",
+    "اول قلعه برو."
+   ],
+   [
+    "Support e4 and let Black decide about c3.",
+    "e4 را حمایت کن و تصمیم تعویض c3 را به سیاه بسپار."
+   ],
+   [
+    "Recapture and open the b-file; the bishop pair compensates for doubled pawns.",
+    "پس بگیر و ستون b را باز کن؛ جفت فیل تا حدی جبران پیاده دوبل است."
+   ],
+   [
+    "Build a strong e4 center.",
+    "مرکز قوی e4 بساز."
+   ],
+   [
+    "Support e4 with the rook.",
+    "با رخ از e4 حمایت کن."
+   ],
+   [
+    "Use the semi-open b-file against b7/b6.",
+    "از ستون نیمه‌باز b علیه b7/b6 استفاده کن."
+   ],
+   [
+    "Reroute the knight and clear f3 for the bishop's diagonal.",
+    "مسیر اسب را عوض کن و f3 را برای قطر فیل آزاد کن."
+   ],
+   [
+    "Prepare Ne3 or other useful knight routes; keep e4 safe.",
+    "مسیر Ne3 یا خانه مناسب دیگر را آماده کن؛ e4 را امن نگه دار."
+   ]
+  ],
+  "plan": [
+   "The doubled c-pawns are a trade-off, not automatically good. Use Rb1 against b6, the bishop pair, and a possible d4 break after preparation. If the center closes, Ne3-d5 can be a route only when d5 is safe. Do not copy Rd1/Rc1 mechanically.",
+   "پیاده‌های دوبل c یک بده‌بستان‌اند، نه مزیت قطعی. با Rb1 روی b6 فشار بیاور و از جفت فیل و پیشروی احتمالی d4 بعد از آماده‌سازی استفاده کن. اگر مرکز بسته شد Ne3-d5 در صورت امنیت d5 ممکن است. رخ‌ها را کورکورانه به d1 و c1 نبر."
+  ],
+  "targets": [
+   "b6",
+   "d5",
+   "e4"
+  ]
+ },
+ {
+  "id": "scandi-a5",
+  "side": "b",
+  "name": [
+   "Scandinavian • Queen to a5",
+   "اسکاندیناوی • وزیر a5"
+  ],
+  "line": "e4 d5 exd5 Qxd5 Nc3 Qa5 d4 Nf6 Nf3 c6 Bc4 Bf5 O-O e6 Re1 Nbd7",
+  "notes": [
+   [
+    "Challenge e4 immediately.",
+    "فوراً با e4 مقابله کن."
+   ],
+   [
+    "Recover the pawn with the queen.",
+    "با وزیر پیاده را پس بگیر."
+   ],
+   [
+    "Retreat to a5 when Nc3 attacks the queen.",
+    "وقتی Nc3 وزیر را تهدید کرد به a5 برو."
+   ],
+   [
+    "Develop the knight and control e4.",
+    "اسب را توسعه بده و e4 را کنترل کن."
+   ],
+   [
+    "Give the queen a retreat route and support the center.",
+    "مسیر عقب‌نشینی وزیر و حمایت مرکز."
+   ],
+   [
+    "Develop the bishop before ...e6 blocks it.",
+    "قبل از بسته شدن مسیر فیل با e6 آن را توسعه بده."
+   ],
+   [
+    "Open the dark-squared bishop and stabilize the center.",
+    "راه فیل سیاه‌خانه را باز و مرکز را محکم کن."
+   ],
+   [
+    "Develop the remaining knight.",
+    "اسب دیگر را توسعه بده."
+   ]
+  ],
+  "plan": [
+   "Develop the dark-squared bishop, then castle when legal and safe. Watch for Nb5, Bd2 and discovered attacks on the queen. If a5 becomes unsafe, retreat rather than defending it at all costs.",
+   "فیل سیاه‌خانه را توسعه بده و سپس در شرایط امن قلعه برو. مراقب Nb5 و Bd2 و حمله کشفی به وزیر باش. اگر a5 ناامن شد وزیر را عقب ببر."
+  ]
+ },
+ {
+  "id": "scandi-d8",
+  "side": "b",
+  "name": [
+   "Scandinavian • Safe retreat to d8",
+   "اسکاندیناوی • بازگشت وزیر به d8"
+  ],
+  "line": "e4 d5 exd5 Qxd5 Nc3 Qd8 d4 Nf6 Nf3 c6 Bc4 Bf5 O-O e6",
+  "notes": [
+   [
+    "Challenge the center.",
+    "با مرکز مقابله کن."
+   ],
+   [
+    "Recover the pawn.",
+    "پیاده را پس بگیر."
+   ],
+   [
+    "Return the queen home and avoid further attacks.",
+    "وزیر را به خانه اولیه برگردان."
+   ],
+   [
+    "Develop a knight.",
+    "اسب را توسعه بده."
+   ],
+   [
+    "Build a stable pawn structure.",
+    "ساختار پیاده‌ای محکم بساز."
+   ],
+   [
+    "Develop outside the pawn chain.",
+    "فیل را خارج از زنجیره پیاده توسعه بده."
+   ],
+   [
+    "Open the other bishop.",
+    "راه فیل دیگر را باز کن."
+   ]
+  ],
+  "plan": [
+   "Qd8 gives up queen activity for a safer queen. Develop quickly and castle. Do not waste further queen moves.",
+   "d8 وزیر را امن‌تر می‌کند اما فعالیت آن کمتر است. سریع توسعه بده و قلعه برو؛ حرکت اضافی وزیر نکن."
+  ]
+ },
+ {
+  "id": "scandi-advance",
+  "side": "b",
+  "name": [
+   "Scandinavian • If White plays e5",
+   "اسکاندیناوی • اگر سفید e5 بازی کرد"
+  ],
+  "line": "e4 d5 e5 c5 Nf3 Nc6 Bb5 Bg4 O-O e6",
+  "notes": [
+   [
+    "Challenge e4.",
+    "e4 را به چالش بکش."
+   ],
+   [
+    "Attack the base of the advanced pawn chain with c5.",
+    "با c5 پایه زنجیره پیاده‌ها را هدف بگیر."
+   ],
+   [
+    "Increase pressure on d4.",
+    "فشار روی d4 را بیشتر کن."
+   ],
+   [
+    "Develop the bishop before e6.",
+    "فیل را قبل از e6 توسعه بده."
+   ],
+   [
+    "Support d5 and open the other bishop.",
+    "d5 را حمایت کن و راه فیل دیگر را باز کن."
+   ]
+  ],
+  "plan": [
+   "If White does not capture on d5, do not bring the queen out. Attack the center and develop; this is one sample response to e5.",
+   "اگر سفید در d5 نگرفت، وزیر را بیرون نیاور. مرکز را هدف بگیر و توسعه بده؛ این یک پاسخ نمونه به e5 است."
+  ]
+ },
+ {
+  "id": "nimzo",
+  "side": "b",
+  "name": [
+   "Nimzo-Indian • c4 and Nc3",
+   "نیمزو ایندین • مقابل c4 و Nc3"
+  ],
+  "line": "d4 Nf6 c4 e6 Nc3 Bb4 e3 O-O Bd3 d5 Nf3 c5 O-O Nc6",
+  "notes": [
+   [
+    "Control e4 and keep your options open.",
+    "e4 را کنترل کن و انتخاب‌ها را باز نگه دار."
+   ],
+   [
+    "White has played c4; prepare Bb4 if Nc3 follows.",
+    "سفید c4 بازی کرده؛ برای Bb4 در صورت Nc3 آماده شو."
+   ],
+   [
+    "Pin the c3-knight to the king and restrain e4.",
+    "اسب c3 را به شاه آچمز کن و e4 را مهار کن."
+   ],
+   [
+    "Secure the king.",
+    "شاه را امن کن."
+   ],
+   [
+    "Fight for the center with d5.",
+    "با d5 برای مرکز بجنگ."
+   ],
+   [
+    "Pressure d4 using c5.",
+    "با c5 روی d4 فشار بیاور."
+   ],
+   [
+    "Develop the other knight.",
+    "اسب دیگر را توسعه بده."
+   ]
+  ],
+  "plan": [
+   "Against c4 and Nc3, use ...Bb4 and pressure e4/d4. Exchange on c3 only when justified; doubled c-pawns are a possible target, not a guaranteed advantage.",
+   "در مقابل c4 و Nc3 با Bb4 روی e4 و d4 فشار بیاور. فقط در صورت توجیه فیل را با اسب c3 تعویض کن؛ پیاده دوبل به‌خودی‌خود برتری قطعی نیست."
+  ]
+ },
+ {
+  "id": "qgd",
+  "side": "b",
+  "name": [
+   "Queen's Gambit Declined • Nf3 instead of Nc3",
+   "گامبی وزیر پذیرفته‌نشده • Nf3 به‌جای Nc3"
+  ],
+  "line": "d4 Nf6 c4 e6 Nf3 d5 Nc3 Be7 Bg5 O-O e3 h6 Bh4 Nbd7",
+  "notes": [
+   [
+    "Start flexibly with Nf6.",
+    "با Nf6 انعطاف‌پذیر شروع کن."
+   ],
+   [
+    "Prepare the Indian defense.",
+    "دفاع هندی را آماده کن."
+   ],
+   [
+    "No knight on c3 yet; use d5 instead of forcing the Nimzo.",
+    "هنوز اسب روی c3 نیست؛ به‌جای نیمزو، d5 بازی کن."
+   ],
+   [
+    "Develop the bishop.",
+    "فیل را توسعه بده."
+   ],
+   [
+    "Castle.",
+    "قلعه برو."
+   ],
+   [
+    "Ask the bishop to choose.",
+    "فیل سفید را وادار به انتخاب کن."
+   ],
+   [
+    "Develop the knight.",
+    "اسب را توسعه بده."
+   ]
+  ],
+  "plan": [
+   "When White avoids the Nimzo, this is a reliable alternative. Develop, support d5 and look for the ...c5 or ...e5 break when the position allows.",
+   "وقتی سفید از نیمزو اجتناب کرد، این دفاع جایگزین است. توسعه بده، d5 را حمایت کن و در زمان مناسب c5 یا e5 را بررسی کن."
+  ]
+ },
+ {
+  "id": "london",
+  "side": "b",
+  "name": [
+   "Against London • King's Indian setup",
+   "مقابل لندن • آرایش کینگز ایندین"
+  ],
+  "line": "d4 Nf6 Bf4 g6 e3 Bg7 Nf3 O-O Be2 d6 O-O c5 c3 Nc6",
+  "notes": [
+   [
+    "Control e4 and wait for White's setup.",
+    "e4 را کنترل کن و آرایش سفید را ببین."
+   ],
+   [
+    "Bf4 reveals the London; prepare Bg7.",
+    "Bf4 نشانه لندن است؛ فیل g7 را آماده کن."
+   ],
+   [
+    "Develop on the long diagonal.",
+    "فیل را روی قطر بلند توسعه بده."
+   ],
+   [
+    "Castle before central action.",
+    "پیش از درگیری مرکزی قلعه برو."
+   ],
+   [
+    "Control e5 and keep the center flexible.",
+    "e5 را کنترل کن و مرکز را منعطف نگه دار."
+   ],
+   [
+    "Challenge d4 with c5 in this position.",
+    "در این وضعیت با c5 به d4 فشار بیاور."
+   ],
+   [
+    "Develop and increase central pressure.",
+    "توسعه بده و فشار مرکز را زیاد کن."
+   ]
+  ],
+  "plan": [
+   "This is a King's Indian-style setup against the London, not a standard KID move order. Look for ...c5 or ...e5 based on the position. Watch White's pressure on h7 and do not play a routine kingside attack.",
+   "این آرایش شبیه کینگز ایندین در برابر لندن است، نه ترتیب استاندارد آن. براساس وضعیت c5 یا e5 را بررسی کن و مراقب فشار سفید روی h7 باش."
+  ]
+ },
+ {
+  "id": "london-late",
+  "side": "b",
+  "name": [
+   "Against London • Nf3 first",
+   "مقابل لندن • ابتدا Nf3"
+  ],
+  "line": "d4 Nf6 Nf3 g6 Bf4 Bg7 e3 O-O Be2 d6 O-O c5",
+  "notes": [
+   [
+    "Start flexibly.",
+    "انعطاف‌پذیر شروع کن."
+   ],
+   [
+    "Choose the fianchetto route; if White plays c4 instead, the King's Indian remains possible.",
+    "مسیر فینکتو را انتخاب کن؛ اگر سفید c4 بازی کند، کینگز ایندین ممکن است."
+   ],
+   [
+    "White has chosen London; develop the bishop.",
+    "سفید لندن را انتخاب کرده؛ فیل را توسعه بده."
+   ],
+   [
+    "Castle.",
+    "قلعه برو."
+   ],
+   [
+    "Support the center.",
+    "مرکز را حمایت کن."
+   ],
+   [
+    "Challenge d4.",
+    "d4 را هدف بگیر."
+   ]
+  ],
+  "plan": [
+   "If White plays Nf3 before showing their plan, ...g6 is a flexible choice for this repertoire. It also commits you to a different defense if c4 follows; do not assume the Nimzo is still available. If you already played ...e6, prefer a timely ...c5 or ...d5 rather than blindly copying the KID setup.",
+   "اگر سفید اول Nf3 بازی کرد، g6 انتخاب منعطف این مجموعه است؛ اما اگر بعداً c4 بازی کند دیگر لزوماً نیمزو در دسترس نیست. اگر قبلاً e6 بازی کرده‌ای، به جای تقلید کورکورانه کینگز ایندین، c5 یا d5 مناسب را بررسی کن."
+  ]
+ }
+];
 /* Validate every SAN sequence using the exact same rules engine as the game.
    A broken lesson is never offered to the learner. */
 const invalid=[];
 const valid=lessons.filter(l=>{const test=new window.Chess();l.moves=l.line.split(" ");l.steps=[];let n=0;try{for(const san of l.moves){const turn=test.turn(),m=test.move(san);if(!m)throw Error(san);const note=turn===l.side?l.notes[n++]:null;l.steps.push({from:m.from,to:m.to,san:m.san,note});}if(n!==l.notes.length||l.steps.some((s,i)=>i%2===(l.side==="w"?0:1)&&!s.note))throw Error("note count");return true;}catch(e){invalid.push(l.id);console.error("Training lesson invalid",l.id,e);return false;}});
 const style=document.createElement("style");style.textContent=
-"#kfTrainingEntry{display:flex;width:100%;text-align:start;align-items:center;gap:14px;padding:15px 17px;margin:12px 0;border:1px solid var(--line2);border-radius:14px;background:linear-gradient(115deg,#353525,#22271f);color:#ffe5a0;font:inherit;cursor:pointer}#kfTrainingEntry strong{display:block;font-size:clamp(16px,2.4vw,22px)}#kfTrainingEntry small{display:block;color:#dbd9c6;font-size:12px}#kfTrainingEntry span:first-child{font-size:30px}#kfTrainingEntry .kf-tr-arrow{margin-inline-start:auto}#pageTraining{padding:18px 0 42px}#pageTraining .kf-tr-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}#pageTraining h1{font-size:clamp(25px,4vw,44px);line-height:1.15;color:var(--gold2);margin:12px 0}#pageTraining h2{font-size:18px;margin:0 0 10px}#pageTraining p{margin:8px 0;color:var(--text)}#pageTraining .kf-tr-muted{color:var(--muted);font-size:13px}#pageTraining .kf-tr-layout{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:20px;align-items:start;max-width:1100px;margin:auto}#pageTraining .kf-tr-panel{min-width:0;background:var(--panel-bg1);border:1px solid var(--line2);border-radius:14px;padding:14px;margin-bottom:12px}#pageTraining .kf-tr-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:10px 0}#pageTraining button{font:inherit;cursor:pointer}#pageTraining .kf-tr-action,#pageTraining .kf-tr-choice{background:var(--btn-bg);color:var(--text);border:1px solid var(--line2);padding:10px;border-radius:9px;min-height:44px;text-align:start}#pageTraining .kf-tr-choice[aria-pressed=true],#pageTraining .kf-tr-action[aria-pressed=true]{border-color:var(--gold);color:var(--gold2);box-shadow:inset 0 0 0 1px var(--gold)}#pageTraining .kf-tr-choice small{display:block;font-size:10px;color:var(--muted)}#pageTraining .kf-tr-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}#pageTraining .kf-tr-actions button{flex:1;text-align:center}#pageTraining .kf-tr-action:disabled{opacity:.45;cursor:default}#kfTrainingBoard{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));width:100%;max-width:560px;aspect-ratio:1;overflow:hidden;border:2px solid var(--board-border);border-radius:8px;direction:ltr;margin:10px auto;touch-action:manipulation}#kfTrainingBoard button{position:relative;display:grid;place-items:center;min-width:0;min-height:0;aspect-ratio:1;width:100%;border:0;border-radius:0;padding:0;color:#171717;isolation:isolate}#kfTrainingBoard .light{background:var(--board-light1)}#kfTrainingBoard .dark{background:var(--board-dark1)}#kfTrainingBoard .piece{width:88%;height:88%;max-width:100%;max-height:100%;display:block;position:relative;z-index:1}#kfTrainingBoard .selected{box-shadow:inset 0 0 0 4px #f4c655}#kfTrainingBoard .last{background-image:linear-gradient(#eac63d66,#eac63d66)}#kfTrainingBoard .hint{box-shadow:inset 0 0 0 4px #369a63}#kfTrainingBoard .target:after{content:'';position:absolute;width:24%;height:24%;border-radius:50%;background:#286c43aa;z-index:2}#kfTrainingBoard .occupied.target:after{width:88%;height:88%;background:transparent;border:4px solid #286c43aa}#kfTrainingBoard small{position:absolute;font:bold 10px system-ui;color:#222;z-index:3;pointer-events:none;text-shadow:0 0 2px #fff}#kfTrainingBoard .rank{top:2px;left:2px}#kfTrainingBoard .file{bottom:2px;right:2px}#kfTrainingBoard button:focus-visible{outline:3px solid #fff;outline-offset:-3px;z-index:4}#kfTrainingProgress{width:100%;accent-color:var(--gold)}#kfTrainingHistory{font-variant-numeric:tabular-nums;overflow-wrap:anywhere;direction:ltr;text-align:left;color:var(--muted);max-height:105px;overflow:auto}#kfTrainingFeedback{min-height:54px;color:var(--gold2);white-space:pre-line}#kfTrainingPlan{line-height:1.65}#pageTraining[dir=rtl] .kf-tr-choice{text-align:right}body.game-focus #kfTrainingEntry{display:none!important}@media(max-width:760px){#pageTraining .kf-tr-layout{grid-template-columns:1fr;gap:5px}#pageTraining .kf-tr-layout>div:first-child{display:contents}#pageTraining .kf-tr-layout>div:first-child>.kf-tr-panel:first-child{order:1}#pageTraining .kf-tr-layout>.kf-tr-panel{order:2}#pageTraining .kf-tr-layout>div:first-child>.kf-tr-panel:last-child{order:3}#pageTraining .kf-tr-panel{padding:10px}#pageTraining{padding-top:12px}#kfTrainingBoard{max-width:min(100%,520px)}}";
+"#kfTrainingEntry{display:flex;width:100%;text-align:start;align-items:center;gap:14px;padding:15px 17px;margin:12px 0;border:1px solid var(--line2);border-radius:14px;background:linear-gradient(115deg,#353525,#22271f);color:#ffe5a0;font:inherit;cursor:pointer}#kfTrainingEntry strong{display:block;font-size:clamp(16px,2.4vw,22px)}#kfTrainingEntry small{display:block;color:#dbd9c6;font-size:12px}#kfTrainingEntry span:first-child{font-size:30px}#kfTrainingEntry .kf-tr-arrow{margin-inline-start:auto}#pageTraining{padding:18px 0 42px}#pageTraining .kf-tr-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}#pageTraining h1{font-size:clamp(25px,4vw,44px);line-height:1.15;color:var(--gold2);margin:12px 0}#pageTraining h2{font-size:18px;margin:0 0 10px}#pageTraining p{margin:8px 0;color:var(--text)}#pageTraining .kf-tr-muted{color:var(--muted);font-size:13px}#pageTraining .kf-tr-layout{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:20px;align-items:start;max-width:1100px;margin:auto}#pageTraining .kf-tr-panel{min-width:0;background:var(--panel-bg1);border:1px solid var(--line2);border-radius:14px;padding:14px;margin-bottom:12px}#pageTraining .kf-tr-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:10px 0}#pageTraining button{font:inherit;cursor:pointer}#pageTraining .kf-tr-action,#pageTraining .kf-tr-choice{background:var(--btn-bg);color:var(--text);border:1px solid var(--line2);padding:10px;border-radius:9px;min-height:44px;text-align:start}#pageTraining .kf-tr-choice[aria-pressed=true],#pageTraining .kf-tr-action[aria-pressed=true]{border-color:var(--gold);color:var(--gold2);box-shadow:inset 0 0 0 1px var(--gold)}#pageTraining .kf-tr-choice small{display:block;font-size:10px;color:var(--muted)}#pageTraining .kf-tr-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}#pageTraining .kf-tr-actions button{flex:1;text-align:center}#pageTraining .kf-tr-action:disabled{opacity:.45;cursor:default}#kfTrainingBoard{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));width:100%;max-width:560px;aspect-ratio:1;overflow:hidden;border:2px solid var(--board-border);border-radius:8px;direction:ltr;margin:10px auto;touch-action:manipulation}#kfTrainingBoard button{position:relative;display:grid;place-items:center;min-width:0;min-height:0;aspect-ratio:1;width:100%;border:0;border-radius:0;padding:0;color:#171717;isolation:isolate}#kfTrainingBoard .light{background:var(--board-light1)}#kfTrainingBoard .dark{background:var(--board-dark1)}#kfTrainingBoard .piece{width:88%;height:88%;max-width:100%;max-height:100%;display:block;position:relative;z-index:1}#kfTrainingBoard .kf-tr-strategy{box-shadow:inset 0 0 0 4px #d69535}#kfTrainingBoard .selected{box-shadow:inset 0 0 0 4px #f4c655}#kfTrainingBoard .last{background-image:linear-gradient(#eac63d66,#eac63d66)}#kfTrainingBoard .hint{box-shadow:inset 0 0 0 4px #369a63}#kfTrainingBoard .target:after{content:'';position:absolute;width:24%;height:24%;border-radius:50%;background:#286c43aa;z-index:2}#kfTrainingBoard .occupied.target:after{width:88%;height:88%;background:transparent;border:4px solid #286c43aa}#kfTrainingBoard small{position:absolute;font:bold 10px system-ui;color:#222;z-index:3;pointer-events:none;text-shadow:0 0 2px #fff}#kfTrainingBoard .rank{top:2px;left:2px}#kfTrainingBoard .file{bottom:2px;right:2px}#kfTrainingBoard button:focus-visible{outline:3px solid #fff;outline-offset:-3px;z-index:4}#kfTrainingProgress{width:100%;accent-color:var(--gold)}#kfTrainingHistory{font-variant-numeric:tabular-nums;overflow-wrap:anywhere;direction:ltr;text-align:left;color:var(--muted);max-height:105px;overflow:auto}#kfTrainingFeedback{min-height:54px;color:var(--gold2);white-space:pre-line}#kfTrainingPlan{line-height:1.65}#pageTraining[dir=rtl] .kf-tr-choice{text-align:right}body.game-focus #kfTrainingEntry{display:none!important}@media(max-width:760px){#pageTraining .kf-tr-layout{grid-template-columns:1fr;gap:5px}#pageTraining .kf-tr-layout>div:first-child{display:contents}#pageTraining .kf-tr-layout>div:first-child>.kf-tr-panel:first-child{order:1}#pageTraining .kf-tr-layout>.kf-tr-panel{order:2}#pageTraining .kf-tr-layout>div:first-child>.kf-tr-panel:last-child{order:3}#pageTraining .kf-tr-panel{padding:10px}#pageTraining{padding-top:12px}#kfTrainingBoard{max-width:min(100%,520px)}}";
 document.head.appendChild(style);
 const entry=document.createElement("button");entry.id="kfTrainingEntry";entry.type="button";anchor.before(entry);
 const page=document.createElement("section");page.className="page";page.id="pageTraining";home.before(page);
-page.innerHTML='<header class="kf-tr-head"><span class="kf-tr-muted" id="kfTrainingEyebrow"></span><div class="kf-tr-actions"><button type="button" class="kf-tr-action" id="kfTrainingLang">FA / EN</button><button type="button" class="kf-tr-action" id="kfTrainingHome"></button></div></header><h1 id="kfTrainingTitle"></h1><p class="kf-tr-muted" id="kfTrainingIntro"></p><div class="kf-tr-layout"><div><div class="kf-tr-panel"><h2 id="kfTrainingSelectTitle"></h2><div class="kf-tr-actions" id="kfTrainingSides"><button class="kf-tr-action" type="button" data-side="w"></button><button class="kf-tr-action" type="button" data-side="b"></button></div><div class="kf-tr-choices" id="kfTrainingChoices"></div><p class="kf-tr-muted" id="kfTrainingTotal"></p></div><div class="kf-tr-panel"><h2 id="kfTrainingPlanTitle"></h2><p id="kfTrainingPlan"></p><p class="kf-tr-muted" id="kfTrainingDecision"></p></div></div><div class="kf-tr-panel"><h2 id="kfTrainingLesson"></h2><div class="kf-tr-actions"><button type="button" class="kf-tr-action" id="kfTrainingStudy"></button><button type="button" class="kf-tr-action" id="kfTrainingPractice"></button></div><p class="kf-tr-muted" id="kfTrainingTurn"></p><progress id="kfTrainingProgress" value="0" max="1"></progress><div id="kfTrainingBoard" aria-label="Training chessboard"></div><p id="kfTrainingFeedback" role="status" aria-live="polite"></p><div class="kf-tr-actions"><button type="button" class="kf-tr-action" id="kfTrainingBack"></button><button type="button" class="kf-tr-action" id="kfTrainingHint"></button><button type="button" class="kf-tr-action" id="kfTrainingNext"></button><button type="button" class="kf-tr-action" id="kfTrainingRestart"></button></div><p id="kfTrainingHistory"></p></div></div>';
+page.innerHTML='<header class="kf-tr-head"><span class="kf-tr-muted" id="kfTrainingEyebrow"></span><div class="kf-tr-actions"><button type="button" class="kf-tr-action" id="kfTrainingLang">FA / EN</button><button type="button" class="kf-tr-action" id="kfTrainingHome"></button></div></header><h1 id="kfTrainingTitle"></h1><p class="kf-tr-muted" id="kfTrainingIntro"></p><div class="kf-tr-layout"><div><div class="kf-tr-panel"><h2 id="kfTrainingSelectTitle"></h2><div class="kf-tr-actions" id="kfTrainingSides"><button class="kf-tr-action" type="button" data-side="w"></button><button class="kf-tr-action" type="button" data-side="b"></button></div><div class="kf-tr-choices" id="kfTrainingChoices"></div><p class="kf-tr-muted" id="kfTrainingTotal"></p></div><div class="kf-tr-panel"><h2 id="kfTrainingPlanTitle"></h2><p id="kfTrainingPlan"></p><p id="kfTrainingAttackStage" class="kf-tr-muted"></p><p id="kfTrainingTargetLabel" class="kf-tr-muted"></p><p class="kf-tr-muted" id="kfTrainingDecision"></p></div></div><div class="kf-tr-panel"><h2 id="kfTrainingLesson"></h2><div class="kf-tr-actions"><button type="button" class="kf-tr-action" id="kfTrainingStudy"></button><button type="button" class="kf-tr-action" id="kfTrainingPractice"></button></div><p class="kf-tr-muted" id="kfTrainingTurn"></p><progress id="kfTrainingProgress" value="0" max="1"></progress><div id="kfTrainingBoard" aria-label="Training chessboard"></div><p id="kfTrainingFeedback" role="status" aria-live="polite"></p><div class="kf-tr-actions"><button type="button" class="kf-tr-action" id="kfTrainingBack"></button><button type="button" class="kf-tr-action" id="kfTrainingHint"></button><button type="button" class="kf-tr-action" id="kfTrainingNext"></button><button type="button" class="kf-tr-action" id="kfTrainingRestart"></button></div><p id="kfTrainingHistory"></p></div></div>';
 const el=id=>document.getElementById("kfTraining"+id);
 const store="kf_opening_training_1400_v1";
 let done=new Set();try{const a=JSON.parse(localStorage.getItem(store)||"[]");if(Array.isArray(a))done=new Set(a.filter(x=>typeof x==="string"));}catch(e){}
@@ -53,7 +946,7 @@ let color="w",lesson=null,game=null,ply=0,selected=null,hint=false,mode="study",
 function save(){try{localStorage.setItem(store,JSON.stringify([...done]));}catch(e){}}
 function pickText(pair){return pair[fa?1:0];}
 function setFeedback(en,ir){feedback=[en,ir];}
-function decision(){return color==="w"?tr("Start 1.c4. Against ...c5, use the four-knights setup; against ...e5, develop and time d4; against an early ...d5, consider transposing.","با c4 شروع کن. مقابل c5 آرایش چهار اسب، مقابل e5 توسعه و d4 در زمان مناسب، و مقابل d5 زودهنگام تغییر ساختار را بررسی کن."):tr("1.e4 → ...d5. 1.d4 → ...Nf6; c4 and Nc3 → Nimzo, c4 and Nf3 → QGD; Bf4 → King's Indian setup. If Nf3 comes first, ...g6 keeps the fianchetto option.","e4 ← d5. مقابل d4 ابتدا Nf6؛ سپس c4 و Nc3 ← نیمزو، c4 و Nf3 ← گامبی وزیر پذیرفته‌نشده، Bf4 ← آرایش کینگز ایندین. اگر ابتدا Nf3 آمد g6 گزینه فینکتو را باز می‌گذارد.");}
+function decision(){return color==="w"?tr("Start 1.c4. Choose the opponent’s reply: ...c5, ...e5, ...d5, ...g6, ...c6, ...f5, ...b6 or an early ...Bb4. Develop first, then attack the actual weakness.","با c4 شروع کن و پاسخ حریف را انتخاب کن: c5، e5، d5، g6، c6، f5، b6 یا Bb4 زودهنگام. اول توسعه بده و سپس ضعف واقعی حریف را هدف بگیر."):tr("1.e4 → ...d5. 1.d4 → ...Nf6; c4 and Nc3 → Nimzo, c4 and Nf3 → QGD; Bf4 → King's Indian setup. If Nf3 comes first, ...g6 keeps the fianchetto option.","e4 ← d5. مقابل d4 ابتدا Nf6؛ سپس c4 و Nc3 ← نیمزو، c4 و Nf3 ← گامبی وزیر پذیرفته‌نشده، Bf4 ← آرایش کینگز ایندین. اگر ابتدا Nf3 آمد g6 گزینه فینکتو را باز می‌گذارد.");}
 function playStep(){const s=lesson.steps[ply];if(!s)return false;const m=game.move({from:s.from,to:s.to});if(!m){setFeedback("Lesson error; restart.","خطای درس؛ دوباره شروع کن.");return false;}ply++;return true;}
 function auto(){while(ply<lesson.steps.length&&game.turn()!==lesson.side){if(!playStep())break;}}
 function start(l){lesson=l;game=new window.Chess();ply=0;selected=null;hint=false;feedback=null;usedHelp=false;mistakes=0;auto();render();}
@@ -62,7 +955,7 @@ function progress(){const n=lesson.steps.slice(0,ply).filter(s=>s.note).length;r
 function perform(from,to){const s=lesson.steps[ply];if(!s||game.turn()!==lesson.side)return;if(from!==s.from||to!==s.to){mistakes++;const legal=game.moves({square:from,verbose:true}).some(m=>m.to===to);setFeedback(legal?"That may be playable, but it is not this lesson's plan. Try again or use Hint.":"Illegal move. Try another square.",legal?"ممکن است این حرکت قابل بازی باشد، اما حرکت این درس نیست. دوباره تلاش کن یا راهنما بگیر.":"حرکت غیرقانونی است؛ خانه دیگری را امتحان کن.");selected=null;renderBoard();renderFeedback();return;}
 if(!playStep()){render();return;}feedback=s.note;selected=null;hint=false;auto();finish();render();}
 function click(square){if(!lesson||ply===lesson.steps.length||game.turn()!==lesson.side)return;const p=game.get(square);if(p&&p.color===lesson.side){selected=selected===square?null:square;renderBoard();return;}if(selected)perform(selected,square);}
-function renderBoard(){const board=el("Board");board.replaceChildren();if(!game||!lesson)return;const files=color==="w"?"abcdefgh":"hgfedcba",ranks=color==="w"?"87654321":"12345678";const step=lesson.steps[ply],last=lesson.steps[ply-1];const targets=selected?game.moves({square:selected,verbose:true}).map(m=>m.to):[];for(let r=0;r<8;r++)for(let f=0;f<8;f++){const sq=files[f]+ranks[r],p=game.get(sq),b=document.createElement("button");b.type="button";b.className=(r+f)%2?"dark":"light";if(p)b.classList.add("occupied");if(selected===sq)b.classList.add("selected");if(last&&(last.from===sq||last.to===sq))b.classList.add("last");if(hint&&step&&(step.from===sq||step.to===sq))b.classList.add("hint");if(targets.includes(sq))b.classList.add("target");b.setAttribute("aria-label",sq+(p?" "+(p.color==="w"?"White ":"Black ")+({k:"king",q:"queen",r:"rook",b:"bishop",n:"knight",p:"pawn"}[p.type]):""));if(p&&typeof svg==="function")b.innerHTML=svg(p);else if(p)b.textContent=({wk:"♔",wq:"♕",wr:"♖",wb:"♗",wn:"♘",wp:"♙",bk:"♚",bq:"♛",br:"♜",bb:"♝",bn:"♞",bp:"♟"})[p.color+p.type];if(f===0){const c=document.createElement("small");c.className="rank";c.textContent=ranks[r];b.append(c);}if(r===7){const c=document.createElement("small");c.className="file";c.textContent=files[f];b.append(c);}b.onclick=()=>click(sq);board.append(b);}}
+function renderBoard(){const board=el("Board");board.replaceChildren();if(!game||!lesson)return;const files=color==="w"?"abcdefgh":"hgfedcba",ranks=color==="w"?"87654321":"12345678";const step=lesson.steps[ply],last=lesson.steps[ply-1];const targets=selected?game.moves({square:selected,verbose:true}).map(m=>m.to):[];for(let r=0;r<8;r++)for(let f=0;f<8;f++){const sq=files[f]+ranks[r],p=game.get(sq),b=document.createElement("button");b.type="button";b.className=(r+f)%2?"dark":"light";if(p)b.classList.add("occupied");if(selected===sq)b.classList.add("selected");if(last&&(last.from===sq||last.to===sq))b.classList.add("last");if(hint&&step&&(step.from===sq||step.to===sq))b.classList.add("hint");if(targets.includes(sq))b.classList.add("target");if(mode==="study"&&ply===lesson.steps.length&&lesson.targets?.includes(sq))b.classList.add("kf-tr-strategy");b.setAttribute("aria-label",sq+(p?" "+(p.color==="w"?"White ":"Black ")+({k:"king",q:"queen",r:"rook",b:"bishop",n:"knight",p:"pawn"}[p.type]):""));if(p&&typeof svg==="function")b.innerHTML=svg(p);else if(p)b.textContent=({wk:"♔",wq:"♕",wr:"♖",wb:"♗",wn:"♘",wp:"♙",bk:"♚",bq:"♛",br:"♜",bb:"♝",bn:"♞",bp:"♟"})[p.color+p.type];if(f===0){const c=document.createElement("small");c.className="rank";c.textContent=ranks[r];b.append(c);}if(r===7){const c=document.createElement("small");c.className="file";c.textContent=files[f];b.append(c);}b.onclick=()=>click(sq);board.append(b);}}
 function renderFeedback(){const s=lesson&&lesson.steps[ply];const next=s?(mode==="study"?tr("Next: ","حرکت بعد: ")+pickText(s.note)+" · "+s.san:tr("Your move. Find the lesson’s best-fit response.","نوبت توست؛ حرکت مناسب این درس را پیدا کن.")):"";el("Feedback").textContent=feedback?pickText(feedback)+(next?"\n"+next:""):next||tr("Choose a lesson.","یک درس انتخاب کن.");}
 function renderChoices(){const box=el("Choices");box.replaceChildren();valid.filter(l=>l.side===color).forEach(l=>{const b=document.createElement("button");b.className="kf-tr-choice";b.type="button";b.setAttribute("aria-pressed",String(lesson===l));b.textContent=pickText(l.name);const small=document.createElement("small");small.textContent=l.notes.length+tr(" moves"," حرکت")+(done.has(l.id)?tr(" · Mastered"," · مسلط"):"");b.append(small);b.onclick=()=>start(l);box.append(b);});el("Total").textContent=valid.filter(l=>done.has(l.id)).length+" / "+valid.length+tr(" lessons mastered without help (on this device)."," درس بدون راهنما تکمیل شده (در این دستگاه).")+(invalid.length?tr(" Some lessons are unavailable."," برخی درس‌ها در دسترس نیستند."):"");}
 function render(){page.dir=fa?"rtl":"ltr";page.lang=fa?"fa":"en";entry.dir=page.dir;entry.innerHTML="<span aria-hidden='true'>♞</span><span><strong>"+tr("The Fastest Way to 1400","سریع‌ترین راه برای رسیدن به ۱۴۰۰")+"</strong><small>"+tr("Learn a compact opening repertoire • Interactive training","مجموعه گشایش‌های منتخب • آموزش تعاملی")+"</small></span><span class='kf-tr-arrow' aria-hidden='true'>"+tr("→","←")+"</span>";
@@ -70,7 +963,7 @@ el("Eyebrow").textContent=tr("KINGSFALL ACADEMY · OPENING REPERTOIRE","آکاد
 el("Home").textContent=tr("Back to Home","بازگشت به خانه");el("SelectTitle").textContent=tr("Choose your color and opponent's setup","رنگ خودت و آرایش حریف را انتخاب کن");el("Sides").querySelector('[data-side=w]').textContent=tr("♔ White","♔ سفید");el("Sides").querySelector('[data-side=b]').textContent=tr("♚ Black","♚ سیاه");el("Sides").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.side===color)));renderChoices();el("PlanTitle").textContent=tr("Middlegame plan","برنامه وسط بازی");el("Decision").textContent=decision();
 el("Study").textContent=tr("Learn","یادگیری");el("Practice").textContent=tr("Practice","تمرین");el("Study").setAttribute("aria-pressed",String(mode==="study"));el("Practice").setAttribute("aria-pressed",String(mode==="practice"));el("Back").textContent=tr("Back","قبلی");el("Hint").textContent=tr("Hint","راهنما");el("Next").textContent=tr("Show move","نمایش حرکت");el("Restart").textContent=tr("Restart","شروع دوباره");
 if(!lesson){el("Lesson").textContent=tr("No lesson available","درسی در دسترس نیست");el("Plan").textContent="";["Back","Hint","Next","Restart"].forEach(x=>el(x).disabled=true);return;}
-el("Lesson").textContent=pickText(lesson.name);el("Plan").textContent=pickText(lesson.plan);const [n,total]=progress(),end=ply===lesson.steps.length;el("Turn").textContent=end?tr("Lesson complete","درس کامل شد"):tr("Your turn · ","نوبت تو · ")+n+" / "+total;el("Progress").max=total;el("Progress").value=n;el("Back").disabled=n===0;el("Hint").disabled=end;el("Next").disabled=end;el("Restart").disabled=false;el("History").textContent=game.history().map((s,i)=>(i%2===0?Math.floor(i/2)+1+". ":"")+s).join(" ");renderBoard();renderFeedback();}
+el("Lesson").textContent=pickText(lesson.name);el("Plan").textContent=pickText(lesson.plan);const [n,total]=progress(),end=ply===lesson.steps.length;el("Turn").textContent=end?tr("Lesson complete","درس کامل شد"):tr("Your turn · ","نوبت تو · ")+n+" / "+total;el("AttackStage").textContent=lesson.attackFrom?tr("Phase: ","مرحله: ")+(end?tr("Review your attacking plan","مرور نقشه حمله"):n>=lesson.attackFrom-1?tr("Middlegame pressure / attack","فشار و حمله در وسط بازی"):tr("Opening development","گسترش مهره‌ها")):"";el("TargetLabel").textContent=lesson.targets?tr("Key squares (highlighted after the lesson in Learn mode): ","خانه‌های کلیدی (در پایان درس در حالت یادگیری مشخص می‌شوند): ")+lesson.targets.join(" · "):"";el("Progress").max=total;el("Progress").value=n;el("Back").disabled=n===0;el("Hint").disabled=end;el("Next").disabled=end;el("Restart").disabled=false;el("History").textContent=game.history().map((s,i)=>(i%2===0?Math.floor(i/2)+1+". ":"")+s).join(" ");renderBoard();renderFeedback();}
 el("Sides").onclick=e=>{const b=e.target.closest("button[data-side]");if(!b)return;color=b.dataset.side;const next=valid.find(l=>l.side===color);if(next)start(next);};
 el("Study").onclick=()=>{if(mode!=="study"&&lesson){mode="study";start(lesson);}};el("Practice").onclick=()=>{if(mode!=="practice"&&lesson){mode="practice";start(lesson);}};
 el("Hint").onclick=()=>{const s=lesson&&lesson.steps[ply];if(!s)return;hint=true;usedHelp=true;setFeedback(s.note[0]+" · "+s.san,s.note[1]+" · "+s.san);renderBoard();renderFeedback();};
