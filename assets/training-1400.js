@@ -1918,6 +1918,14 @@ style.textContent+=`
 #pageTraining #kfTrainingNext:not(:disabled){border-color:var(--gold);color:var(--gold2);background:linear-gradient(135deg,var(--panel-bg2),var(--btn-bg))}
 #pageTraining #kfTrainingArrowLegend{color:#ff7777;text-align:center;font-weight:700}
 `;
+style.textContent+=`
+#pageTraining .kf-tr-repertoire{min-height:102px;grid-template-columns:56px minmax(0,1fr) auto;gap:15px;padding:18px;border-color:var(--line2)}
+#pageTraining .kf-tr-repertoire .kf-tr-folder-icon{display:grid;place-items:center;width:54px;height:54px;font-size:39px;border-radius:12px}
+#pageTraining .kf-tr-repertoire[data-repertoire=w] .kf-tr-folder-icon{background:#f1e7d1;color:#29251e}
+#pageTraining .kf-tr-repertoire[data-repertoire=b] .kf-tr-folder-icon{background:#20242c;color:#e8dcc3;border:1px solid #87744b}
+#pageTraining .kf-tr-repertoire strong{font-size:clamp(17px,3vw,22px)}
+@media(max-width:760px){#pageTraining .kf-tr-repertoire{padding:13px;gap:10px}}
+`;
 document.head.appendChild(style);
 const entry=document.createElement("button");entry.id="navTraining";entry.className="nav-tab";entry.dataset.page="training";entry.type="button";entry.innerHTML='<span class="nt-icon" aria-hidden="true">🎓</span><span class="nt-label">Training</span>';themes.after(entry);
 const page=document.createElement("section");page.className="page";page.id="pageTraining";home.before(page);
@@ -1930,13 +1938,18 @@ const groups=[
 {id:"scandinavian",title:["Scandinavian Defense","دفاع اسکاندیناوی"],side:["Black repertoire · against e4","آموزش سیاه · مقابل e4"],icon:"♚",match:l=>l.id.startsWith("scandi-")},
 {id:"indian",title:["Against d4","مقابل d4"],side:["Black repertoire · Nimzo, QGD, London","آموزش سیاه · نیمزو، گامبی وزیر، لندن"],icon:"♞",match:l=>["nimzo","qgd","london","london-late"].includes(l.id)}
 ];
+const repertoires=[{id:"w",title:["When we play White","وقتی سفید هستیم"],icon:"♔"},{id:"b",title:["When we play Black","وقتی سیاه هستیم"],icon:"♚"}];
 const chapterNumber=l=>lessons.indexOf(l)+1;
 const groupLessons=g=>valid.filter(g.match);
-let view="hub",group=null,color="w",lesson=null,game=null,ply=0,selected=null,hint=false,mode="study",feedback=null,usedHelp=false,mistakes=0,preview=null;
+let view="hub",repertoire="w",group=null,color="w",lesson=null,game=null,ply=0,selected=null,hint=false,mode="study",feedback=null,usedHelp=false,mistakes=0,preview=null;
 const courseName=()=>tr("The Fastest Way to 1400","سریع‌ترین راه برای رسیدن به ۱۴۰۰");
 const chapterName=l=>tr("Chapter ","فصل ")+chapterNumber(l);
+const repertoireTitle=()=>pickText(repertoires.find(r=>r.id===repertoire).title);
+const repertoireLessons=id=>valid.filter(l=>l.side===id);
+const repertoireGroups=id=>groups.filter(g=>groupLessons(g).some(l=>l.side===id));
+function openRepertoire(id){repertoire=id;group=null;navigate("repertoire");}
 function navigate(v,g){preview=null;view=v;if(g)group=g;render();window.scrollTo(0,0);}
-function openChapter(l){group=groups.find(g=>g.match(l));color=l.side;view="lesson";mode="study";start(l);window.scrollTo(0,0);}
+function openChapter(l){group=groups.find(g=>g.match(l));repertoire=l.side;color=l.side;view="lesson";mode="study";start(l);window.scrollTo(0,0);}
 function nextChapter(){if(!group||!lesson)return null;const chapters=groupLessons(group);const i=chapters.indexOf(lesson);return i>=0?chapters[i+1]||null:null;}
 function save(){try{localStorage.setItem(store,JSON.stringify([...done]));}catch(e){}}
 function pickText(pair){return pair[fa?1:0];}
@@ -1988,15 +2001,16 @@ function renderFeedback(){const s=lesson&&lesson.steps[ply];const next=s?(game.t
 function libraryButton(cls,icon,title,subtitle,tail,action){const btn=document.createElement("button");btn.className=cls;btn.type="button";const mark=document.createElement("span");mark.className=cls==="kf-tr-course"?"kf-tr-course-mark":cls==="kf-tr-chapter"?"kf-tr-chapter-number":"kf-tr-folder-icon";mark.textContent=icon;mark.setAttribute("aria-hidden","true");const copy=document.createElement("span"),strong=document.createElement("strong"),small=document.createElement("small");strong.textContent=title;small.textContent=subtitle;copy.append(strong,small);const end=document.createElement("span");end.textContent=tail;end.setAttribute("aria-hidden","true");if(tail==="✓")end.className="kf-tr-mastered";btn.append(mark,copy,end);btn.onclick=action;return btn;}
 function progressLabel(items){return items.filter(l=>done.has(l.id)).length+" / "+items.length+tr(" mastered"," مسلط");}
 function renderLibrary(){const lib=el("Library");lib.replaceChildren();lib.className="kf-tr-library";if(view==="hub"){lib.append(libraryButton("kf-tr-course","♞",courseName(),valid.length+tr(" chapters · White & Black · Interactive"," فصل · سفید و سیاه · تعاملی"),tr("›","‹"),()=>navigate("course")));const progress=document.createElement("div");progress.className="kf-tr-course-progress";const p=document.createElement("progress");p.max=Math.max(1,valid.length);p.value=valid.filter(l=>done.has(l.id)).length;const label=document.createElement("p");label.className="kf-tr-muted";label.textContent=progressLabel(valid)+tr(" without hints on this device"," بدون راهنما در این دستگاه");progress.append(p,label);lib.append(progress);}
-else if(view==="course"){lib.className+=" kf-tr-folderlist";groups.forEach(g=>{const chapters=groupLessons(g);lib.append(libraryButton("kf-tr-folder",g.icon,pickText(g.title),pickText(g.side)+" · "+chapters.length+tr(" chapters · "," فصل · ")+progressLabel(chapters),tr("›","‹"),()=>navigate("group",g)));});}
+else if(view==="course"){lib.className+=" kf-tr-folderlist";repertoires.forEach(r=>{const chapters=repertoireLessons(r.id);const names=repertoireGroups(r.id).map(g=>pickText(g.title)).join(" · ");const card=libraryButton("kf-tr-folder kf-tr-repertoire",r.icon,pickText(r.title),names+" · "+chapters.length+tr(" chapters · "," فصل · ")+progressLabel(chapters),tr("›","‹"),()=>openRepertoire(r.id));card.dataset.repertoire=r.id;lib.append(card);});}
+else if(view==="repertoire"){lib.className+=" kf-tr-folderlist";repertoireGroups(repertoire).forEach(g=>{const chapters=groupLessons(g);lib.append(libraryButton("kf-tr-folder",g.icon,pickText(g.title),pickText(g.side)+" · "+chapters.length+tr(" chapters · "," فصل · ")+progressLabel(chapters),tr("›","‹"),()=>navigate("group",g)));});}
 else if(view==="group"&&group){lib.className+=" kf-tr-chapterlist";groupLessons(group).forEach(l=>lib.append(libraryButton("kf-tr-chapter",String(chapterNumber(l)),chapterName(l)+" · "+pickText(l.name),l.notes.length+tr(" guided moves"," حرکت آموزشی")+(done.has(l.id)?tr(" · Mastered"," · مسلط"):""),done.has(l.id)?"✓":tr("›","‹"),()=>openChapter(l))));}
 if(invalid.length){const msg=document.createElement("p");msg.className="kf-tr-muted";msg.textContent=tr("Some lessons are unavailable.","برخی درس‌ها در دسترس نیستند.");lib.append(msg);}}
 function render(){page.dir=fa?"rtl":"ltr";page.lang=fa?"fa":"en";entry.title=tr("Training","آموزش");entry.setAttribute("aria-label",entry.title);entry.querySelector(".nt-label").textContent=entry.title;
 el("Eyebrow").textContent=tr("KINGSFALL ACADEMY","آکادمی کینگزفال");
-el("Home").textContent=view==="hub"?tr("Back to Home","بازگشت به خانه"):view==="course"?tr("Back to Training","بازگشت به آموزش"):view==="group"?tr("Back to Course","بازگشت به دوره"):tr("Back to Chapters","بازگشت به فصل‌ها");
-el("Breadcrumb").textContent=view==="hub"?"":tr("Training","آموزش")+" / "+courseName()+(view==="group"||view==="lesson"?" / "+pickText(group.title):"")+(view==="lesson"?" / "+chapterName(lesson):"");
-el("Title").textContent=view==="hub"?tr("Training","آموزش"):view==="course"?courseName():view==="group"?pickText(group.title):chapterName(lesson);
-el("Intro").textContent=view==="hub"?tr("Choose a course to improve your chess.","برای پیشرفت در شطرنج یک دوره انتخاب کن."):view==="course"?tr("A practical rating goal, not a guarantee. Choose an opening folder and learn each chapter at your own pace.","۱۴۰۰ هدف آموزشی است، نه تضمین ریتینگ. یک پوشه گشایش انتخاب کن و فصل‌ها را با سرعت خودت یاد بگیر."):view==="group"?pickText(group.side)+" · "+progressLabel(groupLessons(group)):tr("Each step shows one move. Play or reveal your move, then tap Opponent move separately.","هر مرحله فقط یک حرکت دارد؛ حرکت خودت را انجام بده یا نمایش بده، سپس حرکت حریف را جداگانه بزن.");
+el("Home").textContent=view==="hub"?tr("Back to Home","بازگشت به خانه"):view==="course"?tr("Back to Training","بازگشت به آموزش"):view==="repertoire"?tr("Back to Course","بازگشت به دوره"):view==="group"?tr("Back to Color","بازگشت به انتخاب رنگ"):tr("Back to Chapters","بازگشت به فصل‌ها");
+el("Breadcrumb").textContent=view==="hub"?"":tr("Training","آموزش")+" / "+courseName()+(["repertoire","group","lesson"].includes(view)?" / "+repertoireTitle():"")+(view==="group"||view==="lesson"?" / "+pickText(group.title):"")+(view==="lesson"?" / "+chapterName(lesson):"");
+el("Title").textContent=view==="hub"?tr("Training","آموزش"):view==="course"?courseName():view==="repertoire"?repertoireTitle():view==="group"?pickText(group.title):chapterName(lesson);
+el("Intro").textContent=view==="hub"?tr("Choose a course to improve your chess.","برای پیشرفت در شطرنج یک دوره انتخاب کن."):view==="course"?tr("A practical rating goal, not a guarantee. Choose the color you want to study.","۱۴۰۰ هدف آموزشی است، نه تضمین ریتینگ. رنگ مهره‌هایی را که می‌خواهی آموزش ببینی انتخاب کن."):view==="repertoire"?tr("Choose an opening folder.","یک پوشه گشایش انتخاب کن.")+" · "+progressLabel(repertoireLessons(repertoire)):view==="group"?pickText(group.side)+" · "+progressLabel(groupLessons(group)):tr("Each step shows one move. Play or reveal your move, then tap Opponent move separately.","هر مرحله فقط یک حرکت دارد؛ حرکت خودت را انجام بده یا نمایش بده، سپس حرکت حریف را جداگانه بزن.");
 el("Library").hidden=view==="lesson";el("LessonView").hidden=view!=="lesson";
 if(view!=="lesson"){renderLibrary();return;}
 el("PlanTitle").textContent=tr("Middlegame plan","برنامه وسط بازی");el("Decision").textContent=decision();
@@ -2010,6 +2024,6 @@ el("Next").onclick=()=>{if(preview){advanceExample();return;}const s=lesson&&les
 el("Back").onclick=()=>{if(!lesson||ply===0)return;const target=ply-1;game=new window.Chess();ply=0;while(ply<target){if(!playStep())break;}selected=null;hint=false;usedHelp=true;feedback=null;render();};
 el("Lang").onclick=()=>{fa=!fa;render();};
 entry.onclick=()=>{if(document.body.classList.contains("game-focus"))return;fa=lang();if(typeof showPage==="function"){showPage("training");navigate("hub");}};
-el("Home").onclick=()=>{if(view==="lesson")navigate("group");else if(view==="group")navigate("course");else if(view==="course")navigate("hub");else if(typeof showPage==="function"){showPage("home");window.scrollTo(0,0);}};
+el("Home").onclick=()=>{if(view==="lesson")navigate("group");else if(view==="group")navigate("repertoire");else if(view==="repertoire")navigate("course");else if(view==="course")navigate("hub");else if(typeof showPage==="function"){showPage("home");window.scrollTo(0,0);}};
 let wasActive=false;const syncNav=()=>{const active=page.classList.contains("active");nav.classList.toggle("training-active",active);entry.setAttribute("aria-current",active?"page":"false");if(active&&!wasActive){preview=null;view="hub";render();}wasActive=active;};new MutationObserver(syncNav).observe(page,{attributes:true,attributeFilter:["class"]});syncNav();render();
 })();
