@@ -451,6 +451,19 @@ const lessons=[
       "راه فیل f1 را برای پس‌گیری c4 باز کن. اگر سیاه بخواهد پیاده را نگه دارد، جناح وزیر را به چالش بکش."
      ]
     }
+   ],
+   "25": [
+    {
+     "line": "Ne4 Nxe4",
+     "title": [
+      "Black centralizes the knight on e4",
+      "سیاه اسب را در e4 مرکزی می‌کند"
+     ],
+     "note": [
+      "Exchange the knight with Nc3 if the resulting position suits you. Black's b7-bishop can recapture along the diagonal; this is not a free piece.",
+      "اگر موقعیت حاصل مناسب است با اسب c3 تعویض کن. فیل b7 سیاه می‌تواند از قطر بلند پس بگیرد؛ مهره رایگان نیست."
+     ]
+    }
    ]
   }
  },
@@ -750,6 +763,19 @@ const lessons=[
       "Nf3 بازی کن و قلعه را آماده کن. به جای حمله حساب‌نشده به شاه، کنترل مرکز را حفظ کن."
      ]
     }
+   ],
+   "19": [
+    {
+     "line": "c5 dxc5",
+     "title": [
+      "Black challenges the center with ...c5",
+      "سیاه با c5 مرکز را به چالش می‌کشد"
+     ],
+     "note": [
+      "Exchange with the d4-pawn if you want to open lines. Black can recapture with d6; check the resulting pressure on the center and open d-file.",
+      "اگر می‌خواهی خطوط را باز کنی با پیاده d4 تعویض کن. سیاه می‌تواند با d6 پس بگیرد؛ فشار مرکزی و ستون d حاصل را بررسی کن."
+     ]
+    }
    ]
   }
  },
@@ -1047,14 +1073,14 @@ const lessons=[
   "alternatives": {
    "6": [
     {
-     "line": "b4 Qa3",
+     "line": "b4 Qb6",
      "title": [
       "White attacks the queen with b4",
       "سفید با b4 وزیر را تهدید می‌کند"
      ],
      "note": [
-      "The queen can retreat to a3 in this exact position, but must check further attacks. Do not capture b4 automatically just because it is offered.",
-      "در این موقعیت وزیر می‌تواند به a3 عقب برود، اما باید حمله‌های بعدی را بررسی کند. صرفاً به دلیل عرضه پیاده b4 آن را نگیر."
+      "The queen can retreat to b6 and avoid the pawn attack. Check follow-up moves such as Rb1 before deciding whether to accept the pawn; queen safety comes first.",
+      "وزیر می‌تواند به b6 عقب برود و از حمله پیاده دور شود. قبل از پذیرش پیاده، ادامه‌هایی مثل Rb1 را بررسی کن؛ اولویت امنیت وزیر است."
      ]
     }
    ],
@@ -1209,6 +1235,19 @@ const lessons=[
       "ساختار پیاده‌ای را کامل و راه فیل f8 را باز کن. در شرایط مناسب با Nbd7 اسب را به چالش بکش."
      ]
     }
+   ],
+   "24": [
+    {
+     "line": "Bxb5 cxb5",
+     "title": [
+      "White sacrifices the bishop on b5",
+      "سفید فیل را در b5 قربانی می‌کند"
+     ],
+     "note": [
+      "The c6-pawn defends b5. Recapture the bishop; White has given a piece for a pawn, so check for any tactical compensation before assuming the position is won.",
+      "پیاده c6 از b5 دفاع می‌کند. فیل را پس بگیر؛ سفید مهره‌ای در برابر پیاده داده است، پس قبل از فرض برد، جبران تاکتیکی احتمالی را بررسی کن."
+     ]
+    }
    ]
   }
  },
@@ -1307,6 +1346,19 @@ const lessons=[
      "note": [
       "Exchange on d4 to challenge the base. If White recaptures, develop ...Nc6 and increase pressure on d4.",
       "در d4 تعویض کن تا پایه زنجیره را هدف بگیری. در صورت پس‌گیری سفید، Nc6 را توسعه بده و فشار را افزایش بده."
+     ]
+    }
+   ],
+   "14": [
+    {
+     "line": "Nxd4 Bxd1",
+     "title": [
+      "White forgets the queen behind the knight",
+      "سفید وزیر پشت اسب را فراموش می‌کند"
+     ],
+     "note": [
+      "The bishop on g4 attacks d1 through f3 and e2. When the f3-knight captures on d4, the bishop can take the queen. This is a relative pin, not an illegal knight move.",
+      "فیل g4 از مسیر f3 و e2 به d1 نگاه دارد. وقتی اسب f3 در d4 می‌گیرد، فیل می‌تواند وزیر را بزند. این آچمزی نسبی است؛ حرکت اسب غیرقانونی نیست."
      ]
     }
    ],
