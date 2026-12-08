@@ -88,6 +88,87 @@ const lessons=[
   ]
  },
  {
+  "id": "english-sym-fork",
+  "side": "w",
+  "name": [
+   "English • Tactic: knight fork on b6",
+   "انگلیسی • تاکتیک: چنگال اسب در b6"
+  ],
+  "line": "c4 c5 Nc3 Nc6 Nf3 Nf6 g3 g6 Bg2 Bg7 O-O O-O d4 cxd4 Nxd4 Nxd4 Qxd4 d6 Rd1 Be6 Be3 Qc7 Rac1 a6 Nd5 Qd7 Nb6 Qd8 Nxa8 Qxa8",
+  "notes": [
+   [
+    "Control d5 without committing the d-pawn.",
+    "کنترل d5 بدون حرکت پیاده d."
+   ],
+   [
+    "Develop the knight and support d5.",
+    "اسب را توسعه بده و d5 را کنترل کن."
+   ],
+   [
+    "Develop and prepare to castle.",
+    "توسعه و آماده‌سازی قلعه."
+   ],
+   [
+    "Prepare the kingside fianchetto.",
+    "آماده‌سازی فیل جناح شاه."
+   ],
+   [
+    "Place the bishop on the long diagonal.",
+    "فیل در قطر بلند."
+   ],
+   [
+    "Secure the king before opening the center.",
+    "قبل از باز کردن مرکز شاه را امن کن."
+   ],
+   [
+    "Challenge the center now that the king is safe.",
+    "حالا با d4 مرکز را باز کن."
+   ],
+   [
+    "Recapture with a central knight.",
+    "با اسب در مرکز پس بگیر."
+   ],
+   [
+    "Recapture the knight; do not lose material.",
+    "اسب را با وزیر پس بگیر."
+   ],
+   [
+    "Place the f-rook on the semi-open d-file.",
+    "رخ جناح شاه را به ستون نیمه‌باز d ببر."
+   ],
+   [
+    "Develop the bishop; clear c1 for the other rook.",
+    "فیل را توسعه بده تا c1 برای رخ آزاد شود."
+   ],
+   [
+    "Bring the a-rook to c1 to support the c4-pawn and future activity.",
+    "رخ a را به c1 ببر تا از پیاده c4 حمایت کند و برای فعالیت آینده آماده باشد."
+   ],
+   [
+    "Nd5 attacks the queen on c7. If ...Bxd5, cxd5 opens the c-file with tempo.",
+    "Nd5 وزیر c7 را تهدید می‌کند. اگر Bxd5 شد، cxd5 ستون c را با تمپو باز می‌کند."
+   ],
+   [
+    "Black retreats to d7: Nb6 forks the queen and rook a8, with the queen on d4 protecting b6.",
+    "سیاه به d7 عقب می‌رود: Nb6 به وزیر و رخ a8 چنگال می‌زند؛ وزیر d4 از b6 حمایت می‌کند."
+   ],
+   [
+    "After ...Qd8, capture the rook. Black can recapture the knight, but White wins the exchange (rook for knight).",
+    "بعد از Qd8 رخ را بگیر. سیاه می‌تواند اسب را پس بگیرد اما سفید کیفیت می‌برد (رخ در برابر اسب)."
+   ]
+  ],
+  "plan": [
+   "A concrete example of punishing an inaccurate queen retreat: Nd5 Qd7 Nb6. The fork only works because the knight is protected and both targets are attacked. Calculate Black's alternatives; the example continuation is not forced.",
+   "نمونه تنبیه عقب‌نشینی نامناسب وزیر: Nd5 Qd7 Nb6. چنگال به‌دلیل حمایت اسب و حمله هم‌زمان به دو هدف کار می‌کند. پاسخ‌های دیگر سیاه را حساب کن؛ ادامه نمونه اجباری نیست."
+  ],
+  "attackFrom": 12,
+  "targets": [
+   "b6",
+   "d7",
+   "a8"
+  ]
+ },
+ {
   "id": "english-e5",
   "side": "w",
   "name": [
