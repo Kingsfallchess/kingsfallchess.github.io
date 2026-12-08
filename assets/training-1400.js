@@ -85,7 +85,35 @@ const lessons=[
    "c7",
    "d6",
    "d5"
-  ]
+  ],
+  "alternatives": {
+   "13": [
+    {
+     "line": "d5 cxd5",
+     "title": [
+      "Black challenges the center with ...d5",
+      "سیاه با d5 مرکز را به چالش می‌کشد"
+     ],
+     "note": [
+      "Exchange with the c-pawn. The c-file becomes available and you can develop pressure on the central knight after Black recaptures. Check the recapture before committing.",
+      "با پیاده c تعویض کن. ستون c برای فعالیت آماده می‌شود؛ پس از پس‌گیری سیاه می‌توانی به اسب مرکزی فشار بیاوری. قبل از تصمیم، پاسخ سیاه را حساب کن."
+     ]
+    }
+   ],
+   "25": [
+    {
+     "line": "Qd7 Nb6",
+     "title": [
+      "The queen retreats to d7 instead of exchanging",
+      "وزیر به جای تعویض به d7 عقب می‌رود"
+     ],
+     "note": [
+      "Nb6 forks the queen on d7 and rook on a8. The queen on d4 protects b6. Calculate the follow-up rather than assuming a forced win.",
+      "Nb6 به وزیر d7 و رخ a8 چنگال می‌زند؛ وزیر d4 از b6 حمایت می‌کند. ادامه را حساب کن، نه اینکه برد را قطعی فرض کنی."
+     ]
+    }
+   ]
+  }
  },
  {
   "id": "english-sym-fork",
@@ -166,7 +194,35 @@ const lessons=[
    "b6",
    "d7",
    "a8"
-  ]
+  ],
+  "alternatives": {
+   "13": [
+    {
+     "line": "d5 cxd5",
+     "title": [
+      "Black plays ...d5 instead",
+      "سیاه به جای گرفتن، d5 بازی می‌کند"
+     ],
+     "note": [
+      "Use the c-pawn to challenge the center; this is an alternative to the main exchange sequence.",
+      "با پیاده c مرکز را به چالش بکش؛ این ادامه جایگزین تعویض اصلی است."
+     ]
+    }
+   ],
+   "25": [
+    {
+     "line": "Bxd5 cxd5",
+     "title": [
+      "Black exchanges the attacking knight",
+      "سیاه اسب مهاجم را تعویض می‌کند"
+     ],
+     "note": [
+      "Recapture with the c-pawn: the rook on c1 attacks the queen on c7 along the now-open c-file. The fork is no longer available.",
+      "با پیاده c پس بگیر؛ رخ c1 از ستون باز c به وزیر c7 حمله می‌کند. دیگر چنگال اسب در دسترس نیست."
+     ]
+    }
+   ]
+  }
  },
  {
   "id": "english-e5",
@@ -259,7 +315,48 @@ const lessons=[
    "c6",
    "f6",
    "d5"
-  ]
+  ],
+  "alternatives": {
+   "5": [
+    {
+     "line": "Bc5 Bg2",
+     "title": [
+      "Black develops the bishop early",
+      "سیاه فیل را زود توسعه می‌دهد"
+     ],
+     "note": [
+      "Continue the fianchetto. Develop Nf3 and castle when safe; do not push d4 blindly into pressure on the center.",
+      "فینکتو را تکمیل کن. Nf3 و قلعه امن را آماده کن؛ d4 را زیر فشار مرکز کورکورانه بازی نکن."
+     ]
+    }
+   ],
+   "21": [
+    {
+     "line": "Bf7 dxe5",
+     "title": [
+      "Black retreats the bishop instead of capturing",
+      "سیاه به جای گرفتن، فیل را عقب می‌برد"
+     ],
+     "note": [
+      "Exchange on e5 to challenge the center. Black can recapture, so calculate the resulting structure rather than treating this as a free pawn.",
+      "در e5 تعویض کن تا مرکز را به چالش بکشی. سیاه می‌تواند پس بگیرد؛ ساختار بعدی را حساب کن."
+     ]
+    }
+   ],
+   "31": [
+    {
+     "line": "Bd5 Nxd5",
+     "title": [
+      "Black puts the bishop on d5",
+      "سیاه فیل را در d5 می‌گذارد"
+     ],
+     "note": [
+      "Trade the central bishop with your c3-knight if the resulting exchanges suit you. The bishop is defended, so this is an exchange, not a free piece.",
+      "اگر تعویض‌ها مناسب‌اند با اسب c3 فیل مرکزی را تعویض کن. فیل دفاع دارد؛ مهره رایگان نیست."
+     ]
+    }
+   ]
+  }
  },
  {
   "id": "english-d5",
@@ -340,7 +437,22 @@ const lessons=[
    "h7",
    "e5",
    "d4"
-  ]
+  ],
+  "alternatives": {
+   "7": [
+    {
+     "line": "dxc4 e3",
+     "title": [
+      "Black accepts the Queen's Gambit",
+      "سیاه گامبی وزیر را می‌پذیرد"
+     ],
+     "note": [
+      "Open the f1-bishop's path to recover c4. If Black tries to hold the pawn, challenge the queenside rather than chasing blindly.",
+      "راه فیل f1 را برای پس‌گیری c4 باز کن. اگر سیاه بخواهد پیاده را نگه دارد، جناح وزیر را به چالش بکش."
+     ]
+    }
+   ]
+  }
  },
  {
   "id": "english-g6",
@@ -417,7 +529,35 @@ const lessons=[
    "d6",
    "d4",
    "d5"
-  ]
+  ],
+  "alternatives": {
+   "13": [
+    {
+     "line": "exd4 Nxd4",
+     "title": [
+      "Black immediately exchanges on d4",
+      "سیاه فوراً در d4 تعویض می‌کند"
+     ],
+     "note": [
+      "Recapture with the f3-knight, centralizing it. Watch the knight's exposure to ...c5 or other central challenges.",
+      "با اسب f3 پس بگیر تا مرکزی شود. مراقب c5 و حمله‌های دیگر به اسب مرکزی باش."
+     ]
+    }
+   ],
+   "15": [
+    {
+     "line": "exd4 Nxd4",
+     "title": [
+      "Black exchanges after e4",
+      "سیاه پس از e4 در d4 تعویض می‌کند"
+     ],
+     "note": [
+      "Use the knight to recapture while retaining the e4-pawn. Prepare the rooks and watch the d6/d4 tension.",
+      "با اسب پس بگیر و پیاده e4 را حفظ کن. رخ‌ها را آماده کن و تنش d6 و d4 را زیر نظر بگیر."
+     ]
+    }
+   ]
+  }
  },
  {
   "id": "english-c6",
@@ -495,7 +635,35 @@ const lessons=[
    "d4",
    "g6",
    "h7"
-  ]
+  ],
+  "alternatives": {
+   "9": [
+    {
+     "line": "b5 axb5",
+     "title": [
+      "Black tries to hold the extra pawn",
+      "سیاه می‌خواهد پیاده اضافی را حفظ کند"
+     ],
+     "note": [
+      "Challenge b5 immediately with the a-pawn. Calculate Black's ...cxb5 and the recovery of c4 before assuming an advantage.",
+      "با پیاده a فوراً b5 را به چالش بکش. قبل از فرض برتری، cxb5 و بازپس‌گیری c4 را حساب کن."
+     ]
+    }
+   ],
+   "21": [
+    {
+     "line": "Bxe4 Nxe4",
+     "title": [
+      "Black takes the central e4-pawn",
+      "سیاه پیاده مرکزی e4 را می‌گیرد"
+     ],
+     "note": [
+      "Recapture the bishop with the c3-knight. The bishop on e4 may be exchanged back by Black's knight, so calculate the sequence.",
+      "با اسب c3 فیل را پس بگیر. ممکن است اسب سیاه دوباره در e4 تعویض کند؛ ترتیب را حساب کن."
+     ]
+    }
+   ]
+  }
  },
  {
   "id": "english-f5",
@@ -568,7 +736,22 @@ const lessons=[
    "d4",
    "e4",
    "d7"
-  ]
+  ],
+  "alternatives": {
+   "9": [
+    {
+     "line": "d6 Nf3",
+     "title": [
+      "Black delays castling and plays ...d6",
+      "سیاه قلعه را عقب می‌اندازد و d6 بازی می‌کند"
+     ],
+     "note": [
+      "Develop Nf3 and prepare to castle. Keep central control rather than attacking an uncastled king without calculation.",
+      "Nf3 بازی کن و قلعه را آماده کن. به جای حمله حساب‌نشده به شاه، کنترل مرکز را حفظ کن."
+     ]
+    }
+   ]
+  }
  },
  {
   "id": "english-b6",
@@ -641,7 +824,35 @@ const lessons=[
    "c6",
    "e5",
    "d4"
-  ]
+  ],
+  "alternatives": {
+   "13": [
+    {
+     "line": "c5 d5",
+     "title": [
+      "Black challenges d4 with ...c5",
+      "سیاه با c5 به d4 فشار می‌آورد"
+     ],
+     "note": [
+      "Advance d5 to gain space and restrict Black's pieces. Black can challenge the pawn with ...exd5; calculate the exchanges.",
+      "d5 را پیش ببر تا فضا بگیری و مهره‌های سیاه را محدود کنی. سیاه می‌تواند با exd5 مقابله کند؛ تعویض را حساب کن."
+     ]
+    }
+   ],
+   "17": [
+    {
+     "line": "c6 Bf4",
+     "title": [
+      "Black reinforces d5 with ...c6",
+      "سیاه با c6 از d5 حمایت می‌کند"
+     ],
+     "note": [
+      "Develop Bf4 to reinforce e5 and clear c1 for your rook. The knight on e5 is active but can be exchanged.",
+      "Bf4 بازی کن تا e5 را تقویت و c1 را برای رخ آزاد کنی. اسب e5 فعال است ولی قابل تعویض است."
+     ]
+    }
+   ]
+  }
  },
  {
   "id": "english-bb4",
@@ -714,7 +925,35 @@ const lessons=[
    "b6",
    "d5",
    "e4"
-  ]
+  ],
+  "alternatives": {
+   "13": [
+    {
+     "line": "d6 Bd2",
+     "title": [
+      "Black keeps the bishop on b4",
+      "سیاه فیل را در b4 نگه می‌دارد"
+     ],
+     "note": [
+      "Develop Bd2 to support the c3-knight and prepare further central play. The bishop exchange is not mandatory.",
+      "Bd2 بازی کن تا از اسب c3 حمایت کنی و بازی مرکزی را آماده کنی. تعویض فیل اجباری نیست."
+     ]
+    }
+   ],
+   "17": [
+    {
+     "line": "Bg4 h3",
+     "title": [
+      "Black pins or pressures the f3-knight",
+      "سیاه به اسب f3 فشار می‌آورد"
+     ],
+     "note": [
+      "Ask the bishop to decide with h3. Be aware that ...Bxf3 is possible; choose the recapture based on the position.",
+      "با h3 فیل را وادار به تصمیم کن. Bxf3 ممکن است؛ براساس موقعیت نوع پس‌گیری را انتخاب کن."
+     ]
+    }
+   ]
+  }
  },
  {
   "id": "scandi-a5-v2",
@@ -804,7 +1043,48 @@ const lessons=[
    "e2",
    "e5",
    "e8"
-  ]
+  ],
+  "alternatives": {
+   "6": [
+    {
+     "line": "b4 Qa3",
+     "title": [
+      "White attacks the queen with b4",
+      "سفید با b4 وزیر را تهدید می‌کند"
+     ],
+     "note": [
+      "The queen can retreat to a3 in this exact position, but must check further attacks. Do not capture b4 automatically just because it is offered.",
+      "در این موقعیت وزیر می‌تواند به a3 عقب برود، اما باید حمله‌های بعدی را بررسی کند. صرفاً به دلیل عرضه پیاده b4 آن را نگیر."
+     ]
+    }
+   ],
+   "10": [
+    {
+     "line": "Ne5 Bf5",
+     "title": [
+      "White centralizes the knight instead of Bc4",
+      "سفید به جای Bc4 اسب را مرکزی می‌کند"
+     ],
+     "note": [
+      "Develop the bishop before ...e6; the knight on e5 is active, so prepare to challenge it with ...Nbd7 when appropriate.",
+      "پیش از e6 فیل را توسعه بده؛ اسب e5 فعال است، پس در فرصت مناسب با Nbd7 آن را به چالش بکش."
+     ]
+    }
+   ],
+   "28": [
+    {
+     "line": "d5 cxd5",
+     "title": [
+      "White advances d5 instead of exchanging on e5",
+      "سفید به جای تعویض e5، d5 پیش می‌رود"
+     ],
+     "note": [
+      "Challenge the advanced pawn with the c6-pawn. White can recapture, so calculate the center before assuming a gain.",
+      "با پیاده c6 پیاده پیشرفته را به چالش بکش. سفید امکان پس‌گیری دارد؛ قبل از فرض سود، مرکز را حساب کن."
+     ]
+    }
+   ]
+  }
  },
  {
   "id": "scandi-d8-v2",
@@ -902,7 +1182,35 @@ const lessons=[
    "d1",
    "d8",
    "b4"
-  ]
+  ],
+  "alternatives": {
+   "6": [
+    {
+     "line": "Nf3 Nf6",
+     "title": [
+      "White develops Nf3 before d4",
+      "سفید قبل از d4 اسب f3 را توسعه می‌دهد"
+     ],
+     "note": [
+      "Develop your knight and control e4. With the queen safe on d8, you can complete development without a premature queen move.",
+      "اسب را توسعه بده و e4 را کنترل کن. با وزیر امن در d8 می‌توانی بدون حرکت زودهنگام وزیر توسعه را کامل کنی."
+     ]
+    }
+   ],
+   "12": [
+    {
+     "line": "Ne5 e6",
+     "title": [
+      "White puts the knight on e5 before castling",
+      "سفید پیش از قلعه اسب را به e5 می‌برد"
+     ],
+     "note": [
+      "Complete the pawn structure and free the f8-bishop. Challenge the knight with ...Nbd7 as appropriate.",
+      "ساختار پیاده‌ای را کامل و راه فیل f8 را باز کن. در شرایط مناسب با Nbd7 اسب را به چالش بکش."
+     ]
+    }
+   ]
+  }
  },
  {
   "id": "scandi-advance-v2",
@@ -987,7 +1295,35 @@ const lessons=[
    "d4",
    "e5",
    "b2"
-  ]
+  ],
+  "alternatives": {
+   "4": [
+    {
+     "line": "d4 cxd4",
+     "title": [
+      "White forms a d4/e5 pawn chain",
+      "سفید زنجیره d4 و e5 می‌سازد"
+     ],
+     "note": [
+      "Exchange on d4 to challenge the base. If White recaptures, develop ...Nc6 and increase pressure on d4.",
+      "در d4 تعویض کن تا پایه زنجیره را هدف بگیری. در صورت پس‌گیری سفید، Nc6 را توسعه بده و فشار را افزایش بده."
+     ]
+    }
+   ],
+   "26": [
+    {
+     "line": "Na4 Qa5",
+     "title": [
+      "White attacks the queen with Na4",
+      "سفید با Na4 وزیر را تهدید می‌کند"
+     ],
+     "note": [
+      "Move the queen to a5, where it stays active. Check the knight and follow-up threats before attacking d4.",
+      "وزیر را به a5 منتقل کن تا فعال بماند. قبل از حمله d4 تهدیدهای اسب و ادامه سفید را بررسی کن."
+     ]
+    }
+   ]
+  }
  },
  {
   "id": "scandi-modern-d4",
@@ -1061,7 +1397,48 @@ const lessons=[
    "c4",
    "e5",
    "g7"
-  ]
+  ],
+  "alternatives": {
+   "4": [
+    {
+     "line": "Nc3 Nxd5",
+     "title": [
+      "White develops Nc3 instead of d4",
+      "سفید به جای d4 اسب c3 را توسعه می‌دهد"
+     ],
+     "note": [
+      "Recover the pawn with the knight. If White exchanges on d5, the queen can recapture; check the resulting position.",
+      "با اسب پیاده را پس بگیر. اگر سفید در d5 تعویض کرد، وزیر می‌تواند پس بگیرد؛ موقعیت بعدی را بررسی کن."
+     ]
+    }
+   ],
+   "8": [
+    {
+     "line": "Nc3 Bg7",
+     "title": [
+      "White develops Nc3 rather than pushing c4",
+      "سفید به جای c4 اسب را توسعه می‌دهد"
+     ],
+     "note": [
+      "Develop Bg7 and castle; the d5-knight does not need to retreat unless threatened.",
+      "Bg7 را توسعه بده و قلعه را آماده کن؛ تا وقتی اسب d5 تهدید نشده، عقب‌نشینی لازم نیست."
+     ]
+    }
+   ],
+   "18": [
+    {
+     "line": "h3 Bxf3",
+     "title": [
+      "White asks the bishop to retreat",
+      "سفید با h3 فیل را تهدید می‌کند"
+     ],
+     "note": [
+      "Exchange on f3 if it helps central pressure. White may recapture with a bishop or pawn; the later fork is not automatic.",
+      "اگر به فشار مرکزی کمک می‌کند در f3 تعویض کن. سفید ممکن است با فیل یا پیاده پس بگیرد؛ چنگال بعدی خودکار نیست."
+     ]
+    }
+   ]
+  }
  },
  {
   "id": "scandi-modern-c4",
@@ -1134,7 +1511,35 @@ const lessons=[
    "d4",
    "d5",
    "d8"
-  ]
+  ],
+  "alternatives": {
+   "6": [
+    {
+     "line": "dxc6 Nxc6",
+     "title": [
+      "White accepts the c6 gambit",
+      "سفید گامبی c6 را می‌پذیرد"
+     ],
+     "note": [
+      "Develop the b8-knight by recapturing on c6. Black remains a pawn down but gains development; compensation must be assessed.",
+      "با اسب b8 در c6 پس بگیر و توسعه بده. سیاه هنوز یک پیاده کمتر دارد اما در توسعه جبران می‌گیرد؛ کافی بودن جبران را بررسی کن."
+     ]
+    }
+   ],
+   "12": [
+    {
+     "line": "Be2 e6",
+     "title": [
+      "White develops instead of exchanging on d5",
+      "سفید به جای تعویض d5 فیل را توسعه می‌دهد"
+     ],
+     "note": [
+      "Support d5 and open the f8-bishop's path. Develop and castle before trying to exploit the center.",
+      "از d5 حمایت و راه فیل f8 را باز کن. قبل از بهره‌برداری از مرکز توسعه و قلعه را کامل کن."
+     ]
+    }
+   ]
+  }
  },
  {
   "id": "nimzo",
@@ -1257,7 +1662,35 @@ const lessons=[
   "plan": [
    "When White avoids the Nimzo, this is a reliable alternative. Develop, support d5 and look for the ...c5 or ...e5 break when the position allows.",
    "وقتی سفید از نیمزو اجتناب کرد، این دفاع جایگزین است. توسعه بده، d5 را حمایت کن و در زمان مناسب c5 یا e5 را بررسی کن."
-  ]
+  ],
+  "alternatives": {
+   "6": [
+    {
+     "line": "cxd5 exd5",
+     "title": [
+      "White chooses the Exchange Variation",
+      "سفید شاخه تعویضی را انتخاب می‌کند"
+     ],
+     "note": [
+      "Recapture with the e6-pawn. The resulting Carlsbad-type structure calls for careful central and queenside play; do not assume the old plan is identical.",
+      "با پیاده e6 پس بگیر. ساختار کارلسباد به بازی دقیق مرکزی و جناح وزیر نیاز دارد؛ نقشه قبلی را عیناً تکرار نکن."
+     ]
+    }
+   ],
+   "10": [
+    {
+     "line": "Bxf6 Bxf6",
+     "title": [
+      "White exchanges the f6-knight",
+      "سفید اسب f6 را تعویض می‌کند"
+     ],
+     "note": [
+      "Recapture with the bishop from e7, preserving the pawn structure and bishop pair. Develop the remaining knight.",
+      "با فیل e7 پس بگیر تا ساختار پیاده‌ای و جفت فیل حفظ شود. اسب دیگر را توسعه بده."
+     ]
+    }
+   ]
+  }
  },
  {
   "id": "london",
@@ -1300,7 +1733,35 @@ const lessons=[
   "plan": [
    "This is a King's Indian-style setup against the London, not a standard KID move order. Look for ...c5 or ...e5 based on the position. Watch White's pressure on h7 and do not play a routine kingside attack.",
    "این آرایش شبیه کینگز ایندین در برابر لندن است، نه ترتیب استاندارد آن. براساس وضعیت c5 یا e5 را بررسی کن و مراقب فشار سفید روی h7 باش."
-  ]
+  ],
+  "alternatives": {
+   "4": [
+    {
+     "line": "Nc3 Bg7",
+     "title": [
+      "White develops Nc3 instead of e3",
+      "سفید به جای e3 اسب c3 را توسعه می‌دهد"
+     ],
+     "note": [
+      "Continue Bg7 and prepare castling. Watch e4 and adapt if White chooses a more central setup.",
+      "Bg7 را تکمیل و قلعه را آماده کن. مراقب e4 باش و در صورت آرایش مرکزی سفید برنامه را تغییر بده."
+     ]
+    }
+   ],
+   "12": [
+    {
+     "line": "dxc5 dxc5",
+     "title": [
+      "White captures the c5-pawn",
+      "سفید پیاده c5 را می‌گیرد"
+     ],
+     "note": [
+      "Recapture with the d6-pawn to restore material and challenge the center. The d-file opens; watch White's queen and rook pressure.",
+      "با پیاده d6 پس بگیر تا تعداد پیاده‌ها برابر و مرکز زیر فشار بماند. ستون d باز می‌شود؛ مراقب فشار وزیر و رخ سفید باش."
+     ]
+    }
+   ]
+  }
  },
  {
   "id": "london-late",
@@ -1339,7 +1800,35 @@ const lessons=[
   "plan": [
    "If White plays Nf3 before showing their plan, ...g6 is a flexible choice for this repertoire. It also commits you to a different defense if c4 follows; do not assume the Nimzo is still available. If you already played ...e6, prefer a timely ...c5 or ...d5 rather than blindly copying the KID setup.",
    "اگر سفید اول Nf3 بازی کرد، g6 انتخاب منعطف این مجموعه است؛ اما اگر بعداً c4 بازی کند دیگر لزوماً نیمزو در دسترس نیست. اگر قبلاً e6 بازی کرده‌ای، به جای تقلید کورکورانه کینگز ایندین، c5 یا d5 مناسب را بررسی کن."
-  ]
+  ],
+  "alternatives": {
+   "4": [
+    {
+     "line": "c4 Bg7",
+     "title": [
+      "White chooses c4 rather than London",
+      "سفید به جای لندن c4 بازی می‌کند"
+     ],
+     "note": [
+      "Continue the King's Indian fianchetto. If White builds a broad center with Nc3 and e4, prepare ...d6 and a timely ...e5 or ...c5.",
+      "فینکتوی کینگز ایندین را ادامه بده. اگر سفید با Nc3 و e4 مرکز پهن ساخت، d6 و e5 یا c5 به‌موقع را آماده کن."
+     ]
+    }
+   ],
+   "10": [
+    {
+     "line": "c4 c5",
+     "title": [
+      "White challenges the center before castling",
+      "سفید پیش از قلعه مرکز را به چالش می‌کشد"
+     ],
+     "note": [
+      "Play ...c5 to contest d4. Calculate the exchange or advance of White's d-pawn; the center determines the next plan.",
+      "با c5 برای d4 رقابت کن. تعویض یا پیشروی پیاده d سفید را حساب کن؛ وضعیت مرکز نقشه بعدی را تعیین می‌کند."
+     ]
+    }
+   ]
+  }
  }
 ];
 /* Validate every SAN sequence using the exact same rules engine as the game.
