@@ -10,8 +10,8 @@ const lessons=[
   "id": "english-sym",
   "side": "w",
   "name": [
-   "English • Symmetrical Four Knights",
-   "انگلیسی متقارن • چهار اسب"
+   "English • Mecking Variation (A39)",
+   "انگلیسی متقارن • شاخه مکینگ (A39)"
   ],
   "line": "c4 c5 Nc3 Nc6 Nf3 Nf6 g3 g6 Bg2 Bg7 O-O O-O d4 cxd4 Nxd4 Nxd4 Qxd4 d6 Rd1 Be6 Be3 Qc7 Rac1 a6 Nd5 Bxd5 cxd5 Qd7 Qd2",
   "notes": [
@@ -95,8 +95,8 @@ const lessons=[
       "سیاه با d5 مرکز را به چالش می‌کشد"
      ],
      "note": [
-      "Exchange with the c-pawn. The c-file becomes available and you can develop pressure on the central knight after Black recaptures. Check the recapture before committing.",
-      "با پیاده c تعویض کن. ستون c برای فعالیت آماده می‌شود؛ پس از پس‌گیری سیاه می‌توانی به اسب مرکزی فشار بیاوری. قبل از تصمیم، پاسخ سیاه را حساب کن."
+      "Exchange with the c-pawn. The c-file becomes semi-open for White while Black's c5-pawn remains. Calculate Black's recapture or central exchanges before committing.",
+      "با پیاده c تعویض کن. تا وقتی پیاده c5 سیاه باقی است ستون c برای سفید نیمه‌باز می‌شود. پیش از تصمیم، پس‌گیری یا تعویض مرکزی سیاه را حساب کن."
      ]
     }
    ],
@@ -119,8 +119,8 @@ const lessons=[
   "id": "english-sym-fork",
   "side": "w",
   "name": [
-   "English • Tactic: knight fork on b6",
-   "انگلیسی • تاکتیک: چنگال اسب در b6"
+   "English • Mecking: knight fork on b6",
+   "انگلیسی مکینگ • چنگال اسب در b6"
   ],
   "line": "c4 c5 Nc3 Nc6 Nf3 Nf6 g3 g6 Bg2 Bg7 O-O O-O d4 cxd4 Nxd4 Nxd4 Qxd4 d6 Rd1 Be6 Be3 Qc7 Rac1 a6 Nd5 Qd7 Nb6 Qd8 Nxa8 Qxa8",
   "notes": [
@@ -228,8 +228,8 @@ const lessons=[
   "id": "english-e5",
   "side": "w",
   "name": [
-   "English • Against ...e5",
-   "انگلیسی • مقابل e5"
+   "English • King's English / reversed Sicilian",
+   "انگلیسی • سیسیلی معکوس (مقابل e5)"
   ],
   "line": "c4 e5 Nc3 Nf6 g3 d5 cxd5 Nxd5 Bg2 Nb6 Nf3 Nc6 O-O Be7 d3 O-O Be3 Be6 Rc1 f6 d4 exd4 Nxd4 Nxd4 Bxd4 c6 Qd2 Qd7 Rfd1 Rfd8 Qe3 Bf8 Ne4 Nd5 Qf3",
   "notes": [
@@ -362,8 +362,8 @@ const lessons=[
   "id": "english-d5",
   "side": "w",
   "name": [
-   "English • Against early ...d5",
-   "انگلیسی • مقابل d5 زودهنگام"
+   "English • Transposition to Queen's Gambit Declined",
+   "انگلیسی • تبدیل به گامبی وزیر پذیرفته‌نشده"
   ],
   "line": "c4 Nf6 Nc3 e6 Nf3 d5 d4 Be7 Bg5 O-O e3 Nbd7 Rc1 c6 Bd3 dxc4 Bxc4 b5 Bd3 Bb7 O-O a6 e4 c5 e5 Nd5 Bxe7 Qxe7 Ne4",
   "notes": [
@@ -576,8 +576,8 @@ const lessons=[
   "id": "english-c6",
   "side": "w",
   "name": [
-   "English • Against ...c6 / Slav",
-   "انگلیسی • مقابل c6 و اسلاو"
+   "English • Transposition to Slav Defense",
+   "انگلیسی • تبدیل به دفاع اسلاو"
   ],
   "line": "c4 c6 Nf3 d5 d4 Nf6 Nc3 dxc4 a4 Bf5 e3 e6 Bxc4 Bb4 O-O O-O Qe2 Nbd7 Rd1 Qe7 e4 Bg6 e5 Nd5 Nxd5 cxd5 Bd3",
   "attackFrom": 10,
@@ -635,13 +635,13 @@ const lessons=[
     "اسب مرکزی را تعویض کن تا ساختار مرکز تغییر کند."
    ],
    [
-    "Point the bishop toward h7; consider exchanging on g6 when useful.",
-    "فیل را به سمت h7 ببر؛ تعویض روی g6 را در صورت سودمند بودن بررسی کن."
+    "Develop Bd3 to challenge the bishop on g6; that bishop blocks the diagonal toward h7. Consider Bxg6 only after assessing the resulting position.",
+    "فیل را به d3 ببر تا فیل g6 را به چالش بکشی؛ فیل سیاه مسیر قطر به h7 را بسته است. Bxg6 را فقط پس از ارزیابی وضعیت بعدی بررسی کن."
    ]
   ],
   "plan": [
-   "White's e5-pawn gives space and limits ...Nf6. Keep d4 protected. The bishop on d3 eyes g6/h7; use Ng5 or h4 only after checking tactics and king safety. Black can counter with ...f6 or ...f5, so do not sacrifice blindly.",
-   "پیاده e5 فضای سفید را زیاد می‌کند و Nf6 را محدود می‌کند. از d4 محافظت کن. فیل d3 به g6/h7 نگاه دارد؛ Ng5 یا h4 فقط پس از بررسی تاکتیک و امنیت شاه. سیاه می‌تواند با f6 یا f5 مقابله کند، پس قربانی کورکورانه نده."
+   "White's e5-pawn gives space. Keep d4 protected. Bd3 challenges Bg6; the black bishop blocks the diagonal to h7, so h7 is not directly attacked. Consider exchanges on g6 or a prepared kingside attack only after checking tactics and the counterplay ...f6 or ...f5.",
+   "پیاده e5 به سفید فضا می‌دهد؛ d4 را حمایت کن. Bd3 فیل g6 را به چالش می‌کشد؛ فیل سیاه قطر به h7 را بسته و h7 مستقیماً تحت حمله نیست. تعویض روی g6 یا حمله آماده جناح شاه را فقط پس از بررسی تاکتیک‌ها و ضدبازی f6 یا f5 انجام بده."
   ],
   "targets": [
    "e5",
@@ -671,8 +671,8 @@ const lessons=[
       "سیاه پیاده مرکزی e4 را می‌گیرد"
      ],
      "note": [
-      "Recapture the bishop with the c3-knight. The bishop on e4 may be exchanged back by Black's knight, so calculate the sequence.",
-      "با اسب c3 فیل را پس بگیر. ممکن است اسب سیاه دوباره در e4 تعویض کند؛ ترتیب را حساب کن."
+      "Nxe4 recaptures the bishop with the c3-knight. If ...Nxe4, calculate Qxe4; Black is not simply giving away a bishop, and the resulting position must be assessed.",
+      "با اسب c3 فیل را پس بگیر. اگر Nxe4 سیاه شد، Qxe4 را حساب کن؛ فیل رایگان نیست و باید وضعیت حاصل را ارزیابی کنی."
      ]
     }
    ]
@@ -873,8 +873,8 @@ const lessons=[
       "سیاه با c6 از d5 حمایت می‌کند"
      ],
      "note": [
-      "Develop Bf4 to reinforce e5 and clear c1 for your rook. The knight on e5 is active but can be exchanged.",
-      "Bf4 بازی کن تا e5 را تقویت و c1 را برای رخ آزاد کنی. اسب e5 فعال است ولی قابل تعویض است."
+      "Bf4 develops and supports e5, but it is only a sample continuation. Bg5 is another developing option. The knight on e5 can be exchanged; do not assume the position is won.",
+      "Bf4 اسب e5 را تقویت می‌کند و مهره را توسعه می‌دهد، اما فقط یک ادامه نمونه است. Bg5 هم گزینه توسعه دیگری است. اسب e5 قابل تعویض است؛ برتری قطعی فرض نکن."
      ]
     }
    ]
@@ -1073,14 +1073,14 @@ const lessons=[
   "alternatives": {
    "6": [
     {
-     "line": "b4 Qb6",
+     "line": "b4 Qxb4",
      "title": [
-      "White attacks the queen with b4",
-      "سفید با b4 وزیر را تهدید می‌کند"
+      "Leonhardt Gambit: White attacks the queen with b4",
+      "گامبی لئونهارت: سفید با b4 به وزیر حمله می‌کند"
      ],
      "note": [
-      "The queen can retreat to b6 and avoid the pawn attack. Check follow-up moves such as Rb1 before deciding whether to accept the pawn; queen safety comes first.",
-      "وزیر می‌تواند به b6 عقب برود و از حمله پیاده دور شود. قبل از پذیرش پیاده، ادامه‌هایی مثل Rb1 را بررسی کن؛ اولویت امنیت وزیر است."
+      "...Qxb4 is a known response to this gambit. Be ready for 5.Rb1 attacking the queen; ...Qd6 is a known retreat. The extra pawn is not worth trapping your queen. Develop promptly afterward.",
+      "Qxb4 پاسخ شناخته‌شده به این گامبی است. مراقب 5.Rb1 و حمله به وزیر باش؛ Qd6 عقب‌نشینی شناخته‌شده‌ای است. ارزش پیاده اضافی به گیر افتادن وزیر نیست. سپس سریع توسعه بده."
      ]
     }
    ],
@@ -1092,8 +1092,8 @@ const lessons=[
       "سفید به جای Bc4 اسب را مرکزی می‌کند"
      ],
      "note": [
-      "Develop the bishop before ...e6; the knight on e5 is active, so prepare to challenge it with ...Nbd7 when appropriate.",
-      "پیش از e6 فیل را توسعه بده؛ اسب e5 فعال است، پس در فرصت مناسب با Nbd7 آن را به چالش بکش."
+      "...Bf5 is a developing option before ...e6, not a forced best reply. White's Ne5 can create threats against the queen or f7; check Nc4 and other knight moves, and consider alternatives before committing.",
+      "Bf5 یک گزینه توسعه قبل از e6 است، نه پاسخ قطعی برتر. اسب e5 سفید می‌تواند تهدیدهایی علیه وزیر یا f7 ایجاد کند؛ Nc4 و حرکت‌های دیگر اسب را بررسی کن و پیش از انتخاب پاسخ، گزینه‌های دیگر را هم بسنج."
      ]
     }
    ],
@@ -1116,8 +1116,8 @@ const lessons=[
   "id": "scandi-d8-v2",
   "side": "b",
   "name": [
-   "Scandinavian • Safe retreat to d8",
-   "اسکاندیناوی • بازگشت وزیر به d8"
+   "Scandinavian • Valencian Variation (Qd8)",
+   "اسکاندیناوی • شاخه والنسیایی (Qd8)"
   ],
   "line": "e4 d5 exd5 Qxd5 Nc3 Qd8 d4 Nf6 Nf3 c6 Bc4 Bf5 O-O e6 Re1 Be7 Ne5 O-O Be3 Nbd7 Nxd7 Qxd7 Qe2 b5 Bb3 a5 a4 b4 Nb1 c5 dxc5 Qc6 Bc4 Bxc5 Bxc5 Qxc5 Nd2 Rfd8",
   "notes": [
@@ -1370,8 +1370,8 @@ const lessons=[
       "سفید با Na4 وزیر را تهدید می‌کند"
      ],
      "note": [
-      "Move the queen to a5, where it stays active. Check the knight and follow-up threats before attacking d4.",
-      "وزیر را به a5 منتقل کن تا فعال بماند. قبل از حمله d4 تهدیدهای اسب و ادامه سفید را بررسی کن."
+      "...Qa5 is a possible retreat from Na4, not a forced best move. The immediate attack on d4 from b6 is lost; reassess the center and White's threats before choosing the queen's square.",
+      "Qa5 یک عقب‌نشینی ممکن در برابر Na4 است، نه بهترین حرکت قطعی. فشار مستقیم وزیر b6 روی d4 از بین می‌رود؛ پیش از انتخاب خانه وزیر، مرکز و تهدیدهای سفید را دوباره بررسی کن."
      ]
     }
    ]
@@ -1381,8 +1381,8 @@ const lessons=[
   "id": "scandi-modern-d4",
   "side": "b",
   "name": [
-   "Scandinavian Modern • ...Nf6 against d4",
-   "اسکاندیناوی مدرن • Nf6 مقابل d4"
+   "Scandinavian Modern • Marshall Variation",
+   "اسکاندیناوی مدرن • شاخه مارشال"
   ],
   "line": "e4 d5 exd5 Nf6 d4 Nxd5 Nf3 g6 c4 Nb6 Nc3 Bg7 Be2 O-O O-O Nc6 Be3 Bg4 Qd2 Bxf3 Bxf3 Nxc4 Qe2 Nxe3 fxe3 e5",
   "attackFrom": 9,
@@ -1496,8 +1496,8 @@ const lessons=[
   "id": "scandi-modern-c4",
   "side": "b",
   "name": [
-   "Scandinavian Modern • ...Nf6 against c4",
-   "اسکاندیناوی مدرن • Nf6 مقابل c4"
+   "Scandinavian Modern • Panov Transfer",
+   "اسکاندیناوی مدرن • انتقال پانوف"
   ],
   "line": "e4 d5 exd5 Nf6 c4 c6 d4 cxd5 Nc3 Nc6 Nf3 Bg4 cxd5 Nxd5 Be2 e6 O-O Be7 h3 Bh5 Re1 O-O Nxd5 Qxd5 Be3 Rfd8",
   "attackFrom": 12,
@@ -1586,8 +1586,8 @@ const lessons=[
       "سفید به جای تعویض d5 فیل را توسعه می‌دهد"
      ],
      "note": [
-      "Support d5 and open the f8-bishop's path. Develop and castle before trying to exploit the center.",
-      "از d5 حمایت و راه فیل f8 را باز کن. قبل از بهره‌برداری از مرکز توسعه و قلعه را کامل کن."
+      "...e6 supports d5 and opens the bishop's path. This is a positional option, not a forced best response; check whether a queen check on a5 or a central exchange is stronger in the exact position.",
+      "e6 از d5 حمایت و راه فیل را باز می‌کند. این گزینه پوزیسیونی است، نه پاسخ قطعی برتر؛ در همان وضعیت بررسی کن آیا کیش وزیر از a5 یا تعویض مرکزی بهتر است."
      ]
     }
    ]
@@ -1597,8 +1597,8 @@ const lessons=[
   "id": "nimzo",
   "side": "b",
   "name": [
-   "Nimzo-Indian • c4 and Nc3",
-   "نیمزو ایندین • مقابل c4 و Nc3"
+   "Nimzo-Indian • Rubinstein System",
+   "نیمزو ایندین • سیستم روبینشتاین"
   ],
   "line": "d4 Nf6 c4 e6 Nc3 Bb4 e3 O-O Bd3 d5 Nf3 c5 O-O Nc6",
   "notes": [
@@ -1644,8 +1644,8 @@ const lessons=[
       "اگر سفید پیاده c5 را بگیرد"
      ],
      "note": [
-      "...Bxc5 recovers the pawn with the b4-bishop. Material remains equal. Next, develop ...Nc6 and look for a prepared ...e5. This capture by White is not necessarily a mistake.",
-      "با Bxc5 فیل b4 پیاده را پس می‌گیرد و تعداد پیاده‌ها برابر می‌ماند. سپس Nc6 را توسعه بده و e5 را در زمان مناسب آماده کن. گرفتن پیاده توسط سفید لزوماً اشتباه نیست."
+      "...Bxc5 immediately recovers the pawn; material is equal and the bishop is active. ...dxc4 is another tactical candidate, so Bxc5 is a simple sample reply, not necessarily best. White's capture is playable.",
+      "Bxc5 فوراً پیاده را پس می‌گیرد؛ تعداد پیاده‌ها برابر و فیل فعال است. dxc4 هم گزینه تاکتیکی دیگری است، بنابراین Bxc5 پاسخ نمونه ساده است نه لزوماً بهترین. گرفتن سفید قابل بازی است."
      ]
     },
     {
@@ -1655,8 +1655,8 @@ const lessons=[
       "اگر سفید پیاده d5 را بگیرد"
      ],
      "note": [
-      "...exd5 recaptures with the e6-pawn, retaining central presence. Develop ...Nc6. If the c-pawns are exchanged later, watch the isolated d5-pawn. White's capture is a playable alternative.",
-      "با exd5 پیاده e6 پس می‌گیرد و سیاه حضور مرکزی را حفظ می‌کند. Nc6 را توسعه بده. اگر بعداً پیاده‌های c تعویض شدند، مراقب پیاده ایزوله d5 باش. این گرفتن سفید هم یک پاسخ قابل بازی است."
+      "...exd5 recaptures and retains central presence; ...Qxd5 is another possible recapture, but queen exposure must be checked. Develop ...Nc6 if safe; if c-pawns disappear later, watch the isolated d5-pawn.",
+      "exd5 پیاده را پس می‌گیرد و حضور مرکزی را حفظ می‌کند؛ Qxd5 هم پس‌گیری ممکن دیگری است، اما امنیت وزیر را بررسی کن. در شرایط امن Nc6 را توسعه بده؛ اگر پیاده‌های c بعداً تعویض شدند، مراقب d5 ایزوله باش."
      ]
     },
     {
@@ -1724,8 +1724,8 @@ const lessons=[
       "سفید شاخه تعویضی را انتخاب می‌کند"
      ],
      "note": [
-      "Recapture with the e6-pawn. The resulting Carlsbad-type structure calls for careful central and queenside play; do not assume the old plan is identical.",
-      "با پیاده e6 پس بگیر. ساختار کارلسباد به بازی دقیق مرکزی و جناح وزیر نیاز دارد؛ نقشه قبلی را عیناً تکرار نکن."
+      "Recapture with the e6-pawn. This can lead to a Carlsbad structure after the appropriate c-pawn development or exchanges; play according to the actual pawn structure.",
+      "با پیاده e6 پس بگیر. بعد از گسترش یا تعویض مناسب پیاده c ممکن است ساختار کارلسباد ایجاد شود؛ براساس ساختار واقعی پیاده‌ها بازی کن."
      ]
     }
    ],
@@ -1808,8 +1808,8 @@ const lessons=[
       "سفید پیاده c5 را می‌گیرد"
      ],
      "note": [
-      "Recapture with the d6-pawn to restore material and challenge the center. The d-file opens; watch White's queen and rook pressure.",
-      "با پیاده d6 پس بگیر تا تعداد پیاده‌ها برابر و مرکز زیر فشار بماند. ستون d باز می‌شود؛ مراقب فشار وزیر و رخ سفید باش."
+      "Recapture with the d6-pawn. Both d-pawns are gone, opening the d-file, so be aware of possible queen exchanges and rook pressure.",
+      "با پیاده d6 پس بگیر. هر دو پیاده d حذف می‌شوند و ستون d باز می‌شود؛ مراقب تعویض وزیرها و فشار رخ باش."
      ]
     }
    ]
@@ -1976,7 +1976,7 @@ function validatedExample(option){try{const sample=new window.Chess();for(const 
 function beginExample(option,steps){const sample=new window.Chess();for(const san of lesson.moves.slice(0,ply)){if(!sample.move(san))return;}preview={option,steps,game:sample,index:0,played:[]};selected=null;hint=false;advanceExample();}
 function advanceExample(){if(!preview)return;if(preview.index===preview.steps.length){preview=null;render();return;}const step=preview.steps[preview.index];if(!preview.game.move({from:step.from,to:step.to})){preview=null;render();return;}preview.played.push(step);preview.index++;render();}
 function renderAlternatives(){const box=el("Alternatives");box.replaceChildren();const options=mode==="study"&&lesson&&lesson.alternatives?.[ply]||[];box.hidden=!options.length&&!preview;if(box.hidden)return;
-const title=document.createElement("h2");title.textContent=tr("What if your opponent plays differently?","اگر حریف حرکت دیگری انجام دهد چه؟");box.append(title);
+const title=document.createElement("h2");title.textContent=tr("What if your opponent plays differently?","اگر حریف حرکت دیگری انجام دهد چه؟");box.append(title);const caveat=document.createElement("p");caveat.className="kf-tr-muted";caveat.textContent=tr("Illustrative replies, not forced or engine-certified best moves. A different opponent move is not necessarily a mistake.","پاسخ‌های نمونه آموزشی؛ نه حرکات اجباری یا بهترین حرکت تأییدشده با موتور. حرکت متفاوت حریف لزوماً اشتباه نیست.");box.append(caveat);
 if(preview){const complete=preview.index===preview.steps.length;const info=document.createElement("p");info.textContent=complete?pickText(preview.option.note):tr("Example only. Tap Next to see our answer.","فقط یک نمونه است؛ حرکت بعدی را بزن تا پاسخ خودمان را ببینی.");box.append(info);
 const back=document.createElement("button");back.type="button";back.className="kf-tr-action";back.textContent=tr("Return to main line","بازگشت به خط اصلی");back.onclick=()=>{preview=null;render();};box.append(back);
 el("Turn").textContent=tr("Side example · main progress paused","نمونه فرعی · پیشرفت خط اصلی متوقف است");
