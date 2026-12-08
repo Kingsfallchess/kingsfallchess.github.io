@@ -1430,8 +1430,8 @@ const lessons=[
     "با فیل در c5 پس بگیر. سیاه حالا پیاده ایزوله d5 دارد؛ از فعالیتش استفاده کن و برای دفاع آماده باش."
    ],
    [
-    "Activate the rook on the open e-file.",
-    "رخ را در ستون باز e فعال کن."
+    "Activate the rook on the semi-open e-file.",
+    "رخ را در ستون نیمه‌باز e فعال کن."
    ],
    [
     "Develop the bishop and pressure f3.",
