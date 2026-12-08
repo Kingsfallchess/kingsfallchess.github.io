@@ -717,13 +717,13 @@ const lessons=[
   ]
  },
  {
-  "id": "scandi-a5",
+  "id": "scandi-a5-v2",
   "side": "b",
   "name": [
    "Scandinavian • Queen to a5",
    "اسکاندیناوی • وزیر a5"
   ],
-  "line": "e4 d5 exd5 Qxd5 Nc3 Qa5 d4 Nf6 Nf3 c6 Bc4 Bf5 O-O e6 Re1 Nbd7",
+  "line": "e4 d5 exd5 Qxd5 Nc3 Qa5 d4 Nf6 Nf3 c6 Bc4 Bf5 O-O e6 Re1 Nbd7 Bd2 Qc7 Qe2 Bd6 h3 O-O Rad1 Rfe8 Bb3 h6 Bc1 e5 dxe5 Nxe5 Nxe5 Rxe5 Qf1 Rae8",
   "notes": [
    [
     "Challenge e4 immediately.",
@@ -756,21 +756,64 @@ const lessons=[
    [
     "Develop the remaining knight.",
     "اسب دیگر را توسعه بده."
+   ],
+   [
+    "Move the queen to c7 before a discovered attack from Bd2 and Nc3.",
+    "وزیر را پیش از حمله کشفی فیل d2 و اسب c3 به c7 منتقل کن."
+   ],
+   [
+    "Develop the bishop toward the kingside and support e5.",
+    "فیل را به سمت جناح شاه توسعه بده و e5 را حمایت کن."
+   ],
+   [
+    "Castle before opening the center.",
+    "قبل از باز کردن مرکز قلعه برو."
+   ],
+   [
+    "Put the f-rook behind the e6-pawn to prepare ...e5.",
+    "رخ f را پشت پیاده e6 قرار بده تا e5 آماده شود."
+   ],
+   [
+    "Prevent an easy Ng5; check White's threats before pushing the center.",
+    "از Ng5 آسان جلوگیری کن؛ قبل از پیشروی مرکزی تهدیدهای سفید را بررسی کن."
+   ],
+   [
+    "White's bishop retreats; break with ...e5 to challenge d4. The bishop, knight and rook support the break.",
+    "فیل سفید عقب رفته؛ با e5 به d4 فشار بیاور. فیل، اسب و رخ از پیشروی حمایت می‌کنند."
+   ],
+   [
+    "Recapture on e5 with the d7-knight; activate the center.",
+    "با اسب d7 در e5 پس بگیر و مرکز را فعال کن."
+   ],
+   [
+    "Recapture with the rook; the e-file is now open.",
+    "با رخ پس بگیر؛ ستون e اکنون باز است."
+   ],
+   [
+    "Bring the other rook to e8 and double on the open file.",
+    "رخ دیگر را به e8 ببر و رخ‌ها را در ستون باز دوبل کن."
    ]
   ],
   "plan": [
-   "Develop the dark-squared bishop, then castle when legal and safe. Watch for Nb5, Bd2 and discovered attacks on the queen. If a5 becomes unsafe, retreat rather than defending it at all costs.",
-   "فیل سیاه‌خانه را توسعه بده و سپس در شرایط امن قلعه برو. مراقب Nb5 و Bd2 و حمله کشفی به وزیر باش. اگر a5 ناامن شد وزیر را عقب ببر."
+   "After ...Qc7, ...Bd6 and castling, prepare ...e5 with ...Rfe8. In this example central exchanges open the e-file for both black rooks. Pressure e1/e2 and look for a safe invasion only after calculating exchanges; White's Re1 and Qf1 can resist. If ...e5 is not safe, improve your pieces or prepare ...c5 instead. Do not force a kingside sacrifice.",
+   "بعد از Qc7 و Bd6 و قلعه، با Rfe8 پیشروی e5 را آماده کن. در این نمونه تعویض‌های مرکزی ستون e را برای دو رخ سیاه باز می‌کنند. به e1 و e2 فشار بیاور و فقط پس از محاسبه تعویض‌ها نفوذ کن؛ رخ e1 و وزیر f1 سفید می‌توانند مقاومت کنند. اگر e5 امن نبود، مهره‌ها را بهتر کن یا c5 را آماده کن. قربانی اجباری در جناح شاه نده."
+  ],
+  "attackFrom": 12,
+  "targets": [
+   "e1",
+   "e2",
+   "e5",
+   "e8"
   ]
  },
  {
-  "id": "scandi-d8",
+  "id": "scandi-d8-v2",
   "side": "b",
   "name": [
    "Scandinavian • Safe retreat to d8",
    "اسکاندیناوی • بازگشت وزیر به d8"
   ],
-  "line": "e4 d5 exd5 Qxd5 Nc3 Qd8 d4 Nf6 Nf3 c6 Bc4 Bf5 O-O e6",
+  "line": "e4 d5 exd5 Qxd5 Nc3 Qd8 d4 Nf6 Nf3 c6 Bc4 Bf5 O-O e6 Re1 Be7 Ne5 O-O Be3 Nbd7 Nxd7 Qxd7 Qe2 b5 Bb3 a5 a4 b4 Nb1 c5 dxc5 Qc6 Bc4 Bxc5 Bxc5 Qxc5 Nd2 Rfd8",
   "notes": [
    [
     "Challenge the center.",
@@ -799,21 +842,76 @@ const lessons=[
    [
     "Open the other bishop.",
     "راه فیل دیگر را باز کن."
+   ],
+   [
+    "Develop the remaining bishop and prepare to castle.",
+    "فیل باقی‌مانده را توسعه بده و قلعه را آماده کن."
+   ],
+   [
+    "Secure the king before expanding.",
+    "قبل از پیشروی شاه را امن کن."
+   ],
+   [
+    "Challenge the advanced e5-knight with ...Nbd7.",
+    "با Nbd7 اسب پیشرفته e5 را به چالش بکش."
+   ],
+   [
+    "Recapture with the queen, which now helps control the d-file.",
+    "با وزیر پس بگیر تا در کنترل ستون d کمک کند."
+   ],
+   [
+    "The c6-pawn supports ...b5; attack the c4-bishop with tempo.",
+    "پیاده c6 از b5 حمایت می‌کند؛ با تمپو به فیل c4 حمله کن."
+   ],
+   [
+    "Support a future ...b4 and gain queenside space.",
+    "b4 آینده را حمایت کن و در جناح وزیر فضا بگیر."
+   ],
+   [
+    "Attack the c3-knight with a supported pawn.",
+    "با پیاده حمایت‌شده اسب c3 را تهدید کن."
+   ],
+   [
+    "The knight retreats; use ...c5 to challenge d4 and open lines.",
+    "اسب عقب می‌رود؛ با c5 به d4 فشار بیاور و خطوط را باز کن."
+   ],
+   [
+    "Position the queen to support recapture on c5 and pressure g2.",
+    "وزیر را برای حمایت از پس‌گیری c5 و فشار روی g2 مستقر کن."
+   ],
+   [
+    "Recapture with the bishop, supported by the queen.",
+    "با فیل پس بگیر؛ وزیر از آن حمایت می‌کند."
+   ],
+   [
+    "Recapture with the queen; the d-file is open.",
+    "با وزیر پس بگیر؛ ستون d باز است."
+   ],
+   [
+    "Bring the f-rook to the open d-file to pressure the knight and contest d1.",
+    "رخ f را به ستون باز d ببر تا به اسب فشار بیاوری و برای d1 رقابت کنی."
    ]
   ],
   "plan": [
-   "Qd8 gives up queen activity for a safer queen. Develop quickly and castle. Do not waste further queen moves.",
-   "d8 وزیر را امن‌تر می‌کند اما فعالیت آن کمتر است. سریع توسعه بده و قلعه برو؛ حرکت اضافی وزیر نکن."
+   "The quiet queen retreat ...Qd8 gives you time to finish development. In this example ...b5 and ...b4 gain tempi against Bc4 and Nc3, then ...c5 opens the center. Use ...Rfd8 to contest the d-file. This is a sample, not a universal pawn storm: if White can punish your queenside expansion, prefer development and a prepared ...c5 or ...e5.",
+   "عقب‌نشینی آرام Qd8 فرصت تکمیل گسترش را می‌دهد. در این نمونه b5 و b4 با حمله به فیل c4 و اسب c3 تمپو می‌گیرند و سپس c5 مرکز را باز می‌کند. با Rfd8 برای ستون d بجنگ. این پیشروی همیشه درست نیست؛ اگر سفید می‌تواند پیشروی جناح وزیر را تنبیه کند، توسعه و c5 یا e5 آماده را ترجیح بده."
+  ],
+  "attackFrom": 12,
+  "targets": [
+   "d2",
+   "d1",
+   "d8",
+   "b4"
   ]
  },
  {
-  "id": "scandi-advance",
+  "id": "scandi-advance-v2",
   "side": "b",
   "name": [
    "Scandinavian • If White plays e5",
    "اسکاندیناوی • اگر سفید e5 بازی کرد"
   ],
-  "line": "e4 d5 e5 c5 Nf3 Nc6 Bb5 Bg4 O-O e6",
+  "line": "e4 d5 e5 c5 Nf3 Nc6 Bb5 Bg4 O-O e6 c3 Ne7 d4 cxd4 cxd4 a6 Be2 Nf5 Nc3 Be7 Be3 O-O h3 Bxf3 Bxf3 Qb6 Qd2 Nfxd4 Bxd4 Qxd4 Qxd4 Nxd4",
   "notes": [
    [
     "Challenge e4.",
@@ -834,11 +932,61 @@ const lessons=[
    [
     "Support d5 and open the other bishop.",
     "d5 را حمایت کن و راه فیل دیگر را باز کن."
+   ],
+   [
+    "Develop the knight via e7; f5 is a useful square against a d4-pawn.",
+    "اسب را از e7 توسعه بده؛ f5 خانه خوبی علیه پیاده d4 است."
+   ],
+   [
+    "White has built a d4/e5 chain; exchange on d4 to pressure its base.",
+    "سفید زنجیره d4/e5 ساخته؛ در d4 تعویض کن تا پایه زنجیره زیر فشار بماند."
+   ],
+   [
+    "Attack the bishop on b5 and remove its pin on c6.",
+    "به فیل b5 حمله کن و آچمز اسب c6 را برطرف کن."
+   ],
+   [
+    "Place the knight on f5 to attack d4.",
+    "اسب را در f5 مستقر کن تا به d4 فشار بیاورد."
+   ],
+   [
+    "Develop the bishop and prepare to castle.",
+    "فیل را توسعه بده و قلعه را آماده کن."
+   ],
+   [
+    "Secure your king.",
+    "شاه را امن کن."
+   ],
+   [
+    "Exchange on f3 to remove one defender of d4; reassess the bishop-pair trade-off.",
+    "در f3 تعویض کن تا یکی از مدافعان d4 حذف شود؛ دادن جفت فیل را هم در نظر بگیر."
+   ],
+   [
+    "Attack both d4 and b2 with the queen; both knights also attack d4.",
+    "با وزیر هم d4 و هم b2 را تهدید کن؛ هر دو اسب نیز به d4 حمله می‌کنند."
+   ],
+   [
+    "White's Qd2 does not solve the pressure: capture d4 with the f5-knight. Calculate the exchange sequence first.",
+    "Qd2 سفید فشار را حل نمی‌کند؛ با اسب f5 پیاده d4 را بگیر. ابتدا ترتیب تعویض‌ها را حساب کن."
+   ],
+   [
+    "Recapture the bishop with the queen; the c6-knight protects d4.",
+    "با وزیر فیل را پس بگیر؛ اسب c6 از d4 حمایت می‌کند."
+   ],
+   [
+    "Recapture the queen with the knight. Black has won a pawn in this sample line.",
+    "با اسب وزیر را پس بگیر. سیاه در این شاخه نمونه یک پیاده برده است."
    ]
   ],
   "plan": [
-   "If White does not capture on d5, do not bring the queen out. Attack the center and develop; this is one sample response to e5.",
-   "اگر سفید در d5 نگرفت، وزیر را بیرون نیاور. مرکز را هدف بگیر و توسعه بده؛ این یک پاسخ نمونه به e5 است."
+   "Against e5, do not bring the queen out early. Attack the base of the pawn chain with ...c5; once d4 exists, coordinate ...Nc6, ...Nf5 and ...Qb6 against it. In this example White's Qd2 allows a concrete capture sequence winning a pawn. After queen exchanges, centralize the rooks and exploit the extra pawn. If White defends d4 adequately, do not force the capture; consider ...f6 against e5 only when safe.",
+   "مقابل e5 وزیر را زود بیرون نیاور. با c5 پایه زنجیره را هدف بگیر؛ وقتی d4 شکل گرفت، Nc6 و Nf5 و Qb6 را علیه آن هماهنگ کن. در این نمونه Qd2 سفید اجازه یک ترکیب مشخص برای برد پیاده را می‌دهد. بعد از تعویض وزیرها رخ‌ها را مرکزی کن و از پیاده اضافی استفاده کن. اگر سفید از d4 کافی دفاع کرد، گرفتن را تحمیل نکن؛ f6 علیه e5 را فقط در شرایط امن بررسی کن."
+  ],
+  "attackFrom": 6,
+  "targets": [
+   "d4",
+   "e5",
+   "b2"
   ]
  },
  {
