@@ -990,6 +990,153 @@ const lessons=[
   ]
  },
  {
+  "id": "scandi-modern-d4",
+  "side": "b",
+  "name": [
+   "Scandinavian Modern • ...Nf6 against d4",
+   "اسکاندیناوی مدرن • Nf6 مقابل d4"
+  ],
+  "line": "e4 d5 exd5 Nf6 d4 Nxd5 Nf3 g6 c4 Nb6 Nc3 Bg7 Be2 O-O O-O Nc6 Be3 Bg4 Qd2 Bxf3 Bxf3 Nxc4 Qe2 Nxe3 fxe3 e5",
+  "attackFrom": 9,
+  "notes": [
+   [
+    "Challenge e4 with d5.",
+    "با d5 به e4 پاسخ بده."
+   ],
+   [
+    "Develop the knight instead of recapturing with the queen. Threaten to recover d5.",
+    "به جای پس‌گیری با وزیر، اسب را توسعه بده؛ پیاده d5 را هدف بگیر."
+   ],
+   [
+    "Recover the pawn with the knight and occupy the center.",
+    "با اسب پیاده را پس بگیر و مرکز را اشغال کن."
+   ],
+   [
+    "Prepare Bg7 and a safe castle.",
+    "Bg7 و قلعه امن را آماده کن."
+   ],
+   [
+    "White's c4 attacks d5; retreat to b6, where the knight targets c4.",
+    "c4 سفید به اسب d5 حمله می‌کند؛ به b6 برو تا c4 را هدف بگیری."
+   ],
+   [
+    "Develop the bishop on the long diagonal, toward d4.",
+    "فیل را روی قطر بلند توسعه بده تا به d4 نگاه کند."
+   ],
+   [
+    "Castle to secure the king.",
+    "برای امنیت شاه قلعه برو."
+   ],
+   [
+    "Develop the other knight and increase pressure on d4.",
+    "اسب دیگر را توسعه بده و فشار روی d4 را افزایش بده."
+   ],
+   [
+    "Develop the bishop and pressure the knight on f3.",
+    "فیل را توسعه بده و روی اسب f3 فشار بیاور."
+   ],
+   [
+    "In this model position, exchange on f3 to exploit White's loose c4-pawn and queen/bishop alignment.",
+    "در این وضعیت نمونه، در f3 تعویض کن تا از پیاده بی‌دفاع c4 و موقعیت وزیر و فیل سفید استفاده کنی."
+   ],
+   [
+    "Capture c4: the b6-knight forks the queen on d2 and bishop on e3.",
+    "c4 را بگیر؛ اسب b6 هم‌زمان وزیر d2 و فیل e3 را تهدید می‌کند."
+   ],
+   [
+    "After the queen retreats, exchange the knight for the bishop. Black has gained a pawn in the sample.",
+    "پس از عقب‌نشینی وزیر، اسب را با فیل تعویض کن؛ سیاه در این نمونه یک پیاده برده است."
+   ],
+   [
+    "Challenge d4 with e5; the g7-bishop and c6-knight support central play.",
+    "با e5 مرکز d4 را به چالش بکش؛ فیل g7 و اسب c6 از بازی مرکزی حمایت می‌کنند."
+   ]
+  ],
+  "plan": [
+   "Unlike the queen-recapture Scandinavian, ...Nf6 prioritizes development. Against 3.d4, ...Nxd5 recovers the pawn. If White pushes c4, the knight can retreat to b6 and attack c4. Finish ...Bg7, ...O-O and ...Nc6. Pressure d4 with ...e5 or ...c5 when safe; the sample ...Bxf3 and ...Nxc4 fork is only available after White's specific mistake. Never assume c4 is always free.",
+   "برخلاف اسکاندیناوی با وزیر، Nf6 اولویت را به توسعه می‌دهد. مقابل d4 با Nxd5 پیاده را پس بگیر. اگر سفید c4 بازی کرد، اسب می‌تواند به b6 برود و c4 را هدف بگیرد. Bg7، قلعه و Nc6 را تکمیل کن. با e5 یا c5 در شرایط امن به d4 فشار بیاور. ترکیب Bxf3 و Nxc4 فقط پس از اشتباه مشخص سفید ممکن است؛ c4 همیشه رایگان نیست."
+  ],
+  "targets": [
+   "d4",
+   "c4",
+   "e5",
+   "g7"
+  ]
+ },
+ {
+  "id": "scandi-modern-c4",
+  "side": "b",
+  "name": [
+   "Scandinavian Modern • ...Nf6 against c4",
+   "اسکاندیناوی مدرن • Nf6 مقابل c4"
+  ],
+  "line": "e4 d5 exd5 Nf6 c4 c6 d4 cxd5 Nc3 Nc6 Nf3 Bg4 cxd5 Nxd5 Be2 e6 O-O Be7 h3 Bh5 Re1 O-O Nxd5 Qxd5 Be3 Rfd8",
+  "attackFrom": 12,
+  "notes": [
+   [
+    "Challenge e4.",
+    "e4 را به چالش بکش."
+   ],
+   [
+    "Develop instead of using the queen.",
+    "به‌جای وزیر، اسب را توسعه بده."
+   ],
+   [
+    "White protects d5 with c4; challenge it with ...c6. White may accept a gambit, so this is not a guaranteed recapture.",
+    "سفید با c4 از d5 محافظت کرده؛ با c6 به آن فشار بیاور. سفید ممکن است گامبی را بپذیرد، پس بازپس‌گیری تضمینی نیست."
+   ],
+   [
+    "After White plays d4, recapture with the c-pawn.",
+    "بعد از d4 سفید با پیاده c پس بگیر."
+   ],
+   [
+    "Develop the knight and pressure d4.",
+    "اسب را توسعه بده و روی d4 فشار بیاور."
+   ],
+   [
+    "Develop the bishop outside the pawn chain and pressure f3.",
+    "فیل را خارج از زنجیره پیاده توسعه بده و به f3 فشار بیاور."
+   ],
+   [
+    "Recover d5 with the f6-knight after the central exchange.",
+    "بعد از تعویض مرکزی با اسب f6 در d5 پس بگیر."
+   ],
+   [
+    "Support the knight and open the dark-squared bishop.",
+    "از اسب حمایت کن و راه فیل سیاه‌خانه را باز کن."
+   ],
+   [
+    "Develop the bishop for castling.",
+    "فیل را برای قلعه توسعه بده."
+   ],
+   [
+    "Keep the bishop active rather than retreating passively.",
+    "فیل را فعال نگه دار و منفعلانه عقب نرو."
+   ],
+   [
+    "Castle before opening more lines.",
+    "قبل از باز کردن خطوط بیشتر قلعه برو."
+   ],
+   [
+    "Recapture with the queen; it attacks the isolated d4-pawn.",
+    "با وزیر پس بگیر؛ پیاده ایزوله d4 را هدف می‌گیرد."
+   ],
+   [
+    "Bring the rook to the semi-open d-file behind the queen; increase pressure on d4.",
+    "رخ را به ستون نیمه‌باز d پشت وزیر ببر تا فشار روی d4 بیشتر شود."
+   ]
+  ],
+  "plan": [
+   "After ...Nf6, 3.c4 defends the extra pawn. The ...c6 response can transpose into a Panov-style isolated queen's pawn structure if White plays d4 and exchanges. Target d4 with queen and rook, consider ...Nb4 or ...Bf6 if justified, and blockade the pawn if it advances. If White accepts the ...c6 gambit with dxc6, this exact plan does not apply; develop and assess compensation instead.",
+   "بعد از Nf6، حرکت c4 از پیاده اضافی محافظت می‌کند. پاسخ c6 در صورت d4 و تعویض‌های سفید می‌تواند به ساختار پیاده ایزوله پانوف برسد. با وزیر و رخ به d4 فشار بیاور، Nb4 یا Bf6 را در شرایط مناسب بررسی کن و اگر پیاده پیشروی کرد آن را مهار کن. اگر سفید گامبی c6 را با dxc6 پذیرفت، این نقشه دقیق دیگر برقرار نیست؛ توسعه و جبران پیاده را بررسی کن."
+  ],
+  "targets": [
+   "d4",
+   "d5",
+   "d8"
+  ]
+ },
+ {
   "id": "nimzo",
   "side": "b",
   "name": [
@@ -1175,7 +1322,7 @@ let color="w",lesson=null,game=null,ply=0,selected=null,hint=false,mode="study",
 function save(){try{localStorage.setItem(store,JSON.stringify([...done]));}catch(e){}}
 function pickText(pair){return pair[fa?1:0];}
 function setFeedback(en,ir){feedback=[en,ir];}
-function decision(){return color==="w"?tr("Start 1.c4. Choose the opponent’s reply: ...c5, ...e5, ...d5, ...g6, ...c6, ...f5, ...b6 or an early ...Bb4. Develop first, then attack the actual weakness.","با c4 شروع کن و پاسخ حریف را انتخاب کن: c5، e5، d5، g6، c6، f5، b6 یا Bb4 زودهنگام. اول توسعه بده و سپس ضعف واقعی حریف را هدف بگیر."):tr("1.e4 → ...d5. 1.d4 → ...Nf6; c4 and Nc3 → Nimzo, c4 and Nf3 → QGD; Bf4 → King's Indian setup. If Nf3 comes first, ...g6 keeps the fianchetto option.","e4 ← d5. مقابل d4 ابتدا Nf6؛ سپس c4 و Nc3 ← نیمزو، c4 و Nf3 ← گامبی وزیر پذیرفته‌نشده، Bf4 ← آرایش کینگز ایندین. اگر ابتدا Nf3 آمد g6 گزینه فینکتو را باز می‌گذارد.");}
+function decision(){return color==="w"?tr("Start 1.c4. Choose the opponent’s reply: ...c5, ...e5, ...d5, ...g6, ...c6, ...f5, ...b6 or an early ...Bb4. Develop first, then attack the actual weakness.","با c4 شروع کن و پاسخ حریف را انتخاب کن: c5، e5، d5، g6، c6، f5، b6 یا Bb4 زودهنگام. اول توسعه بده و سپس ضعف واقعی حریف را هدف بگیر."):tr("1.e4 → ...d5; after exd5 choose ...Qxd5 (classic) or ...Nf6 (Modern). 1.d4 → ...Nf6; c4 and Nc3 → Nimzo, c4 and Nf3 → QGD; Bf4 → King's Indian setup. If Nf3 comes first, ...g6 keeps the fianchetto option.","مقابل e4 ابتدا d5؛ بعد از exd5 انتخاب کن: Qxd5 کلاسیک یا Nf6 مدرن. مقابل d4 ابتدا Nf6؛ سپس c4 و Nc3 ← نیمزو، c4 و Nf3 ← گامبی وزیر پذیرفته‌نشده، Bf4 ← آرایش کینگز ایندین. اگر ابتدا Nf3 آمد g6 گزینه فینکتو را باز می‌گذارد.");}
 function playStep(){const s=lesson.steps[ply];if(!s)return false;const m=game.move({from:s.from,to:s.to});if(!m){setFeedback("Lesson error; restart.","خطای درس؛ دوباره شروع کن.");return false;}ply++;return true;}
 function auto(){while(ply<lesson.steps.length&&game.turn()!==lesson.side){if(!playStep())break;}}
 function start(l){lesson=l;game=new window.Chess();ply=0;selected=null;hint=false;feedback=null;usedHelp=false;mistakes=0;auto();render();}
