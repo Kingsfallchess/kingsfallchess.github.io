@@ -2979,7 +2979,7 @@ async function startKingsfall(){
   const kingsfallChunks = ["assets/core-start.js","assets/vip.js?v=league-second-chance-20261203","assets/core-game.js?v=training-nav-20261209","assets/analysis.js?v=c4a3fd5","assets/core-final.js?v=wallet-header-20261202","assets/chat.js","assets/i18n.js?v=history-pgn-20261204"];
   for(const source of kingsfallChunks) await loadScript(source);
   // Optional local training; never block the game if its module cannot load.
-  await loadScript("assets/training-1400.js?v=20261209-6").catch(console.warn);
+  await loadScript("assets/training-1400.js?v=20261209-7").catch(console.warn);
   // Quick Play AI practice only: use a dedicated local Stockfish worker.
   // Its suggestions are accepted only for the authenticated human's own
   // unranked bot session, exact server FEN, and legal bot turn.
