@@ -1166,8 +1166,8 @@ const lessons=[
     "با d5 برای مرکز بجنگ."
    ],
    [
-    "Pressure d4 using c5.",
-    "با c5 روی d4 فشار بیاور."
+    "Pressure d4 with c5. White may castle, capture c5 with d4 (answer ...Bxc5), or capture d5 with c4 (answer ...exd5 in our sample). Choose a reply below to see its continuation.",
+    "با c5 روی d4 فشار بیاور. سفید می‌تواند قلعه برود، با پیاده d4 در c5 بگیرد (پاسخ Bxc5)، یا با پیاده c4 در d5 بگیرد (پاسخ نمونه exd5). ادامه هر پاسخ را از پایین انتخاب کن."
    ],
    [
     "Develop the other knight.",
@@ -1177,7 +1177,13 @@ const lessons=[
   "plan": [
    "Against c4 and Nc3, use ...Bb4 and pressure e4/d4. Exchange on c3 only when justified; doubled c-pawns are a possible target, not a guaranteed advantage.",
    "در مقابل c4 و Nc3 با Bb4 روی e4 و d4 فشار بیاور. فقط در صورت توجیه فیل را با اسب c3 تعویض کن؛ پیاده دوبل به‌خودی‌خود برتری قطعی نیست."
-  ]
+  ],
+  "alternatives": {
+   "12": [
+    "nimzo-dxc5",
+    "nimzo-cxd5"
+   ]
+  }
  },
  {
   "id": "qgd",
@@ -1303,6 +1309,148 @@ const lessons=[
    "If White plays Nf3 before showing their plan, ...g6 is a flexible choice for this repertoire. It also commits you to a different defense if c4 follows; do not assume the Nimzo is still available. If you already played ...e6, prefer a timely ...c5 or ...d5 rather than blindly copying the KID setup.",
    "اگر سفید اول Nf3 بازی کرد، g6 انتخاب منعطف این مجموعه است؛ اما اگر بعداً c4 بازی کند دیگر لزوماً نیمزو در دسترس نیست. اگر قبلاً e6 بازی کرده‌ای، به جای تقلید کورکورانه کینگز ایندین، c5 یا d5 مناسب را بررسی کن."
   ]
+ },
+ {
+  "id": "nimzo-dxc5",
+  "side": "b",
+  "name": [
+   "Nimzo-Indian • If White captures on c5",
+   "نیمزو ایندین • اگر سفید dxc5 بزند"
+  ],
+  "line": "d4 Nf6 c4 e6 Nc3 Bb4 e3 O-O Bd3 d5 Nf3 c5 dxc5 Bxc5 O-O Nc6 a3 dxc4 Bxc4 Qe7 Qc2 e5 b4 Bd6 Bb2 Bg4",
+  "attackFrom": 11,
+  "notes": [
+   [
+    "Control e4 and keep your options open.",
+    "e4 را کنترل کن و انتخاب‌ها را باز نگه دار."
+   ],
+   [
+    "White has played c4; prepare Bb4 if Nc3 follows.",
+    "سفید c4 بازی کرده؛ برای Bb4 در صورت Nc3 آماده شو."
+   ],
+   [
+    "Pin the c3-knight to the king and restrain e4.",
+    "اسب c3 را به شاه آچمز کن و e4 را مهار کن."
+   ],
+   [
+    "Secure the king.",
+    "شاه را امن کن."
+   ],
+   [
+    "Fight for the center with d5.",
+    "با d5 برای مرکز بجنگ."
+   ],
+   [
+    "Pressure d4 using c5.",
+    "با c5 روی d4 فشار بیاور."
+   ],
+   [
+    "Recapture on c5 with the b4-bishop. Material is equal; the bishop is active.",
+    "با فیل b4 در c5 پس بگیر. تعداد پیاده‌ها برابر است و فیل فعال می‌ماند."
+   ],
+   [
+    "Develop the remaining knight and support central play.",
+    "اسب باقی‌مانده را توسعه بده و بازی مرکزی را تقویت کن."
+   ],
+   [
+    "White plays a3; exchange on c4 to open the center.",
+    "سفید a3 بازی کرده؛ در c4 تعویض کن تا مرکز باز شود."
+   ],
+   [
+    "Centralize the queen and prepare ...e5.",
+    "وزیر را مرکزی کن و e5 را آماده کن."
+   ],
+   [
+    "Push ...e5 in this position; the queen and c6-knight support it.",
+    "در این وضعیت e5 بازی کن؛ وزیر و اسب c6 از آن حمایت می‌کنند."
+   ],
+   [
+    "Retreat the attacked bishop to d6; it remains active toward h2.",
+    "فیل تهدیدشده را به d6 ببر؛ همچنان به h2 نگاه دارد."
+   ],
+   [
+    "Develop the light-squared bishop and put pressure on the f3-knight.",
+    "فیل سفیدخانه را توسعه بده و روی اسب f3 فشار بیاور."
+   ]
+  ],
+  "plan": [
+   "After 7.dxc5 Bxc5, Black has recovered the pawn without moving the queen. Develop ...Nc6 and look for a prepared ...e5. In this sample, ...Bd6 and ...Bg4 coordinate the bishops toward the king, but there is no forced attack or automatic win. Watch White's b4 expansion and protect e5.",
+   "بعد از 7.dxc5 Bxc5 سیاه بدون حرکت وزیر پیاده را پس گرفته است. Nc6 را توسعه بده و e5 را آماده کن. در این نمونه Bd6 و Bg4 فیل‌ها را به سمت جناح شاه هماهنگ می‌کنند؛ اما حمله اجباری یا برد قطعی نیست. مراقب b4 سفید باش و از e5 محافظت کن."
+  ],
+  "targets": [
+   "e5",
+   "f3",
+   "h2"
+  ]
+ },
+ {
+  "id": "nimzo-cxd5",
+  "side": "b",
+  "name": [
+   "Nimzo-Indian • If White captures on d5",
+   "نیمزو ایندین • اگر سفید cxd5 بزند"
+  ],
+  "line": "d4 Nf6 c4 e6 Nc3 Bb4 e3 O-O Bd3 d5 Nf3 c5 cxd5 exd5 O-O Nc6 dxc5 Bxc5 b3 Re8 Bb2 Bg4 Rc1 Bd6",
+  "attackFrom": 10,
+  "notes": [
+   [
+    "Control e4 and keep your options open.",
+    "e4 را کنترل کن و انتخاب‌ها را باز نگه دار."
+   ],
+   [
+    "White has played c4; prepare Bb4 if Nc3 follows.",
+    "سفید c4 بازی کرده؛ برای Bb4 در صورت Nc3 آماده شو."
+   ],
+   [
+    "Pin the c3-knight to the king and restrain e4.",
+    "اسب c3 را به شاه آچمز کن و e4 را مهار کن."
+   ],
+   [
+    "Secure the king.",
+    "شاه را امن کن."
+   ],
+   [
+    "Fight for the center with d5.",
+    "با d5 برای مرکز بجنگ."
+   ],
+   [
+    "Pressure d4 using c5.",
+    "با c5 روی d4 فشار بیاور."
+   ],
+   [
+    "Recapture with the e6-pawn. Keep central influence; the c5-pawn may later be exchanged.",
+    "با پیاده e6 پس بگیر تا نفوذ مرکزی حفظ شود؛ ممکن است پیاده c5 بعداً تعویض شود."
+   ],
+   [
+    "Develop the knight and support d4/e5.",
+    "اسب را توسعه بده و d4/e5 را کنترل کن."
+   ],
+   [
+    "Recover c5 with the bishop. Black now has an isolated d5-pawn; use its activity but be ready to defend it.",
+    "با فیل در c5 پس بگیر. سیاه حالا پیاده ایزوله d5 دارد؛ از فعالیتش استفاده کن و برای دفاع آماده باش."
+   ],
+   [
+    "Activate the rook on the open e-file.",
+    "رخ را در ستون باز e فعال کن."
+   ],
+   [
+    "Develop the bishop and pressure f3.",
+    "فیل را توسعه بده و به f3 فشار بیاور."
+   ],
+   [
+    "Keep the bishop active on d6; consider a future ...d4 only if tactically safe.",
+    "فیل را در d6 فعال نگه دار؛ d4 آینده را فقط در صورت امنیت تاکتیکی بررسی کن."
+   ]
+  ],
+  "plan": [
+   "The exchange leaves Black an isolated d5-pawn. Its space and open lines can help the pieces, but it may become a weakness in an endgame. Use ...Re8 and active bishops; calculate ...d4 rather than pushing mechanically. White may blockade d4 or exchange pieces.",
+   "پس از تعویض‌ها پیاده d5 سیاه ایزوله می‌شود. فضا و خطوط باز به فعالیت مهره‌ها کمک می‌کنند اما در آخر بازی می‌تواند ضعف باشد. از Re8 و فیل‌های فعال استفاده کن؛ d4 را حساب کن و کورکورانه پیشروی نکن. سفید ممکن است d4 را مهار کند یا مهره‌ها را تعویض کند."
+  ],
+  "targets": [
+   "d5",
+   "d4",
+   "e8"
+  ]
  }
 ];
 /* Validate every SAN sequence using the exact same rules engine as the game.
@@ -1335,14 +1483,14 @@ style.textContent+=`
 document.head.appendChild(style);
 const entry=document.createElement("button");entry.id="navTraining";entry.className="nav-tab";entry.dataset.page="training";entry.type="button";entry.innerHTML='<span class="nt-icon" aria-hidden="true">🎓</span><span class="nt-label">Training</span>';themes.after(entry);
 const page=document.createElement("section");page.className="page";page.id="pageTraining";home.before(page);
-page.innerHTML='<header class="kf-tr-head"><span class="kf-tr-muted" id="kfTrainingEyebrow"></span><div class="kf-tr-actions"><button type="button" class="kf-tr-action" id="kfTrainingLang">FA / EN</button><button type="button" class="kf-tr-action" id="kfTrainingHome"></button></div></header><p class="kf-tr-breadcrumb" id="kfTrainingBreadcrumb"></p><h1 id="kfTrainingTitle"></h1><p class="kf-tr-muted" id="kfTrainingIntro"></p><div class="kf-tr-library" id="kfTrainingLibrary"></div><div class="kf-tr-layout" id="kfTrainingLessonView" hidden><div><div class="kf-tr-panel"><h2 id="kfTrainingPlanTitle"></h2><p id="kfTrainingPlan"></p><p id="kfTrainingAttackStage" class="kf-tr-muted"></p><p id="kfTrainingTargetLabel" class="kf-tr-muted"></p><p class="kf-tr-muted" id="kfTrainingDecision"></p></div></div><div class="kf-tr-panel"><h2 id="kfTrainingLesson"></h2><div class="kf-tr-actions"><button type="button" class="kf-tr-action" id="kfTrainingStudy"></button><button type="button" class="kf-tr-action" id="kfTrainingPractice"></button></div><p class="kf-tr-muted" id="kfTrainingTurn"></p><progress id="kfTrainingProgress" value="0" max="1"></progress><div id="kfTrainingBoard" aria-label="Training chessboard"></div><span id="kfTrainingLast" aria-live="polite"></span><p id="kfTrainingFeedback" role="status" aria-live="polite"></p><div class="kf-tr-actions"><button type="button" class="kf-tr-action" id="kfTrainingBack"></button><button type="button" class="kf-tr-action" id="kfTrainingHint"></button><button type="button" class="kf-tr-action" id="kfTrainingNext"></button><button type="button" class="kf-tr-action" id="kfTrainingRestart"></button></div><p id="kfTrainingHistory"></p><div class="kf-tr-actions"><button type="button" class="kf-tr-action" id="kfTrainingNextChapter" hidden></button></div></div></div>';
+page.innerHTML='<header class="kf-tr-head"><span class="kf-tr-muted" id="kfTrainingEyebrow"></span><div class="kf-tr-actions"><button type="button" class="kf-tr-action" id="kfTrainingLang">FA / EN</button><button type="button" class="kf-tr-action" id="kfTrainingHome"></button></div></header><p class="kf-tr-breadcrumb" id="kfTrainingBreadcrumb"></p><h1 id="kfTrainingTitle"></h1><p class="kf-tr-muted" id="kfTrainingIntro"></p><div class="kf-tr-library" id="kfTrainingLibrary"></div><div class="kf-tr-layout" id="kfTrainingLessonView" hidden><div><div class="kf-tr-panel"><h2 id="kfTrainingPlanTitle"></h2><p id="kfTrainingPlan"></p><p id="kfTrainingAttackStage" class="kf-tr-muted"></p><p id="kfTrainingTargetLabel" class="kf-tr-muted"></p><p class="kf-tr-muted" id="kfTrainingDecision"></p></div></div><div class="kf-tr-panel"><h2 id="kfTrainingLesson"></h2><div class="kf-tr-actions"><button type="button" class="kf-tr-action" id="kfTrainingStudy"></button><button type="button" class="kf-tr-action" id="kfTrainingPractice"></button></div><p class="kf-tr-muted" id="kfTrainingTurn"></p><progress id="kfTrainingProgress" value="0" max="1"></progress><div id="kfTrainingBoard" aria-label="Training chessboard"></div><span id="kfTrainingLast" aria-live="polite"></span><p id="kfTrainingFeedback" role="status" aria-live="polite"></p><div id="kfTrainingAlternatives" class="kf-tr-panel" hidden></div><div class="kf-tr-actions"><button type="button" class="kf-tr-action" id="kfTrainingBack"></button><button type="button" class="kf-tr-action" id="kfTrainingHint"></button><button type="button" class="kf-tr-action" id="kfTrainingNext"></button><button type="button" class="kf-tr-action" id="kfTrainingRestart"></button></div><p id="kfTrainingHistory"></p><div class="kf-tr-actions"><button type="button" class="kf-tr-action" id="kfTrainingNextChapter" hidden></button></div></div></div>';
 const el=id=>document.getElementById("kfTraining"+id);
 const store="kf_opening_training_1400_v1";
 let done=new Set();try{const a=JSON.parse(localStorage.getItem(store)||"[]");if(Array.isArray(a))done=new Set(a.filter(x=>typeof x==="string"));}catch(e){}
 const groups=[
 {id:"english",title:["English Opening","گشایش انگلیسی"],side:["White repertoire","آموزش سفید"],icon:"♔",match:l=>l.id.startsWith("english-")},
 {id:"scandinavian",title:["Scandinavian Defense","دفاع اسکاندیناوی"],side:["Black repertoire · against e4","آموزش سیاه · مقابل e4"],icon:"♚",match:l=>l.id.startsWith("scandi-")},
-{id:"indian",title:["Against d4","مقابل d4"],side:["Black repertoire · Nimzo, QGD, London","آموزش سیاه · نیمزو، گامبی وزیر، لندن"],icon:"♞",match:l=>["nimzo","qgd","london","london-late"].includes(l.id)}
+{id:"indian",title:["Against d4","مقابل d4"],side:["Black repertoire · Nimzo, QGD, London","آموزش سیاه · نیمزو، گامبی وزیر، لندن"],icon:"♞",match:l=>["nimzo","qgd","london","london-late","nimzo-dxc5","nimzo-cxd5"].includes(l.id)}
 ];
 const chapterNumber=l=>lessons.indexOf(l)+1;
 const groupLessons=g=>valid.filter(g.match);
@@ -1364,6 +1512,7 @@ function perform(from,to){const s=lesson.steps[ply];if(!s||game.turn()!==lesson.
 if(!playStep()){render();return;}feedback=s.note;selected=null;hint=false;finish();render();}
 function click(square){if(!lesson||ply===lesson.steps.length||game.turn()!==lesson.side)return;const p=game.get(square);if(p&&p.color===lesson.side){selected=selected===square?null:square;renderBoard();return;}if(selected)perform(selected,square);}
 function renderBoard(){const board=el("Board");board.replaceChildren();if(!game||!lesson)return;const files=color==="w"?"abcdefgh":"hgfedcba",ranks=color==="w"?"87654321":"12345678";const step=lesson.steps[ply],last=lesson.steps[ply-1];const targets=selected?game.moves({square:selected,verbose:true}).map(m=>m.to):[];for(let r=0;r<8;r++)for(let f=0;f<8;f++){const sq=files[f]+ranks[r],p=game.get(sq),b=document.createElement("button");b.type="button";b.className=(r+f)%2?"dark":"light";if(p)b.classList.add("occupied");if(selected===sq)b.classList.add("selected");if(last&&(last.from===sq||last.to===sq))b.classList.add("last");if(hint&&step&&(step.from===sq||step.to===sq))b.classList.add("hint");if(targets.includes(sq))b.classList.add("target");if(mode==="study"&&ply===lesson.steps.length&&lesson.targets?.includes(sq))b.classList.add("kf-tr-strategy");b.setAttribute("aria-label",sq+(p?" "+(p.color==="w"?"White ":"Black ")+({k:"king",q:"queen",r:"rook",b:"bishop",n:"knight",p:"pawn"}[p.type]):""));if(p&&typeof svg==="function")b.innerHTML=svg(p);else if(p)b.textContent=({wk:"♔",wq:"♕",wr:"♖",wb:"♗",wn:"♘",wp:"♙",bk:"♚",bq:"♛",br:"♜",bb:"♝",bn:"♞",bp:"♟"})[p.color+p.type];if(f===0){const c=document.createElement("small");c.className="rank";c.textContent=ranks[r];b.append(c);}if(r===7){const c=document.createElement("small");c.className="file";c.textContent=files[f];b.append(c);}b.onclick=()=>click(sq);board.append(b);}}
+function renderAlternatives(){const box=el("Alternatives");box.replaceChildren();const options=mode==="study"&&lesson&&lesson.alternatives?.[ply]||[];const choices=options.map(id=>valid.find(l=>l.id===id)).filter(l=>l&&l.side===lesson.side&&l.steps.slice(0,ply).every((m,i)=>m.from===lesson.steps[i].from&&m.to===lesson.steps[i].to));box.hidden=!choices.length;if(!choices.length)return;const title=document.createElement("h2");title.textContent=tr("What if your opponent plays differently?","اگر حریف حرکت دیگری انجام دهد چه؟");box.append(title);for(const alt of choices){const button=document.createElement("button");button.type="button";button.className="kf-tr-action";button.style.width="100%";button.style.marginTop="6px";button.textContent=alt.steps[ply].san+" — "+pickText(alt.name);button.onclick=()=>{lesson=alt;group=groups.find(g=>g.match(alt));selected=null;hint=false;feedback=null;usedHelp=true;render();};box.append(button);}}
 function renderFeedback(){const s=lesson&&lesson.steps[ply];const next=s?(game.turn()!==lesson.side?tr("Opponent to move. Tap Next move to see the reply.","نوبت حریف است؛ برای دیدن پاسخ، حرکت بعدی را بزن."):mode==="study"?tr("Next: ","حرکت بعد: ")+pickText(s.note)+" · "+s.san:tr("Your move. Find the lesson’s best-fit response.","نوبت توست؛ حرکت مناسب این درس را پیدا کن.")):"";el("Feedback").textContent=feedback?pickText(feedback)+(next?"\n"+next:""):next||tr("Choose a lesson.","یک درس انتخاب کن.");}
 function libraryButton(cls,icon,title,subtitle,tail,action){const btn=document.createElement("button");btn.className=cls;btn.type="button";const mark=document.createElement("span");mark.className=cls==="kf-tr-course"?"kf-tr-course-mark":cls==="kf-tr-chapter"?"kf-tr-chapter-number":"kf-tr-folder-icon";mark.textContent=icon;mark.setAttribute("aria-hidden","true");const copy=document.createElement("span"),strong=document.createElement("strong"),small=document.createElement("small");strong.textContent=title;small.textContent=subtitle;copy.append(strong,small);const end=document.createElement("span");end.textContent=tail;end.setAttribute("aria-hidden","true");if(tail==="✓")end.className="kf-tr-mastered";btn.append(mark,copy,end);btn.onclick=action;return btn;}
 function progressLabel(items){return items.filter(l=>done.has(l.id)).length+" / "+items.length+tr(" mastered"," مسلط");}
@@ -1382,7 +1531,7 @@ if(view!=="lesson"){renderLibrary();return;}
 el("PlanTitle").textContent=tr("Middlegame plan","برنامه وسط بازی");el("Decision").textContent=decision();
 el("Study").textContent=tr("Learn","یادگیری");el("Practice").textContent=tr("Practice","تمرین");el("Study").setAttribute("aria-pressed",String(mode==="study"));el("Practice").setAttribute("aria-pressed",String(mode==="practice"));el("Back").textContent=tr("Back","قبلی");el("Hint").textContent=tr("Hint","راهنما");el("Next").textContent=tr("Next move","حرکت بعدی");el("Restart").textContent=tr("Restart","شروع دوباره");
 if(!lesson){el("Lesson").textContent=tr("No lesson available","درسی در دسترس نیست");el("Plan").textContent="";["Back","Hint","Next","Restart"].forEach(x=>el(x).disabled=true);return;}
-el("Lesson").textContent=pickText(lesson.name);el("Plan").textContent=pickText(lesson.plan);const [n,total]=progress(),end=ply===lesson.steps.length,opponent=!end&&game.turn()!==lesson.side;el("Turn").textContent=end?tr("Lesson complete","درس کامل شد"):(opponent?tr("Opponent’s turn · ","نوبت حریف · "):tr("Your turn · ","نوبت تو · "))+ply+" / "+lesson.steps.length;el("Next").textContent=opponent?tr("Opponent move","حرکت حریف"):mode==="practice"?tr("Show answer","نمایش پاسخ"):tr("Next move","حرکت بعدی");el("AttackStage").textContent=lesson.attackFrom?tr("Phase: ","مرحله: ")+(end?tr("Review your attacking plan","مرور نقشه حمله"):n>=lesson.attackFrom-1?tr("Middlegame pressure / attack","فشار و حمله در وسط بازی"):tr("Opening development","گسترش مهره‌ها")):"";el("TargetLabel").textContent=lesson.targets?tr("Key squares (highlighted after the lesson in Learn mode): ","خانه‌های کلیدی (در پایان درس در حالت یادگیری مشخص می‌شوند): ")+lesson.targets.join(" · "):"";el("Progress").max=lesson.steps.length;el("Progress").value=ply;el("Back").disabled=ply===0;el("Hint").disabled=end||opponent;el("Next").disabled=end;el("Restart").disabled=false;const following=nextChapter();el("NextChapter").hidden=!end||!following;el("NextChapter").textContent=following?tr("Next chapter: ","فصل بعد: ")+chapterNumber(following):"";const played=game.history();const notation=(move,i)=>Math.floor(i/2)+1+(i%2?"... ":". ")+move;el("Last").textContent=played.length?notation(played[played.length-1],played.length-1):tr("Starting position","موقعیت شروع");const hist=el("History");hist.replaceChildren();played.forEach((move,i)=>{const chip=document.createElement("span");chip.className="kf-tr-history-move";chip.textContent=notation(move,i);hist.append(chip);});hist.scrollTop=hist.scrollHeight;renderBoard();renderFeedback();}
+el("Lesson").textContent=pickText(lesson.name);el("Plan").textContent=pickText(lesson.plan);const [n,total]=progress(),end=ply===lesson.steps.length,opponent=!end&&game.turn()!==lesson.side;el("Turn").textContent=end?tr("Lesson complete","درس کامل شد"):(opponent?tr("Opponent’s turn · ","نوبت حریف · "):tr("Your turn · ","نوبت تو · "))+ply+" / "+lesson.steps.length;el("Next").textContent=opponent?tr("Opponent move","حرکت حریف"):mode==="practice"?tr("Show answer","نمایش پاسخ"):tr("Next move","حرکت بعدی");el("AttackStage").textContent=lesson.attackFrom?tr("Phase: ","مرحله: ")+(end?tr("Review your attacking plan","مرور نقشه حمله"):n>=lesson.attackFrom-1?tr("Middlegame pressure / attack","فشار و حمله در وسط بازی"):tr("Opening development","گسترش مهره‌ها")):"";el("TargetLabel").textContent=lesson.targets?tr("Key squares (highlighted after the lesson in Learn mode): ","خانه‌های کلیدی (در پایان درس در حالت یادگیری مشخص می‌شوند): ")+lesson.targets.join(" · "):"";el("Progress").max=lesson.steps.length;el("Progress").value=ply;el("Back").disabled=ply===0;el("Hint").disabled=end||opponent;el("Next").disabled=end;el("Restart").disabled=false;const following=nextChapter();el("NextChapter").hidden=!end||!following;el("NextChapter").textContent=following?tr("Next chapter: ","فصل بعد: ")+chapterNumber(following):"";const played=game.history();const notation=(move,i)=>Math.floor(i/2)+1+(i%2?"... ":". ")+move;el("Last").textContent=played.length?notation(played[played.length-1],played.length-1):tr("Starting position","موقعیت شروع");const hist=el("History");hist.replaceChildren();played.forEach((move,i)=>{const chip=document.createElement("span");chip.className="kf-tr-history-move";chip.textContent=notation(move,i);hist.append(chip);});hist.scrollTop=hist.scrollHeight;renderBoard();renderFeedback();renderAlternatives();}
 el("NextChapter").onclick=()=>{const following=nextChapter();if(following&&lesson&&ply===lesson.steps.length)openChapter(following);};
 el("Study").onclick=()=>{if(mode!=="study"&&lesson){mode="study";start(lesson);}};el("Practice").onclick=()=>{if(mode!=="practice"&&lesson){mode="practice";start(lesson);}};
 el("Hint").onclick=()=>{const s=lesson&&lesson.steps[ply];if(!s||game.turn()!==lesson.side)return;hint=true;usedHelp=true;setFeedback(s.note[0]+" · "+s.san,s.note[1]+" · "+s.san);renderBoard();renderFeedback();};
