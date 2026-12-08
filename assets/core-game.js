@@ -107,6 +107,7 @@ function displayPage(name){
   if(navTabsEl) navTabsEl.classList.toggle("honors-active", name === "honors");
   if(navTabsEl) navTabsEl.classList.toggle("themes-active", tabName === "vip");
   if(navTabsEl) navTabsEl.classList.toggle("admin-active", name === "admin");
+  if(navTabsEl) navTabsEl.classList.toggle("training-active", name === "training");
   if(name === "table") loadLeaderboard();
   if(name === "honors") loadHonors();
   if(name === "admin") loadAdminPanel();
@@ -122,7 +123,7 @@ $("navTable").onclick = function(){ showPage("table"); };
   document.addEventListener("touchstart", function(e){
     if(document.body.classList.contains("game-focus")) return;
     if(document.querySelector("dialog[open]")) return;
-    if(e.target && e.target.closest && e.target.closest("#board")) return;
+    if(e.target && e.target.closest && e.target.closest("#board,#kfTrainingBoard")) return;
     if(e.touches.length !== 1) return;
     startX = e.touches[0].clientX;
     startY = e.touches[0].clientY;
@@ -131,7 +132,7 @@ $("navTable").onclick = function(){ showPage("table"); };
   document.addEventListener("touchend", function(e){
     if(document.body.classList.contains("game-focus")) return;
     if(document.querySelector("dialog[open]")) return;
-    if(e.target && e.target.closest && e.target.closest("#board")) return;
+    if(e.target && e.target.closest && e.target.closest("#board,#kfTrainingBoard")) return;
     if(!e.changedTouches || e.changedTouches.length !== 1) return;
     var dx = e.changedTouches[0].clientX - startX;
     var dy = e.changedTouches[0].clientY - startY;
@@ -141,14 +142,16 @@ $("navTable").onclick = function(){ showPage("table"); };
     if(Math.abs(dx) < Math.abs(dy) * 1.5) return;
     var current = document.querySelector(".page.active");
     if(!current) return;
-    // Ordered mobile navigation: Home → Table → Honors → Themes → Admin (owner only).
+    // Ordered mobile navigation: Home → Table → Honors → Themes → Training → Admin (owner only).
     var canAdmin = !window.kfIsNativeApp && !!currentUser && currentUser.id === adminOwnerId;
     var isThemes = current.id === "pageVip" || current.id === "pageVipOffer";
     if(dx < 0 && current.id === "pageHome") showPage("table");
     else if(dx < 0 && current.id === "pageTable") showPage("honors");
     else if(dx < 0 && current.id === "pageHonors") showPage("vip");
-    else if(dx < 0 && isThemes && canAdmin) showPage("admin");
-    else if(dx > 0 && current.id === "pageAdmin" && canAdmin) showPage("vip");
+    else if(dx < 0 && isThemes && $("pageTraining")) showPage("training");
+    else if(dx < 0 && (isThemes || current.id === "pageTraining") && canAdmin) showPage("admin");
+    else if(dx > 0 && current.id === "pageAdmin" && canAdmin) showPage($("pageTraining") ? "training" : "vip");
+    else if(dx > 0 && current.id === "pageTraining") showPage("vip");
     else if(dx > 0 && isThemes) showPage("honors");
     else if(dx > 0 && current.id === "pageHonors") showPage("table");
     else if(dx > 0 && current.id === "pageTable") showPage("home");
