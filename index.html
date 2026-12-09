@@ -2590,6 +2590,9 @@ body:not(.theme-ocean):not([class*="vip-board-"]):not(.kf-wc-title) #board .squa
 body:not(.theme-ocean):not([class*="vip-board-"]):not(.kf-wc-title) #board .square:is(.light,.dark){background-image:var(--kf-square-texture),linear-gradient(135deg,var(--board-light1),var(--board-light2));background-size:100% 100%;background-repeat:no-repeat}
 body:not(.theme-ocean):not([class*="vip-board-"]):not(.kf-wc-title) #board .square.dark{background-image:var(--kf-square-texture),linear-gradient(135deg,var(--board-dark1),var(--board-dark2))}
 body:not(.theme-ocean):not([class*="vip-board-"]):not(.kf-wc-title) #board .square:is(.light,.dark):is(.kf-last-from,.kf-last-to):not(.selected):not(.kf-premove-queued):not(.kf-premove-to):not(.kf-premove-from){background-image:linear-gradient(#eec36b38,#eec36b38),var(--kf-square-texture)}
+/* Maintain visible legal-move indicators against the darker marble. */
+body:not(.theme-ocean):not([class*="vip-board-"]):not(.kf-wc-title) #board .square.dark .dot{background:#e5c28a99}
+body:not(.theme-ocean):not([class*="vip-board-"]):not(.kf-wc-title) #board .square.dark .ring{border-color:#e5c28acc}
 </style>
 </head>
 <body class="kf-home-active">
