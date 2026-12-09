@@ -21,7 +21,8 @@ var vipPieceStyles = [
   {id:"outline",name:"Outline"},
   {id:"dualclassic",name:"Royal Heritage"},
   {id:"rosevector",name:"Velvet Rose"},
-  {id:"storybook",name:"Storybook 2D"}
+  {id:"storybook",name:"Storybook 2D"},
+  {id:"crownroyal",name:"Crown Royal"}
 ];
 var vipPieceColors = [
   {id:"standard",name:"Classic",white:"#fffdf7",black:"#20100d"},
