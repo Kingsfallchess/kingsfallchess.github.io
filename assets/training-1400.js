@@ -2466,7 +2466,30 @@ const defenseCases=defenseRawCases.filter(c=>{try{
 try{const saved=JSON.parse(localStorage.getItem("kf_defense_midgame_progress_v2")||"[]");if(Array.isArray(saved))defenseScore=new Set(saved.filter(id=>defenseCases.some(c=>c.id===id)));}catch(e){}
 function defenseSave(){try{localStorage.setItem("kf_defense_midgame_progress_v2",JSON.stringify([...defenseScore]));}catch(e){}}
 function defenseCancelTimer(){if(defenseTimer!==null){clearTimeout(defenseTimer);defenseTimer=null;}if(defenseState==="pending"){defenseState="start";defenseChosen=null;defensePly=0;}}
-function defenseRefresh(){if(defenseRoot&&defenseRoot.isConnected)renderDefenseExercise(defenseRoot);else renderLibrary();}
+function defenseRefresh(){
+ if(!defenseRoot||!defenseRoot.isConnected){renderLibrary();return;}
+ const root=defenseRoot,oldBoard=root.querySelector("#kfDefensePracticeBoard");
+ const sameCase=root.dataset.caseIndex===String(defenseIndex);
+ const oldTop=oldBoard?oldBoard.getBoundingClientRect().top:null;
+ const oldHeight=root.getBoundingClientRect().height;
+ // Build off-screen so the live page never collapses while the exercise is redrawn.
+ const fragment=document.createDocumentFragment();
+ renderDefenseExercise(fragment);
+ if(sameCase&&oldHeight>0)root.style.minHeight=Math.ceil(oldHeight)+"px";
+ else root.style.minHeight="";
+ root.replaceChildren(fragment);
+ root.dataset.caseIndex=String(defenseIndex);
+ const board=root.querySelector("#kfDefensePracticeBoard");
+ fitTrainingBoard(board);
+ if(oldTop!==null&&board&&sameCase){
+  const delta=board.getBoundingClientRect().top-oldTop;
+  if(Number.isFinite(delta)&&Math.abs(delta)>1){
+   const scroll=document.scrollingElement;
+   if(scroll)scroll.scrollTop+=delta;
+   else window.scrollTo(window.pageXOffset||0,(window.pageYOffset||0)+delta);
+  }
+ }
+}
 
 function defenseStopVoice(){defenseCancelTimer();defenseRoot=null;if(defenseVoice){defenseVoice.pause();defenseVoice.ontimeupdate=null;defenseVoice.onended=null;defenseVoice.onerror=null;}defenseVoice=null;defenseDemoPanel=null;}
 function defenseReset(i){defenseCancelTimer();defenseIndex=i;defenseState="start";defenseSelected=null;defenseChosen=null;defenseHinted=false;defenseHintVisible=false;defensePly=0;defenseRefresh();}
@@ -2524,7 +2547,7 @@ function renderDefense(lib){
  add("h2",tr("Look behind every piece","پشت هر مهره را ببین"));
  add("p",tr("Before moving, check the opponent's possible checks, captures and threats. A bishop, rook or queen hidden behind another piece may attack when the blocker moves.","قبل از حرکت، کیش‌ها، گرفتن مهره‌ها و تهدیدهای حریف را بررسی کن. اگر فیل، رخ یا وزیر حریف پشت مهره‌ای پنهان باشد، با کنار رفتن آن مهره ممکن است حمله آشکار شود."));
  panel.append(buildDefenseDemo());
- defenseRoot=document.createElement("section");defenseRoot.className="kf-defense-exercise";panel.append(defenseRoot);lib.append(panel);renderDefenseExercise(defenseRoot);
+ defenseRoot=document.createElement("section");defenseRoot.className="kf-defense-exercise";panel.append(defenseRoot);lib.append(panel);defenseRoot.dataset.caseIndex=String(defenseIndex);renderDefenseExercise(defenseRoot);
 }
 function renderDefenseExercise(root){
  clearTrainingNode(root);
@@ -2583,12 +2606,13 @@ function renderDefenseExercise(root){
   add("strong",tr("Discovered attack!","حمله برخاست!"),"kf-defense-failure",feedback);
   add("p",seq.join(" → "),"kf-defense-notation",feedback);add("p",pickText(c.why),null,feedback);}
  const choices=add("div",null,"kf-tr-actions kf-defense-choices");
- if(defenseState==="start"){
+ if(defenseState==="start"||defenseState==="pending"){
   // Rotate candidate order so the correct move does not have a fixed slot.
   const ordered=options.slice();const rotation=(defenseIndex+1)%ordered.length;ordered.push(...ordered.splice(0,rotation));
   ordered.forEach(m=>action(choices,defenseSAN(c,m),()=>attempt(m)));
   const hintButton=action(choices,defenseHintVisible?tr("Hide hint","مخفی کردن راهنما"):tr("Hint","راهنمای تهدید"),()=>{defenseHintVisible=!defenseHintVisible;if(defenseHintVisible)defenseHinted=true;defenseRefresh();});hintButton.setAttribute("aria-pressed",String(defenseHintVisible));
   action(choices,tr("Show opponent's tactic","نمایش تاکتیک حریف"),()=>attempt(c.bad[0],true));
+  if(defenseState==="pending")for(const button of choices.querySelectorAll("button"))button.disabled=true;
  }else if(defenseState!=="pending"){
   if(danger&&defensePly<c.continuation.length)action(choices,tr("Next move of the example","حرکت بعدی نمونه"),()=>{defensePly++;defenseRefresh();});
   action(choices,tr("Try again","تمرین دوباره"),()=>{const used=defenseHinted;defenseReset(defenseIndex);defenseHinted=used;defenseRefresh();});
