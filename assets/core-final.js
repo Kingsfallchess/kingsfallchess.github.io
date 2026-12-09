@@ -743,6 +743,29 @@ function buildBoardOnce(){
   _boardFlipped = flipped;
 }
 
+// Keep piece DOM independent of selection markers and coordinate labels.
+function kfPatchPiece(b,p){
+  var markup=p?svg(p):"";
+  var existing=b.querySelector("svg");
+  if(b._kfPieceMarkup===markup && !!existing===!!p)return;
+  if(existing)existing.remove();
+  if(p)b.insertAdjacentHTML("afterbegin",markup);
+  b._kfPieceMarkup=markup;
+}
+function kfPatchSquareMarker(b,marker){
+  var existing=b.querySelector(".dot,.ring");
+  if(existing && existing.className===marker)return;
+  if(existing)existing.remove();
+  if(marker)b.insertAdjacentHTML("beforeend",'<span class="'+marker+'"></span>');
+}
+function kfPatchSquareCoords(b,label){
+  var existing=b.querySelector(".coords");
+  if(label===null){if(existing)existing.remove();return;}
+  if(existing){if(existing.textContent!==label)existing.textContent=label;return;}
+  var span=document.createElement("span");
+  span.className="coords";span.textContent=label;b.appendChild(span);
+}
+
 function draw(){
   if(!game) return;
   paintClocks();
@@ -783,7 +806,6 @@ function draw(){
         projectedSquares[s] : boardSnapshot[r][c];
       var b = _sqEls[s];
       if(!b) continue;
-      var kfSquareMarkupCache = "";
       b.classList.toggle("selected", selected === s);
       b.classList.toggle("kf-premove-from",pmVisible&&kfPremoveSelected===s);
       b.classList.toggle("kf-premove-to",pmVisible&&!!premoveToSquares[s]);
@@ -801,20 +823,10 @@ function draw(){
       }
       var aria = s + (p ? ", " + (p.color === "w" ? "white" : "black") + " " + names[p.type] : "");
       b.setAttribute("aria-label", aria);
-      if(p) kfSquareMarkupCache += svg(p);
-      if(targetsSet[s] && !humilSelecting){
-        kfSquareMarkupCache += p ? '<span class="ring"></span>' : '<span class="dot"></span>';
-      }
-      if((flipped ? r === 7 : r === 0) || c === (flipped ? 7 : 0)){
-        kfSquareMarkupCache += '<span class="coords">' +
-          (c === (flipped ? 7 : 0) ? 8-r : files[c]) + '</span>';
-      }
-      // Avoid rebuilding all 64 piece SVGs on unchanged state.
-      // Fast premove paints explicitly invalidate the affected square.
-      if(b._kfMarkupCache !== kfSquareMarkupCache){
-        b.innerHTML = kfSquareMarkupCache;
-        b._kfMarkupCache = kfSquareMarkupCache;
-      }
+      kfPatchPiece(b,p);
+      kfPatchSquareMarker(b,targetsSet[s]&&!humilSelecting?(p?"ring":"dot"):"");
+      kfPatchSquareCoords(b,((flipped?r===7:r===0)||c===(flipped?7:0))?
+        String(c===(flipped?7:0)?8-r:files[c]):null);
     }
   }
   var turn = game.turn() === "w" ? "White" : "Black";
@@ -1114,12 +1126,8 @@ function kfPaintPremoveSquaresImmediately(row,pm){
     if(!b||seen[s])continue;
     seen[s]=true;
     var p=game.get(s);
-    // Fast partial DOM paints must not leave stale full-draw markup caches.
-    b._kfMarkupCache=null;
-    // Keep the coordinates element intact where it already exists.
-    var oldPiece=b.querySelector("svg");
-    if(oldPiece)oldPiece.remove();
-    if(p)b.insertAdjacentHTML("afterbegin",svg(p));
+    // The full redraw reuses the already painted piece.
+    kfPatchPiece(b,p);
     b.setAttribute("aria-label",s+(p?", "+(p.color==="w"?"white":"black")+" "+names[p.type]:""));
     b.classList.remove("kf-premove-from","kf-premove-to","kf-premove-queued","selected");
     b.style.backgroundImage=(s===pm.from||s===pm.to)?
@@ -1145,17 +1153,18 @@ function kfPaintLocalMoveImmediately(m){
     var sqName=squares[i],b=_sqEls[sqName];
     if(!b||seen[sqName])continue;
     seen[sqName]=true;
-    var oldPiece=b.querySelector("svg");
-    if(oldPiece)oldPiece.remove();
     var piece=game.get(sqName);
-    if(piece)b.insertAdjacentHTML("afterbegin",svg(piece));
-    var oldMarker=b.querySelector(".dot,.ring");
-    if(oldMarker)oldMarker.remove();
-    b._kfMarkupCache=null;
+    kfPatchPiece(b,piece);
+    kfPatchSquareMarker(b,"");
     b.classList.remove("selected");
     b.setAttribute("aria-label",sqName+(piece?", "+(piece.color==="w"?"white":"black")+" "+names[piece.type]:""));
-    b.style.backgroundImage=(sqName===m.from||sqName===m.to)?
-      "linear-gradient(#e5bd6545,#e5bd6545)":"";
+    b.style.backgroundImage="";
+  }
+  // Match the final draw's highlighting immediately, without a second color flash.
+  for(var name in _sqEls){
+    var square=_sqEls[name];
+    square.classList.toggle("kf-last-from",name===m.from&&!humilSelecting);
+    square.classList.toggle("kf-last-to",name===m.to&&!humilSelecting);
   }
 }
 /* ===== CLICK SQUARE ===== */
