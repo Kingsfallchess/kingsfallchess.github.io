@@ -2514,7 +2514,7 @@ html.kf-fa #pageHome .crown-hero{background:linear-gradient(270deg,#0d0e15 6%,#0
 #pageVip .vip-choice:not(.selected){background:#191b22;border-color:#876742}
 #pageVip .vip-choice.selected{border-color:#e2b97f;background:#42222b}
 #pageHome .status,#history{background:#101116;border-color:#8d6a43}
-body:not(.theme-ocean):not([class*="vip-board-"]):not(.kf-wc-title){--board-light1:#f6e2c5;--board-light2:#d5b68f;--board-dark1:#805b42;--board-dark2:#62432f;--board-border:#b58950;--board-coord:#2c1c13}
+body:not(.theme-ocean):not([class*="vip-board-"]):not(.kf-wc-title){--board-light1:#ddba97;--board-light2:#c39b7b;--board-dark1:#382720;--board-dark2:#241713;--board-border:#b58950;--board-coord:#2c1c13}
 body:not(.theme-ocean):not([class*="vip-board-"]):not(.kf-wc-title) #board .square.dark .coords{color:#ffebc8;opacity:.9}
 body:not(.theme-ocean):not([class*="vip-board-"]):not(.kf-wc-title) #board .square.light .coords{color:#3f281a;opacity:.9}
 body.game-focus:not(.kf-wc-title) .game-fullscreen{background:linear-gradient(160deg,#281822 0%,#0c0d12 27%,#0c0d12 75%,#21151b 100%)}
@@ -2580,6 +2580,16 @@ body:not(.game-focus) header.topnav .nav-tabs .nav-tab:not([hidden]){position:st
 body:not(.game-focus) header.topnav .nav-tabs #navTraining .nt-icon svg{width:22px;height:22px}
 body:not(.game-focus) header.topnav .nav-tabs .nav-tab .nt-label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 }
+</style>
+<style id="kf-reference-marble">
+/* Authentic static marble samples from the approved Crown concept.
+   Only the default match board; preserve all selected VIP and ocean themes. */
+body:not(.theme-ocean):not([class*="vip-board-"]):not(.kf-wc-title) #board{--kf-marble-light:url("data:image/webp;base64,UklGRvAAAABXRUJQVlA4IOQAAABQCQCdASpAAEAAPlEoj0ajoqEhIgkQcAoJZwDA3ARHE1V4pzJuGmcUtcla2zn2jqkK0ClCMxJV7ZGvGDutQdIee8fV98P8Hi0Ks5201GIvzhSB0AD+5zntruMRHqHfg/f9jq8mfddvH9H/d/6kpdVXaNgFmPB+BHYGS8tEodh53t3guqskm1uenWMMoOSeKj0seBMePVSFMpFidMVHC0ydU4UyureZAYnpVKBqsyDZWrqd/GVuA078S4+1Q2e34HxQqGXUbhQL7f7nju683odma3BmRW6kxay2kTPMlbT+iYSamAA=");--kf-marble-dark:url("data:image/webp;base64,UklGRjoBAABXRUJQVlA4IC4BAADQCACdASpAAEAAPlEkjkWjoiEUDAUAOAUEtIBiqAYgyOdo0+0JimPsUG6eAEQwd1bo90eGi2BtCsH8dv3h6St2Ga+p49ALrztZNyHJvOIAAP76sBZQIVKvV5i+i0Uo17/FxYambqKwBhVk8QikHYd8BIvNr4Wse5g/bIdLf5rbo6JnRMW8Yl4Wh1SuDyrFMTibCrGOlsRwtOFE0SUz4VJ9zOLN1ySwjX5GecbervWz20y9+rIyoz7se3vXfe5RlgdhGHOZYYhp775vlVY616RbtRjZFSGHiWkuH17yXFCXmKj9WLbF8F0GKF4n5Jh7r2rl5grGveNrlvGzYbgoPHRu6nkbalREuzWxPzVWCKB0+bl6MISZQzt0sg8hv75N97vaWf3Ze4knc4FZZQAAAA==")}
+body:not(.theme-ocean):not([class*="vip-board-"]):not(.kf-wc-title) #board .square.light{--kf-square-texture:var(--kf-marble-light);background-color:#d3ad8b}
+body:not(.theme-ocean):not([class*="vip-board-"]):not(.kf-wc-title) #board .square.dark{--kf-square-texture:var(--kf-marble-dark);background-color:#2d1e19}
+body:not(.theme-ocean):not([class*="vip-board-"]):not(.kf-wc-title) #board .square:is(.light,.dark){background-image:var(--kf-square-texture),linear-gradient(135deg,var(--board-light1),var(--board-light2));background-size:100% 100%;background-repeat:no-repeat}
+body:not(.theme-ocean):not([class*="vip-board-"]):not(.kf-wc-title) #board .square.dark{background-image:var(--kf-square-texture),linear-gradient(135deg,var(--board-dark1),var(--board-dark2))}
+body:not(.theme-ocean):not([class*="vip-board-"]):not(.kf-wc-title) #board .square:is(.light,.dark):is(.kf-last-from,.kf-last-to):not(.selected):not(.kf-premove-queued):not(.kf-premove-to):not(.kf-premove-from){background-image:linear-gradient(#eec36b38,#eec36b38),var(--kf-square-texture)}
 </style>
 </head>
 <body class="kf-home-active">
