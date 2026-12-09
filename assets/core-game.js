@@ -597,7 +597,7 @@ function kfCrownReferenceSvg(p){
   var col={r:0,n:1,b:2,q:3,k:4,p:5}[p.type],row=p.color==="w"?1:0;
   if(col===undefined)return "";
   var src="assets/crown-royal-hd.webp";
-  return '<svg class="piece" viewBox="0 0 144 144" preserveAspectRatio="xMidYMid meet" role="img" aria-label="'+(row?"White ":"Black ")+names[p.type]+'" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" style="overflow:hidden;filter:none">'
+  return '<svg class="piece" viewBox="6.545454545 6.545454545 130.90909091 130.90909091" preserveAspectRatio="xMidYMid meet" role="img" aria-label="'+(row?"White ":"Black ")+names[p.type]+'" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" style="overflow:hidden;filter:none">'
     +'<image x="'+(-144*col)+'" y="'+(-144*row)+'" width="864" height="288" preserveAspectRatio="none" href="'+src+'" xlink:href="'+src+'"/></svg>';
 }
 function svg(p,styleOverride,colorOverride){
