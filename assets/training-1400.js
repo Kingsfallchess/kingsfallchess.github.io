@@ -2029,6 +2029,26 @@ style.textContent+=`
 #pageTraining .kf-mid-video-title{text-align:center;color:var(--gold2);min-height:2.5em;margin:8px 0;font-size:16px}
 #pageTraining .kf-mid-video .kf-intro-caption{line-height:1.75}
 `;
+style.textContent+=`
+#pageTraining .kf-defense-exercise{min-width:0;margin-top:22px}
+#pageTraining .kf-defense-section-title{color:var(--gold2);font-size:21px}
+#pageTraining .kf-defense-status{display:flex;align-items:center;justify-content:space-between;font-size:13px;color:var(--muted);gap:8px}
+#pageTraining .kf-defense-topics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:10px 0}
+#pageTraining .kf-defense-topics button{min-height:44px;text-align:center;padding:5px}
+#pageTraining .kf-defense-topics button[aria-current=true]{border-color:var(--gold);color:var(--gold2)}
+#pageTraining .kf-defense-turn{font-weight:700;color:var(--gold2)}
+#pageTraining .kf-defense-board{position:relative}
+#pageTraining .kf-defense-board .kf-tr-arrow-overlay{position:absolute;inset:0;width:100%;height:100%;z-index:5;pointer-events:none}
+#pageTraining .kf-defense-board .kf-defense-hint{box-shadow:inset 0 0 0 3px #d69535}
+#pageTraining .kf-defense-board .kf-defense-victim{animation:kfDefenseVictim 1s ease-in-out 2}
+@keyframes kfDefenseVictim{50%{box-shadow:inset 0 0 0 6px #f23d3d}}
+@media(prefers-reduced-motion:reduce){#pageTraining .kf-defense-board .kf-defense-victim{animation:none}}
+#pageTraining .kf-defense-result{border:1px solid var(--line2);background:var(--panel-bg2);border-radius:10px;padding:12px;min-height:90px;line-height:1.75}
+#pageTraining .kf-defense-success{color:#24b66a}
+#pageTraining .kf-defense-failure{color:#ff7777}
+#pageTraining .kf-defense-notation{direction:ltr;unicode-bidi:isolate;font-weight:700;color:var(--gold2)}
+#pageTraining .kf-defense-choices button{min-width:85px}
+`;
 document.head.appendChild(style);
 const entry=document.getElementById("navTraining")||document.createElement("button");entry.id="navTraining";entry.classList.add("nav-tab");entry.dataset.page="training";entry.type="button";entry.innerHTML='<span class="nt-icon" aria-hidden="true">🎓</span><span class="nt-label">Training</span>';if(!entry.isConnected)themes.after(entry);
 const page=document.getElementById("pageTraining")||document.createElement("section");page.classList.add("page");page.id="pageTraining";if(!page.isConnected)home.before(page);
@@ -2181,19 +2201,275 @@ scene();};}
 
 /* Defensive tactics: separate from opening progress and online games. */
 const defenseTitle=()=>tr("How to stop falling for tactics","چطور حمله‌های الکی نخوریم؟");
-const defenseCases=[
-{title:["Discovered attack: bishop","حمله برخاست: فیل پشت اسب"],fen:"1b4k1/8/8/4n3/8/8/P6Q/6K1 w - - 0 1",good:"h2g2",bad:"a2a3",reply:"e5f3",line:["b8","e5","h2"],why:["The knight on e5 hides the bishop's diagonal. ...Nf3+ checks the king and uncovers an attack on h2. Qg2 leaves that diagonal and can capture on f3 if needed.","اسب e5 قطر فیل b8 را بسته. با Nf3+ هم شاه کیش می‌شود، هم وزیر h2 در تیررس فیل قرار می‌گیرد. Qg2 از قطر خطر خارج می‌شود و در صورت نیاز می‌تواند اسب f3 را بگیرد."]},
-{title:["Discovered attack: rook","حمله برخاست: رخ پشت اسب"],fen:"3r2k1/8/8/8/3n4/8/P2Q4/6K1 w - - 0 1",good:"d2e3",bad:"a2a3",reply:"d4f3",line:["d8","d4","d2"],why:["The knight blocks the d-file. ...Nf3+ opens the rook's attack on d2 while giving check. Qe3 leaves the file and can capture the knight on f3.","اسب d4 مسیر رخ d8 را بسته است. Nf3+ هم کیش می‌دهد، هم ستون رخ را به سوی وزیر باز می‌کند. Qe3 از ستون خارج می‌شود و می‌تواند اسب f3 را بگیرد."]},
-{title:["Knight fork","پیشگیری از چنگال اسب"],fen:"6k1/8/8/8/7n/8/P2Q4/6K1 w - - 0 1",good:"d2e3",bad:"a2a3",reply:"h4f3",line:["h4","f3","d2","g1"],why:["...Nf3+ attacks both king g1 and queen d2. Qe3 avoids the fork and protects f3.","حرکت Nf3+ هم شاه g1 و هم وزیر d2 را تهدید می‌کند. Qe3 از چنگال جلوگیری می‌کند و خانه f3 را پوشش می‌دهد."]},
-{title:["Bishop skewer","پیشگیری از سیخ فیل"],fen:"6k1/4b3/8/p7/8/2K5/3Q3P/8 w - - 0 1",good:"d2e3",bad:"h2h3",reply:"e7b4",line:["e7","b4","c3","d2"],why:["...Bb4+ places the king and queen on one diagonal. The a5-pawn guards b4. Move the queen off the diagonal with Qe3 before the check.","با Bb4+ شاه و وزیر در یک قطر قرار می‌گیرند. پیاده a5 از فیل در b4 محافظت می‌کند. پیش از کیش، با Qe3 وزیر را از قطر خارج کن."]},
-{title:["Loose rook","رخ بدون محافظ"],fen:"6k1/4q3/8/R7/8/8/1P5K/8 w - - 0 1",good:"a5a2",bad:"b2b3",reply:"e7e5",line:["e7","e5","a5","h2"],why:["...Qe5+ checks on the diagonal and attacks the unprotected rook on a5. Ra2 removes the rook from that double attack.","با Qe5+ وزیر هم شاه را کیش می‌دهد و هم رخ بدون محافظ a5 را تهدید می‌کند. Ra2 رخ را از این حمله دوگانه خارج می‌کند."]}
+const defenseDemoCase={"title":["Discovered attack: bishop","حمله برخاست: فیل پشت اسب"],"fen":"1b4k1/8/8/4n3/8/8/P6Q/6K1 w - - 0 1","good":"h2g2","bad":"a2a3","reply":"e5f3","line":["b8","e5","h2"],"why":["The knight on e5 hides the bishop's diagonal. ...Nf3+ checks the king and uncovers an attack on h2. Qg2 leaves that diagonal and can capture on f3 if needed.","اسب e5 قطر فیل b8 را بسته. با Nf3+ هم شاه کیش می‌شود، هم وزیر h2 در تیررس فیل قرار می‌گیرد. Qg2 از قطر خطر خارج می‌شود و در صورت نیاز می‌تواند اسب f3 را بگیرد."]};
+const defenseRawCases=[
+ {
+  "id": "bishop-queen",
+  "title": [
+   "Find the hidden threat",
+   "تهدید پنهان را پیدا کن"
+  ],
+  "fen": "r4rk1/1pq1ppbp/p2pb1p1/4n3/P1PQN2P/4B1P1/1P2PPB1/2R2RK1 w - - 0 17",
+  "good": "d4d1",
+  "bad": [
+   "b2b4",
+   "h4h5"
+  ],
+  "reply": "e5f3",
+  "continuation": [
+   "e2f3",
+   "g7d4"
+  ],
+  "line": [
+   "g7",
+   "f6",
+   "e5",
+   "d4"
+  ],
+  "target": "d4",
+  "why": [
+   "...Nf3+ opens the g7-bishop's diagonal toward the queen on d4. In the example, exf3 Bxd4 trades a knight for a queen. Moving the queen to d1 removes it from the diagonal.",
+   "با Nf3+، اسب هم کیش می‌دهد و هم قطر فیل g7 را به سوی وزیر d4 باز می‌کند. در ادامه نمونه exf3 و Bxd4، سیاه اسب را با وزیر عوض می‌کند. Qd1 وزیر را از قطر خطر خارج می‌کند."
+  ]
+ },
+ {
+  "id": "queen-bishop",
+  "title": [
+   "Look beyond your own plan",
+   "فراتر از نقشه خودت نگاه کن"
+  ],
+  "fen": "r1b2rk1/pp3ppp/2Nqp3/2P4n/1bp5/3BP3/PP2NPPP/R1BQ1RK1 b - - 0 11",
+  "good": "d6c5",
+  "bad": [
+   "a7a6",
+   "f8e8"
+  ],
+  "reply": "d3h7",
+  "continuation": [
+   "g8h7",
+   "d1d6"
+  ],
+  "line": [
+   "d1",
+   "d2",
+   "d3",
+   "d4",
+   "d5",
+   "d6"
+  ],
+  "target": "d6",
+  "why": [
+   "White's bishop d3 hides the queen on d1. Bxh7+ forces a response and opens the d-file. After Kxh7, Qxd6 wins the queen. Qxc5 takes the queen out of the line.",
+   "فیل d3 سفید جلوی وزیر d1 است. Bxh7+ هم کیش می‌دهد و هم ستون d را باز می‌کند. پس از Kxh7، حرکت Qxd6 وزیر را می‌گیرد. Qxc5 وزیر سیاه را از ستون خطر خارج می‌کند."
+  ]
+ },
+ {
+  "id": "queen-behind-bishop",
+  "title": [
+   "A threat in a crowded position",
+   "تهدید در موقعیت شلوغ"
+  ],
+  "fen": "3r2k1/2r1ppbp/p2p2p1/2Q2bq1/1Pp5/4PBP1/P4PKP/2RNR3 w - - 0 25",
+  "good": "c5b6",
+  "bad": [
+   "b4b5"
+  ],
+  "reply": "f5h3",
+  "continuation": [
+   "g2h3",
+   "g5c5"
+  ],
+  "line": [
+   "g5",
+   "f5",
+   "e5",
+   "d5",
+   "c5"
+  ],
+  "target": "c5",
+  "why": [
+   "The black queen g5 is hidden behind the f5-bishop. ...Bh3+ opens the fifth rank; even Kxh3 allows ...Qxc5. Qb6 removes the queen from the dangerous rank.",
+   "وزیر سیاه g5 پشت فیل f5 است. Bh3+ ردیف پنجم را باز می‌کند؛ حتی پس از Kxh3، سیاه با Qxc5 وزیر را می‌گیرد. Qb6 وزیر سفید را از ردیف خطر خارج می‌کند."
+  ]
+ },
+ {
+  "id": "long-diagonal",
+  "title": [
+   "Look across the whole board",
+   "تمام قطر تخته را ببین"
+  ],
+  "fen": "r1q2rk1/4ppbp/p2pbnp1/1p6/1PPQNP1P/4B1P1/P3P1B1/2RR2K1 b - - 0 16",
+  "good": "d6d5",
+  "bad": [
+   "f8e8",
+   "h7h6"
+  ],
+  "reply": "e4f6",
+  "continuation": [
+   "e7f6",
+   "g2a8"
+  ],
+  "line": [
+   "g2",
+   "f3",
+   "e4",
+   "d5",
+   "c6",
+   "b7",
+   "a8"
+  ],
+  "target": "a8",
+  "why": [
+   "Nxf6+ uncovers the bishop g2 on the long diagonal. If Black answers ...exf6, Bxa8 takes the rook. ...d5 places a pawn in the diagonal so that moving the knight does not open a direct attack on a8.",
+   "Nxf6+ قطر بلند فیل g2 سفید را باز می‌کند. اگر سیاه exf6 بازی کند، Bxa8 رخ را می‌گیرد. d5 یک پیاده در قطر قرار می‌دهد تا با کنار رفتن اسب، حمله مستقیم به a8 باز نشود."
+  ]
+ },
+ {
+  "id": "remove-blocker",
+  "title": [
+   "Stop the tactic at its source",
+   "تاکتیک را از ریشه متوقف کن"
+  ],
+  "fen": "r1b2rk1/1p1q1p2/p3pRp1/n1P4p/P1p1P3/4P3/1P1b2PP/R1BQ1BK1 w - - 0 18",
+  "good": "c1d2",
+  "bad": [
+   "a1a2",
+   "a1a3"
+  ],
+  "reply": "d2e3",
+  "continuation": [
+   "c1e3",
+   "d7d1"
+  ],
+  "line": [
+   "d7",
+   "d6",
+   "d5",
+   "d4",
+   "d3",
+   "d2",
+   "d1"
+  ],
+  "target": "d1",
+  "why": [
+   "...Bxe3+ opens the black queen's d-file attack on d1. After Bxe3, ...Qxd1 follows. Bxd2 removes the blocking bishop before it can move with check; calculate the possible exchanges on d2.",
+   "Bxe3+ ستون حمله وزیر سیاه d7 به وزیر d1 را باز می‌کند. پس از Bxe3، سیاه Qxd1 می‌زند. Bxd2 فیل جلویی را قبل از حرکت کیش‌دار از بین می‌برد؛ تعویض‌های احتمالی d2 را هم حساب کن."
+  ]
+ },
+ {
+  "id": "discovered-check-black",
+  "title": [
+   "Think about king safety",
+   "به امنیت شاه فکر کن"
+  ],
+  "fen": "3qr3/2p1bkpn/prnp3p/4pN2/P3P3/1pP2Q2/1P1PRPPP/RNB3K1 b - - 0 18",
+  "good": "e7f6",
+  "bad": [
+   "h6h5",
+   "b6b8"
+  ],
+  "reply": "f5d6",
+  "continuation": [
+   "f7g8",
+   "d6e8"
+  ],
+  "line": [
+   "f3",
+   "f4",
+   "f5",
+   "f6",
+   "f7"
+  ],
+  "target": "e8",
+  "why": [
+   "Nd6+ uncovers a queen check along the f-file, and the knight attacks e8. After ...Kg8, Nxe8 takes the rook. ...Bf6 blocks the queen's checking line before the knight can uncover it.",
+   "Nd6+ با کنار رفتن اسب، کیش وزیر در ستون f را آشکار می‌کند و اسب به e8 حمله دارد. پس از Kg8، حرکت Nxe8 رخ را می‌گیرد. Bf6 پیشاپیش مسیر کیش وزیر را می‌بندد."
+  ]
+ },
+ {
+  "id": "discovered-check-white",
+  "title": [
+   "One move, two threats",
+   "یک حرکت، دو تهدید"
+  ],
+  "fen": "r1b1nrk1/pp3p1p/2pp1q2/4p1p1/2N1P3/1BPPBnP1/P1P2K1P/R2Q1R2 w - - 0 15",
+  "good": "d1f3",
+  "bad": [
+   "d3d4",
+   "a2a3"
+  ],
+  "reply": "f3h2",
+  "continuation": [
+   "d1f3",
+   "h2f1"
+  ],
+  "line": [
+   "f6",
+   "f5",
+   "f4",
+   "f3",
+   "f2"
+  ],
+  "target": "f1",
+  "why": [
+   "...Nxh2+ uncovers a queen check down the f-file and the knight attacks the rook on f1. After Qf3, ...Nxf1 takes the rook. Qxf3 before the tactic removes the knight entirely.",
+   "Nxh2+ کیش کشفی وزیر در ستون f را ایجاد می‌کند و اسب به رخ f1 حمله دارد. بعد از Qf3، سیاه Nxf1 می‌زند. Qxf3 پیش از وقوع تاکتیک اسب را از بین می‌برد."
+  ]
+ },
+ {
+  "id": "double-threat",
+  "title": [
+   "Calculate more than one threat",
+   "بیش از یک تهدید را حساب کن"
+  ],
+  "fen": "rn1q2k1/ppp1brpp/1Bb2p2/3Np3/7N/1Q1P2P1/PP2PPBP/R4RK1 b - - 0 15",
+  "good": "c6d5",
+  "bad": [
+   "d8c8"
+  ],
+  "reply": "d5e7",
+  "continuation": [
+   "g8h8",
+   "b3f7"
+  ],
+  "line": [
+   "b3",
+   "c4",
+   "d5",
+   "e6",
+   "f7"
+  ],
+  "target": "f7",
+  "why": [
+   "Nxe7+ reveals the white queen's attack on f7 while the knight also attacks c8. If ...Kh8, Qxf7 wins the rook (the knight can also threaten c8). ...Bxd5 removes the knight before it can play Nxe7+.",
+   "Nxe7+ خط وزیر سفید b3 به رخ f7 را باز می‌کند؛ اسب هم وزیر c8 را تهدید می‌کند. در نمونه Kh8 و Qxf7، رخ از دست می‌رود. Bxd5 اسب را قبل از Nxe7+ حذف می‌کند."
+  ]
+ }
 ];
-let defenseIndex=0,defenseState="start",defenseSelected=null,defenseScore=new Set(),defenseVoice=null,defenseDemoPanel=null;
+let defenseIndex=0,defenseState="start",defenseSelected=null,defenseScore=new Set(),defenseVoice=null,defenseDemoPanel=null,defenseRoot=null,defenseChosen=null,defenseTimer=null,defenseHinted=false,defensePly=0;
 function defenseMove(g,m){return g.move({from:m.slice(0,2),to:m.slice(2,4)});}
 function defensePosition(c){return new window.Chess(c.fen);}
 function defenseSAN(c,m){return defenseMove(defensePosition(c),m).san;}
-function defenseStopVoice(){if(defenseVoice){defenseVoice.pause();defenseVoice.ontimeupdate=null;defenseVoice.onended=null;defenseVoice.onerror=null;}defenseVoice=null;defenseDemoPanel=null;}
-function defenseReset(i){defenseIndex=i;defenseState="start";defenseSelected=null;renderLibrary();}
+const defenseCases=defenseRawCases.filter(c=>{try{
+ const original=defensePosition(c),side=original.turn(),enemy=side==="w"?"b":"w",slider=c.line[0],victim=c.line[c.line.length-1],block=c.reply.slice(0,2);
+ const p=original.get(slider),t=original.get(victim);
+ if(!p||p.color!==enemy||!["b","r","q"].includes(p.type)||!t||t.color!==side||!c.line.includes(block)||original.board().flat().filter(Boolean).length<25||original.isCheck())throw Error("position");
+ if(!defenseMove(defensePosition(c),c.good))throw Error("defense");
+ for(const bad of c.bad){
+  const g=defensePosition(c);if(!defenseMove(g,bad)||!defenseMove(g,c.reply)||!g.isCheck())throw Error("forcing reply");
+  if(c.line.slice(1,-1).some(sq=>g.get(sq)))throw Error("discovered line blocked");
+  if(!defenseMove(g,c.continuation[0]))throw Error("defense reply");
+  const capture=defenseMove(g,c.continuation[1]);if(!capture||!capture.captured||capture.to!==c.target)throw Error("sample capture");
+ }
+ return true;
+}catch(e){console.warn("Invalid defensive tactics case",c.id,e);return false;}});
+try{const saved=JSON.parse(localStorage.getItem("kf_defense_midgame_progress_v2")||"[]");if(Array.isArray(saved))defenseScore=new Set(saved.filter(id=>defenseCases.some(c=>c.id===id)));}catch(e){}
+function defenseSave(){try{localStorage.setItem("kf_defense_midgame_progress_v2",JSON.stringify([...defenseScore]));}catch(e){}}
+function defenseCancelTimer(){if(defenseTimer!==null){clearTimeout(defenseTimer);defenseTimer=null;}if(defenseState==="pending"){defenseState="start";defenseChosen=null;defensePly=0;}}
+function defenseRefresh(){if(defenseRoot&&defenseRoot.isConnected)renderDefenseExercise(defenseRoot);else renderLibrary();}
+
+function defenseStopVoice(){defenseCancelTimer();defenseRoot=null;if(defenseVoice){defenseVoice.pause();defenseVoice.ontimeupdate=null;defenseVoice.onended=null;defenseVoice.onerror=null;}defenseVoice=null;defenseDemoPanel=null;}
+function defenseReset(i){defenseCancelTimer();defenseIndex=i;defenseState="start";defenseSelected=null;defenseChosen=null;defenseHinted=false;defensePly=0;defenseRefresh();}
 
 const defenseRecording="https://resource2.heygen.ai/text_to_speech/eb1a9d45919b405eb3d205b0589bec72/994fc6ecb50440138194c4c5e804b28f/id=3772a65a61dc4bdcbe37e617b63fc5fc.wav";
 const defenseBeats=[
@@ -2222,7 +2498,7 @@ function buildDefenseDemo(){
  let lastKey="";
  function drawAt(t){
   let i=0;while(i+1<defenseBeats.length&&t>=defenseBeats[i+1][0])i++;
-  const c=defenseCases[0],phase=defenseBeats[i][1],g=defensePosition(c);let last=null,tick=null,marks=[];
+  const c=defenseDemoCase,phase=defenseBeats[i][1],g=defensePosition(c);let last=null,tick=null,marks=[];
   if(phase===1&&t>=23.9){last=defenseMove(g,c.bad);}
   if(phase===2||phase===3){defenseMove(g,c.bad);last=defenseMove(g,c.reply);}
   if(phase===4&&t>=35.35||phase===5){last=defenseMove(g,c.good);tick="g2";}
@@ -2241,38 +2517,88 @@ function buildDefenseDemo(){
  defenseVoice=audio;defenseDemoPanel=demo;drawAt(0);return demo;
 }
 
-function renderDefense(lib){
- const c=defenseCases[defenseIndex],panel=document.createElement("article");panel.className="kf-tr-panel kf-defense";
- const add=(tag,txt,cls)=>{const n=document.createElement(tag);n.textContent=txt;if(cls)n.className=cls;panel.append(n);return n;};
- add("h2",tr("Look behind every piece","پشت هر مهره را ببین"));
- add("p",tr("Before moving, check the opponent's possible checks, captures and threats. A bishop, rook or queen hidden behind another piece may attack when the blocker moves. Keep valuable pieces out of dangerous lines, unless you have calculated a safe answer.","قبل از حرکت، کیش‌ها، گرفتن مهره‌ها و تهدیدهای احتمالی حریف را بررسی کن. اگر فیل، رخ یا وزیر حریف پشت مهره‌ای پنهان باشد، با کنار رفتن آن مهره ممکن است حمله آشکار شود. مهره‌های ارزشمندت را بی‌دلیل در خط خطر نگه ندار؛ مگر اینکه پاسخ امنی حساب کرده باشی."));
- panel.append(buildDefenseDemo());
- const action=(parent,txt,fn)=>{const b=document.createElement("button");b.type="button";b.className="kf-tr-action";b.textContent=txt;b.onclick=fn;parent.append(b);return b;};
- add("h2",(defenseIndex+1)+" / "+defenseCases.length+" · "+pickText(c.title));
- const progress=document.createElement("progress");progress.max=defenseCases.length;progress.value=defenseScore.size;progress.setAttribute("aria-label",tr("Correct exercises","تمرین‌های درست"));panel.append(progress);
- add("p",tr("White to move. Choose the safer of the two moves on the board or below.","نوبت سفید است. از بین دو حرکت پیشنهادی، حرکت امن‌تر را روی تخته یا با دکمه‌ها انتخاب کن."));
- const g=defensePosition(c);let last=null;
- if(defenseState==="bad"||defenseState==="demo"){defenseMove(g,c.bad);last=defenseMove(g,c.reply);}
- else if(defenseState==="good")last=defenseMove(g,c.good);
- const board=document.createElement("div");board.id="kfDefensePracticeBoard";board.className="kf-defense-board";board.setAttribute("aria-label",tr("Defensive tactics board","تخته تمرین دفاعی"));panel.append(board);
- function attempt(m){if(defenseState!=="start")return;defenseSelected=null;if(m===c.good){defenseScore.add(defenseIndex);defenseState="good";}else if(m===c.bad){defenseState="bad";}else return;renderLibrary();}
- for(let row=0;row<8;row++)for(let col=0;col<8;col++){
-  const sq="abcdefgh"[col]+"87654321"[row],p=g.get(sq),b=document.createElement("button");b.type="button";b.className="kf-intro-square "+((row+col)%2?"dark":"light");b.classList.toggle("kf-defense-selected",defenseSelected===sq);b.classList.toggle("kf-defense-danger",(defenseState==="bad"||defenseState==="demo")&&c.line.includes(sq));b.classList.toggle("kf-defense-last",!!last&&(sq===last.from||sq===last.to));b.classList.toggle("kf-defense-option",defenseState==="start"&&!!defenseSelected&&[c.good,c.bad].some(m=>m.slice(0,2)===defenseSelected&&m.slice(2)===sq));
-  b.setAttribute("aria-label",sq+(p?" "+p.color+p.type:""));setTrainingPiece(b,p);if(col===0){const n=document.createElement("small");n.className="rank";n.textContent="87654321"[row];b.append(n);}if(row===7){const n=document.createElement("small");n.className="file";n.textContent="abcdefgh"[col];b.append(n);}
-  b.onclick=()=>{if(defenseState!=="start")return;if(p&&p.color==="w"){defenseSelected=defenseSelected===sq?null:sq;renderLibrary();}else if(defenseSelected)attempt(defenseSelected+sq);};board.append(b);
- }
- const message=add("p",defenseState==="good"?tr("✓ Correct! ","✓ آفرین! ")+pickText(c.why):defenseState==="bad"||defenseState==="demo"?tr("Watch the opponent's reply: ","پاسخ حریف را ببین: ")+last.san+" — "+pickText(c.why):tr("Think about what happens if you ignore the hidden threat.","فکر کن اگر تهدید پنهان را نادیده بگیری چه اتفاقی می‌افتد."),"kf-defense-feedback");message.setAttribute("role","status");
- const choices=document.createElement("div");choices.className="kf-tr-actions";panel.append(choices);
- if(defenseState==="start"){const moves=defenseIndex%2?[c.good,c.bad]:[c.bad,c.good];moves.forEach(m=>action(choices,defenseSAN(c,m),()=>attempt(m)));action(choices,tr("Show opponent's tactic","نمایش تاکتیک حریف"),()=>{defenseState="demo";defenseSelected=null;renderLibrary();});}
- else{action(choices,tr("Try again","تمرین دوباره"),()=>defenseReset(defenseIndex));if(defenseState==="good")action(choices,tr("See the mistake","دیدن حرکت اشتباه"),()=>{defenseState="demo";renderLibrary();});}
- const nav=document.createElement("div");nav.className="kf-tr-actions";panel.append(nav);
- const prev=action(nav,tr("Previous","قبلی"),()=>defenseReset(defenseIndex-1));prev.disabled=defenseIndex===0;
- if(defenseIndex+1<defenseCases.length)action(nav,tr("Next exercise","تمرین بعدی"),()=>defenseReset(defenseIndex+1));
- else action(nav,tr("Review from start","مرور از ابتدا"),()=>{defenseScore.clear();defenseReset(0);});
- add("p",tr("Before every move: checks · captures · threats · hidden lines.","قبل از هر حرکت: کیش‌ها، گرفتن‌ها، تهدیدها و خط‌های پنهان."),"kf-tr-muted");
- lib.append(panel);fitTrainingBoard(board);
-}
 
+function renderDefense(lib){
+ const panel=document.createElement("article");panel.className="kf-tr-panel kf-defense";
+ const add=(tag,txt)=>{const n=document.createElement(tag);n.textContent=txt;panel.append(n);return n;};
+ add("h2",tr("Look behind every piece","پشت هر مهره را ببین"));
+ add("p",tr("Before moving, check the opponent's possible checks, captures and threats. A bishop, rook or queen hidden behind another piece may attack when the blocker moves.","قبل از حرکت، کیش‌ها، گرفتن مهره‌ها و تهدیدهای حریف را بررسی کن. اگر فیل، رخ یا وزیر حریف پشت مهره‌ای پنهان باشد، با کنار رفتن آن مهره ممکن است حمله آشکار شود."));
+ panel.append(buildDefenseDemo());
+ defenseRoot=document.createElement("section");defenseRoot.className="kf-defense-exercise";panel.append(defenseRoot);lib.append(panel);renderDefenseExercise(defenseRoot);
+}
+function renderDefenseExercise(root){
+ clearTrainingNode(root);
+ const add=(tag,txt,cls,parent=root)=>{const n=document.createElement(tag);if(txt!==null)n.textContent=txt;if(cls)n.className=cls;parent.append(n);return n;};
+ const action=(parent,txt,fn)=>{const b=add("button",txt,"kf-tr-action",parent);b.type="button";b.onclick=fn;return b;};
+ add("h2",tr("Middlegame challenge","چالش وسط بازی"),"kf-defense-section-title");
+ if(!defenseCases.length){add("p",tr("Exercises unavailable.","تمرین‌ها در دسترس نیستند."));return;}
+ const c=defenseCases[defenseIndex]||defenseCases[0],g=defensePosition(c),side=g.turn(),black=side==="b",options=[c.good,...c.bad],files=black?"hgfedcba":"abcdefgh",ranks=black?"12345678":"87654321";
+ const status=add("div",null,"kf-defense-status");add("span",tr("Exercise ","تمرین ")+(defenseIndex+1)+" / "+defenseCases.length,null,status);add("strong",defenseScore.size+" / "+defenseCases.length+" "+tr("solved unaided","حل بدون راهنما"),null,status);
+ const progress=add("progress",null);progress.max=defenseCases.length;progress.value=defenseScore.size;progress.setAttribute("aria-label",tr("Solved without help","حل بدون راهنما"));
+ const topics=add("div",null,"kf-defense-topics");defenseCases.forEach((v,i)=>{const b=action(topics,(i+1)+(defenseScore.has(v.id)?" ✓":""),()=>defenseReset(i));b.setAttribute("aria-current",String(defenseIndex===i));b.disabled=defenseState==="pending";});
+ add("h3",pickText(c.title));
+ add("p",black?tr("Black to move · prevent the opponent's tactic","نوبت سیاه · جلوی تاکتیک حریف را بگیر"):tr("White to move · prevent the opponent's tactic","نوبت سفید · جلوی تاکتیک حریف را بگیر"),"kf-defense-turn");
+ add("p",tr("Choose the safer move from the candidates. A natural-looking move may allow an immediate discovered attack.","از میان حرکت‌های پیشنهادی، حرکت امن‌تر را پیدا کن. ممکن است یک حرکت ظاهراً طبیعی، فوراً به حریف فرصت حمله برخاست بدهد."));
+ let last=null;
+ if(defenseState==="good")last=defenseMove(g,c.good);
+ if(["pending","bad","demo"].includes(defenseState)&&defenseChosen){
+  last=defenseMove(g,defenseChosen);
+  if(defenseState!=="pending"){last=defenseMove(g,c.reply);for(const san of c.continuation.slice(0,defensePly))last=defenseMove(g,san);}
+ }
+ const board=add("div",null,"kf-defense-board");board.id="kfDefensePracticeBoard";board.setAttribute("aria-label",tr("Middlegame defensive tactics board","تخته تمرین تاکتیک دفاعی وسط بازی"));
+ function attempt(m,demo=false){
+  if(defenseState!=="start"||!options.includes(m))return;
+  if(defenseVoice&&!defenseVoice.paused)defenseVoice.pause();
+  defenseSelected=null;defenseChosen=m;defensePly=0;
+  if(m===c.good){defenseState="good";if(!defenseHinted){defenseScore.add(c.id);defenseSave();}defenseRefresh();return;}
+  defenseHinted=true;defenseState="pending";defenseRefresh();
+  defenseTimer=setTimeout(()=>{defenseTimer=null;if(view!=="defense"||!page.classList.contains("active")){defenseState="start";return;}defenseState=demo?"demo":"bad";defenseRefresh();},650);
+ }
+ const danger=defenseState==="bad"||defenseState==="demo";
+ const marks=danger?[...c.line,c.target,c.reply.slice(2)]:defenseHinted&&defenseState==="start"?c.line:[];
+ for(let row=0;row<8;row++)for(let col=0;col<8;col++){
+  const sq=files[col]+ranks[row],p=g.get(sq),b=document.createElement("button");b.type="button";b.dataset.square=sq;b.className="kf-intro-square "+((row+col)%2?"dark":"light");
+  b.classList.toggle("kf-defense-selected",defenseSelected===sq);
+  b.classList.toggle("kf-defense-danger",danger&&marks.includes(sq));
+  b.classList.toggle("kf-defense-hint",!danger&&marks.includes(sq));
+  b.classList.toggle("kf-defense-victim",danger&&defensePly===0&&sq===c.target);
+  b.classList.toggle("kf-defense-last",!!last&&(sq===last.from||sq===last.to));
+  b.classList.toggle("kf-defense-option",defenseState==="start"&&!!defenseSelected&&options.some(m=>m.slice(0,2)===defenseSelected&&m.slice(2)===sq));
+  b.setAttribute("aria-label",sq+(p?" "+p.color+p.type:""));setTrainingPiece(b,p);
+  if(col===0)add("small",ranks[row],"rank",b);if(row===7)add("small",files[col],"file",b);
+  b.onclick=()=>{if(defenseState!=="start")return;if(p&&p.color===side){defenseSelected=defenseSelected===sq?null:sq;defenseRefresh();}else if(defenseSelected){const m=defenseSelected+sq;if(options.includes(m))attempt(m);else{defenseSelected=null;defenseRefresh();}}};board.append(b);
+ }
+ if(danger||defenseHinted&&defenseState==="start"){
+  const ns="http://www.w3.org/2000/svg",overlay=document.createElementNS(ns,"svg");overlay.setAttribute("viewBox","0 0 800 800");overlay.setAttribute("aria-hidden","true");overlay.classList.add("kf-tr-arrow-overlay");
+  const coord=sq=>[files.indexOf(sq[0])*100+50,ranks.indexOf(sq[1])*100+50];
+  const [x1,y1]=coord(c.line[0]),[x2,y2]=coord(c.line[c.line.length-1]);const l=document.createElementNS(ns,"line");for(const [k,v] of Object.entries({x1,y1,x2,y2,stroke:danger?"#ec4646":"#edb744","stroke-width":12,"stroke-linecap":"round","stroke-dasharray":danger?"":"18 12",opacity:.78}))l.setAttribute(k,String(v));overlay.append(l);
+  if(danger&&c.target!==c.line[c.line.length-1]){const [sx,sy]=coord(c.reply.slice(2)),[tx,ty]=coord(c.target);const link=document.createElementNS(ns,"line");for(const [k,v] of Object.entries({x1:sx,y1:sy,x2:tx,y2:ty,stroke:"#ec4646","stroke-width":8,"stroke-dasharray":"13 10",opacity:.9}))link.setAttribute(k,String(v));overlay.append(link);}
+  board.append(overlay);
+ }
+ const feedback=add("div",null,"kf-defense-feedback kf-defense-result");feedback.setAttribute("role","status");
+ if(defenseState==="start"){add("p",defenseHinted?tr("Look along the highlighted line and consider the opponent's checks.","مسیر مشخص‌شده را نگاه کن و کیش‌های احتمالی حریف را حساب کن."):tr("What could the opponent play if you ignore their threat?","اگر تهدید حریف را نادیده بگیری، چه حرکتی می‌تواند انجام دهد؟"),null,feedback);}
+ else if(defenseState==="pending"){add("p",tr("Opponent is responding…","حریف در حال پاسخ دادن است…"),null,feedback);}
+ else if(defenseState==="good"){add("strong",tr("✓ Threat prevented","✓ آفرین! جلوی تاکتیک را گرفتی"),"kf-defense-success",feedback);add("p",pickText(c.why),null,feedback);}
+ else{const tmp=defensePosition(c);const first=defenseMove(tmp,defenseChosen),reply=defenseMove(tmp,c.reply);const seq=[first.san,reply.san];for(const m of c.continuation.slice(0,defensePly))seq.push(defenseMove(tmp,m).san);
+  add("strong",tr("Discovered attack!","حمله برخاست!"),"kf-defense-failure",feedback);
+  add("p",seq.join(" → "),"kf-defense-notation",feedback);add("p",pickText(c.why),null,feedback);}
+ const choices=add("div",null,"kf-tr-actions kf-defense-choices");
+ if(defenseState==="start"){
+  // Rotate candidate order so the correct move does not have a fixed slot.
+  const ordered=options.slice();const rotation=(defenseIndex+1)%ordered.length;ordered.push(...ordered.splice(0,rotation));
+  ordered.forEach(m=>action(choices,defenseSAN(c,m),()=>attempt(m)));
+  action(choices,tr("Hint","راهنمای تهدید"),()=>{defenseHinted=true;defenseRefresh();});
+  action(choices,tr("Show opponent's tactic","نمایش تاکتیک حریف"),()=>attempt(c.bad[0],true));
+ }else if(defenseState!=="pending"){
+  if(danger&&defensePly<c.continuation.length)action(choices,tr("Next move of the example","حرکت بعدی نمونه"),()=>{defensePly++;defenseRefresh();});
+  action(choices,tr("Try again","تمرین دوباره"),()=>{const used=defenseHinted;defenseReset(defenseIndex);defenseHinted=used;defenseRefresh();});
+  if(defenseState==="good")action(choices,tr("See the mistake","دیدن حرکت اشتباه"),()=>{defenseState="start";attempt(c.bad[0],true);});
+ }
+ const nav=add("div",null,"kf-tr-actions");const prev=action(nav,tr("Previous","قبلی"),()=>defenseReset(defenseIndex-1));prev.disabled=defenseIndex===0||defenseState==="pending";
+ const next=action(nav,defenseIndex+1<defenseCases.length?tr("Next exercise","تمرین بعدی"):tr("Review from start","مرور از ابتدا"),()=>defenseReset(defenseIndex+1<defenseCases.length?defenseIndex+1:0));next.disabled=defenseState==="pending";
+ add("p",tr("These are legal illustrative middlegame positions. The choices train one motif; other legal moves are not necessarily bad.","این موقعیت‌ها نمونه‌های قانونی وسط بازی هستند. گزینه‌ها برای تمرین یک الگوی تاکتیکی انتخاب شده‌اند؛ سایر حرکت‌های قانونی لزوماً اشتباه نیستند."),"kf-tr-muted");
+ fitTrainingBoard(board);
+}
 
 /* Practical middlegame: independent, validated positions from the opening course. */
 const midTitle=()=>tr("What to do after the opening","بعد از شروع بازی چه کار کنیم؟");
@@ -2395,7 +2721,7 @@ function renderMid(lib){
 }
 
 function renderLibrary(){const lib=el("Library");clearTrainingNode(lib);lib.className="kf-tr-library";if(view==="hub"){lib.append(libraryButton("kf-tr-course","♞",courseName(),valid.length+tr(" chapters · White & Black · Interactive"," فصل · سفید و سیاه · تعاملی"),tr("›","‹"),()=>navigate("course")));const progress=document.createElement("div");progress.className="kf-tr-course-progress";const p=document.createElement("progress");p.max=Math.max(1,valid.length);p.value=valid.filter(l=>done.has(l.id)).length;const label=document.createElement("p");label.className="kf-tr-muted";label.textContent=progressLabel(valid)+tr(" without hints on this device"," بدون راهنما در این دستگاه");progress.append(p,label);lib.append(progress);}
-else if(view==="course"){lib.className+=" kf-tr-folderlist";repertoires.forEach(r=>{const chapters=repertoireLessons(r.id);const names=repertoireGroups(r.id).map(g=>pickText(g.title)).join(" · ");const card=libraryButton("kf-tr-folder kf-tr-repertoire",r.icon,pickText(r.title),names+" · "+chapters.length+tr(" chapters · "," فصل · ")+progressLabel(chapters),tr("›","‹"),()=>openRepertoire(r.id));card.dataset.repertoire=r.id;lib.append(card);});lib.append(libraryButton("kf-tr-folder kf-tr-repertoire","🛡",defenseTitle(),tr("Video lesson · 5 interactive exercises","آموزش ویدیویی · ۵ تمرین تعاملی"),tr("›","‹"),()=>navigate("defense")));lib.append(libraryButton("kf-tr-folder kf-tr-repertoire","♜",midTitle(),tr("Video lesson · "+midValid.length+" interactive topics","آموزش ویدیویی وسط بازی · "+midValid.length+" موضوع تعاملی"),tr("›","‹"),()=>navigate("middlegame")));}
+else if(view==="course"){lib.className+=" kf-tr-folderlist";repertoires.forEach(r=>{const chapters=repertoireLessons(r.id);const names=repertoireGroups(r.id).map(g=>pickText(g.title)).join(" · ");const card=libraryButton("kf-tr-folder kf-tr-repertoire",r.icon,pickText(r.title),names+" · "+chapters.length+tr(" chapters · "," فصل · ")+progressLabel(chapters),tr("›","‹"),()=>openRepertoire(r.id));card.dataset.repertoire=r.id;lib.append(card);});lib.append(libraryButton("kf-tr-folder kf-tr-repertoire","🛡",defenseTitle(),tr("Video lesson · "+defenseCases.length+" middlegame challenges","آموزش ویدیویی · "+defenseCases.length+" تمرین وسط بازی"),tr("›","‹"),()=>navigate("defense")));lib.append(libraryButton("kf-tr-folder kf-tr-repertoire","♜",midTitle(),tr("Video lesson · "+midValid.length+" interactive topics","آموزش ویدیویی وسط بازی · "+midValid.length+" موضوع تعاملی"),tr("›","‹"),()=>navigate("middlegame")));}
 else if(view==="middlegame"){renderMid(lib);}
 else if(view==="defense"){renderDefense(lib);}
 else if(view==="intro"){const panel=document.createElement("article");panel.className="kf-tr-panel kf-tr-intro-panel";buildIntroDemo(panel);(repertoire==="b"?blackIntro:whiteIntro).slice(1).forEach(pair=>{const p=document.createElement("p");p.textContent=pickText(pair);panel.append(p);});if(repertoire==="b"){repertoireGroups("b").forEach(g=>{const card=libraryButton("kf-tr-folder kf-tr-black-intro-link",g.icon,pickText(g.title),pickText(g.side),tr("›","‹"),()=>navigate("group",g));panel.append(card);});}else{const go=document.createElement("button");go.type="button";go.className="kf-tr-action kf-tr-intro-next";go.textContent=tr("Start learning the English Opening","شروع آموزش گشایش انگلیسی");go.onclick=()=>navigate("group",groups.find(g=>g.id==="english"));panel.append(go);}lib.append(panel);}
