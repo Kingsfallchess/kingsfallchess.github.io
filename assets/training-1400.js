@@ -2049,6 +2049,7 @@ style.textContent+=`
 #pageTraining .kf-defense-notation{direction:ltr;unicode-bidi:isolate;font-weight:700;color:var(--gold2)}
 #pageTraining .kf-defense-choices button{min-width:85px}
 `;
+style.textContent+="\n/* Explicit board geometry for desktop and iOS WebKit; do not depend on nested :is(). */\n#pageTraining{min-width:0;max-width:100%;-webkit-text-size-adjust:100%;text-size-adjust:100%}\n#pageTraining .kf-tr-library,#pageTraining .kf-tr-layout,#pageTraining .kf-tr-panel{box-sizing:border-box;min-width:0;max-width:100%}\n#pageTraining .kf-tr-layout{max-width:1100px}\n#pageTraining .kf-tr-library{max-width:840px}\n#pageTraining .kf-intro-demo,#pageTraining .kf-defense{max-width:560px;width:100%}\n#pageTraining .kf-mid{max-width:620px;width:100%}\n#pageTraining #kfTrainingBoard,#pageTraining #kfIntroBoard,#pageTraining #kfDefensePracticeBoard,#pageTraining #kfMidVideoBoard{display:grid;position:relative;box-sizing:border-box;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));gap:0;width:100%;max-width:560px;min-width:0;min-height:0;aspect-ratio:1 / 1;overflow:hidden;border:2px solid var(--board-border);border-radius:8px;direction:ltr;margin:10px auto;flex:none}\n#pageTraining #kfTrainingBoard>button,#pageTraining #kfIntroBoard>.kf-intro-square,#pageTraining #kfDefensePracticeBoard>.kf-intro-square,#pageTraining #kfMidVideoBoard>.kf-intro-square{box-sizing:border-box;position:relative;display:grid;place-items:center;min-width:0;min-height:0;width:100%;height:100%;max-width:100%;max-height:100%;aspect-ratio:auto;padding:0;border:0;border-radius:0;overflow:hidden;-webkit-appearance:none;appearance:none}\n#pageTraining #kfTrainingBoard svg.piece,#pageTraining #kfIntroBoard svg.piece,#pageTraining #kfDefensePracticeBoard svg.piece,#pageTraining #kfMidVideoBoard svg.piece{position:absolute;left:6%;top:6%;width:88%;height:88%;max-width:88%;max-height:88%;display:block;pointer-events:none}\n#pageTraining .kf-tr-actions>button,#pageTraining .kf-intro-controls>button{box-sizing:border-box;min-width:0;max-width:100%;white-space:normal;overflow-wrap:break-word;min-height:44px;touch-action:manipulation}\n#pageTraining .kf-tr-actions>button.kf-tr-action{flex:1 1 85px}\n#pageTraining .kf-intro-controls>button{flex:1 1 120px}\n#pageTraining audio{box-sizing:border-box;display:block;width:100%;min-width:0;max-width:100%;min-height:44px}\n#pageTraining .kf-intro-caption,#pageTraining .kf-defense-feedback{overflow-wrap:break-word;word-wrap:break-word;min-width:0}\n#pageTraining .kf-defense-choices button{min-width:0}\n@media(max-width:760px){\n #pageTraining .kf-tr-layout{grid-template-columns:minmax(0,1fr)}\n #pageTraining .kf-tr-step-nav{grid-template-columns:repeat(2,minmax(0,1fr))}\n #pageTraining .kf-mid-framework{grid-template-columns:repeat(auto-fit,minmax(48px,1fr))}\n #pageTraining .kf-tr-head>.kf-tr-actions{max-width:100%}\n}\n";
 document.head.appendChild(style);
 const entry=document.getElementById("navTraining")||document.createElement("button");entry.id="navTraining";entry.classList.add("nav-tab");entry.dataset.page="training";entry.type="button";entry.innerHTML='<span class="nt-icon" aria-hidden="true">🎓</span><span class="nt-label">Training</span>';if(!entry.isConnected)themes.after(entry);
 const page=document.getElementById("pageTraining")||document.createElement("section");page.classList.add("page");page.id="pageTraining";if(!page.isConnected)home.before(page);
@@ -2056,7 +2057,21 @@ page.innerHTML='<header class="kf-tr-head"><span class="kf-tr-muted" id="kfTrain
 const el=id=>document.getElementById("kfTraining"+id);
 function clearTrainingNode(node){while(node.firstChild)node.removeChild(node.firstChild);}
 const trainingHasAspect=typeof CSS!=="undefined"&&CSS.supports&&CSS.supports("aspect-ratio","1 / 1");
-function fitTrainingBoard(board){if(trainingHasAspect||!board)return;const width=board.getBoundingClientRect().width;if(width>0)board.style.height=width+"px";}
+const trainingObservedBoards=new Map();
+const trainingResizeObserver=typeof ResizeObserver==="function"?new ResizeObserver(entries=>{
+ for(const entry of entries)if(entry.target.isConnected)fitTrainingBoard(entry.target);
+}):null;
+function fitTrainingBoard(board){
+ if(!board||!board.isConnected)return;
+ if(trainingResizeObserver&&board.id&&trainingObservedBoards.get(board.id)!==board){
+  const previous=trainingObservedBoards.get(board.id);if(previous)trainingResizeObserver.unobserve(previous);
+  trainingObservedBoards.set(board.id,board);trainingResizeObserver.observe(board);
+ }
+ const rect=board.getBoundingClientRect();
+ if(rect.width>0&&(!trainingHasAspect||board.style.height||Math.abs(rect.width-rect.height)>1)){
+  const height=rect.width+"px";if(board.style.height!==height)board.style.height=height;
+ }
+}
 window.addEventListener("resize",()=>{if(!page.classList.contains("active"))return;fitTrainingBoard(el("Board"));fitTrainingBoard(document.getElementById("kfIntroBoard"));fitTrainingBoard(document.getElementById("kfDefensePracticeBoard"));fitTrainingBoard(document.getElementById("kfMidVideoBoard"));});
 function setTrainingPiece(cell,p){if(!p)return;if(typeof svg==="function"){cell.innerHTML=svg(p);const image=cell.querySelector("svg");if(image){image.setAttribute("width","88%");image.setAttribute("height","88%");image.setAttribute("preserveAspectRatio","xMidYMid meet");}}else cell.textContent=({wk:"♔",wq:"♕",wr:"♖",wb:"♗",wn:"♘",wp:"♙",bk:"♚",bq:"♛",br:"♜",bb:"♝",bn:"♞",bp:"♟"})[p.color+p.type];}
 const store="kf_opening_training_1400_v1";
