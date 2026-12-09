@@ -598,7 +598,8 @@ function kfCrownReferenceSvg(p){
   if(col===undefined)return "";
   var src="assets/crown-royal-hd.webp";
   return '<svg class="piece" viewBox="6.545454545 6.545454545 130.90909091 130.90909091" preserveAspectRatio="xMidYMid meet" role="img" aria-label="'+(row?"White ":"Black ")+names[p.type]+'" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" style="overflow:hidden;filter:none">'
-    +'<image x="'+(-144*col)+'" y="'+(-144*row)+'" width="864" height="288" preserveAspectRatio="none" href="'+src+'" xlink:href="'+src+'"/></svg>';
+    +'<image x="'+(-144*col)+'" y="'+(-144*row)+'" width="864" height="288" preserveAspectRatio="none" href="'+src+'" xlink:href="'+src+'"/>'
+    +(row?'<image x="'+(-144*col)+'" y="0" width="864" height="144" preserveAspectRatio="none" href="assets/crown-royal-white-rim.webp" xlink:href="assets/crown-royal-white-rim.webp"/>':'')+'</svg>';
 }
 function svg(p,styleOverride,colorOverride){
   if(document.body.classList.contains("kf-wc-title")&&!styleOverride&&!colorOverride){styleOverride="classic";colorOverride="standard";}
