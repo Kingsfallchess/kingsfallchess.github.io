@@ -2644,7 +2644,7 @@ function midChoose(m){const c=midValid[midIndex];if(!c||midChoice==="correct")re
 function midAdvance(){const c=midValid[midIndex];if(!c)return;if(midStep<c.line.length){midStep++;renderLibrary();}}
 function midPlay(){const c=midValid[midIndex];if(!c)return;if(midTimer!==null){midStop();renderLibrary();return;}if(midStep>=c.line.length)midStep=0;const tick=()=>{if(view!=="middlegame"||!page.classList.contains("active")){midStop();return;}if(midStep<c.line.length)midStep++;if(midStep>=c.line.length){midTimer=null;renderLibrary();return;}midTimer=setTimeout(tick,1800);renderLibrary();};midTimer=setTimeout(tick,500);renderLibrary();}
 
-/* Recorded Dariush lesson: measured speech timing drives an independent demonstration board. */
+/* Recorded narration lesson: measured speech timing drives an independent demonstration board. */
 const midRecording="https://resource2.heygen.ai/text_to_speech/3ee53f0d40034f8ca9dce71eeb637254/994fc6ecb50440138194c4c5e804b28f/id=1db379f039a04870a32020adc4c83deb.wav";
 const midDuration=79.8597052154195;
 const midBeats=[
@@ -2667,11 +2667,10 @@ function ensureMidVoice(lib){
  const demo=document.createElement("article");demo.className="kf-tr-panel kf-intro-demo kf-intro-d4 kf-mid-video";
  const make=(tag,txt,cls)=>{const n=document.createElement(tag);if(txt!==null)n.textContent=txt;if(cls)n.className=cls;demo.append(n);return n;};
  make("h2",tr("Narrated lesson · 5 questions","آموزش ویدیویی · پنج سؤال"),"kf-mid-video-heading");
- const meta=make("p",tr("Persian narration by Dariush · 1:20","گویندگی فارسی داریوش · ۱ دقیقه و ۲۰ ثانیه"),"kf-tr-muted");meta.style.textAlign="center";
  const title=make("h3",pickText(midBeats[0].title),"kf-mid-video-title");
  const board=make("div",null,"kf-mid-board");board.id="kfMidVideoBoard";board.setAttribute("aria-label",tr("Narrated middlegame demonstration","تخته نمایش گویندگی وسط بازی"));
  const caption=document.createElement("p");caption.className="kf-intro-caption";caption.textContent=pickText(midBeats[0].caption);demo.append(stableIntroSlot(caption,midBeats.map(b=>pickText(b.caption))));
- const audio=make("audio",null);audio.preload="none";audio.src=midRecording;audio.controls=true;audio.setAttribute("aria-label",tr("Persian narration by Dariush","گویندگی فارسی داریوش"));
+ const audio=make("audio",null);audio.preload="none";audio.src=midRecording;audio.controls=true;audio.setAttribute("aria-label",tr("Persian narration","گویندگی فارسی"));
  const controls=make("div",null,"kf-intro-controls");
  const play=document.createElement("button");play.type="button";play.className="kf-tr-action kf-intro-play";play.textContent=tr("▶ Play video lesson","▶ پخش آموزش ویدیویی");controls.append(play);
  const status=make("p",tr("Board moves follow the narration.","حرکت مهره‌ها با گویندگی هماهنگ است."),"kf-intro-audio-note kf-tr-muted");status.setAttribute("role","status");
