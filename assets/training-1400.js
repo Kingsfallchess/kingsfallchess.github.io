@@ -2446,7 +2446,7 @@ const defenseRawCases=[
   ]
  }
 ];
-let defenseIndex=0,defenseState="start",defenseSelected=null,defenseScore=new Set(),defenseVoice=null,defenseDemoPanel=null,defenseRoot=null,defenseChosen=null,defenseTimer=null,defenseHinted=false,defensePly=0;
+let defenseIndex=0,defenseState="start",defenseSelected=null,defenseScore=new Set(),defenseVoice=null,defenseDemoPanel=null,defenseRoot=null,defenseChosen=null,defenseTimer=null,defenseHinted=false,defenseHintVisible=false,defensePly=0;
 function defenseMove(g,m){return g.move({from:m.slice(0,2),to:m.slice(2,4)});}
 function defensePosition(c){return new window.Chess(c.fen);}
 function defenseSAN(c,m){return defenseMove(defensePosition(c),m).san;}
@@ -2469,7 +2469,7 @@ function defenseCancelTimer(){if(defenseTimer!==null){clearTimeout(defenseTimer)
 function defenseRefresh(){if(defenseRoot&&defenseRoot.isConnected)renderDefenseExercise(defenseRoot);else renderLibrary();}
 
 function defenseStopVoice(){defenseCancelTimer();defenseRoot=null;if(defenseVoice){defenseVoice.pause();defenseVoice.ontimeupdate=null;defenseVoice.onended=null;defenseVoice.onerror=null;}defenseVoice=null;defenseDemoPanel=null;}
-function defenseReset(i){defenseCancelTimer();defenseIndex=i;defenseState="start";defenseSelected=null;defenseChosen=null;defenseHinted=false;defensePly=0;defenseRefresh();}
+function defenseReset(i){defenseCancelTimer();defenseIndex=i;defenseState="start";defenseSelected=null;defenseChosen=null;defenseHinted=false;defenseHintVisible=false;defensePly=0;defenseRefresh();}
 
 const defenseRecording="https://resource2.heygen.ai/text_to_speech/eb1a9d45919b405eb3d205b0589bec72/994fc6ecb50440138194c4c5e804b28f/id=3772a65a61dc4bdcbe37e617b63fc5fc.wav";
 const defenseBeats=[
@@ -2555,7 +2555,7 @@ function renderDefenseExercise(root){
   defenseTimer=setTimeout(()=>{defenseTimer=null;if(view!=="defense"||!page.classList.contains("active")){defenseState="start";return;}defenseState=demo?"demo":"bad";defenseRefresh();},650);
  }
  const danger=defenseState==="bad"||defenseState==="demo";
- const marks=danger?[...c.line,c.target,c.reply.slice(2)]:defenseHinted&&defenseState==="start"?c.line:[];
+ const marks=danger?[...c.line,c.target,c.reply.slice(2)]:defenseHintVisible&&defenseState==="start"?c.line:[];
  for(let row=0;row<8;row++)for(let col=0;col<8;col++){
   const sq=files[col]+ranks[row],p=g.get(sq),b=document.createElement("button");b.type="button";b.dataset.square=sq;b.className="kf-intro-square "+((row+col)%2?"dark":"light");
   b.classList.toggle("kf-defense-selected",defenseSelected===sq);
@@ -2568,7 +2568,7 @@ function renderDefenseExercise(root){
   if(col===0)add("small",ranks[row],"rank",b);if(row===7)add("small",files[col],"file",b);
   b.onclick=()=>{if(defenseState!=="start")return;if(p&&p.color===side){defenseSelected=defenseSelected===sq?null:sq;defenseRefresh();}else if(defenseSelected){const m=defenseSelected+sq;if(options.includes(m))attempt(m);else{defenseSelected=null;defenseRefresh();}}};board.append(b);
  }
- if(danger||defenseHinted&&defenseState==="start"){
+ if(danger||defenseHintVisible&&defenseState==="start"){
   const ns="http://www.w3.org/2000/svg",overlay=document.createElementNS(ns,"svg");overlay.setAttribute("viewBox","0 0 800 800");overlay.setAttribute("aria-hidden","true");overlay.classList.add("kf-tr-arrow-overlay");
   const coord=sq=>[files.indexOf(sq[0])*100+50,ranks.indexOf(sq[1])*100+50];
   const [x1,y1]=coord(c.line[0]),[x2,y2]=coord(c.line[c.line.length-1]);const l=document.createElementNS(ns,"line");for(const [k,v] of Object.entries({x1,y1,x2,y2,stroke:danger?"#ec4646":"#edb744","stroke-width":12,"stroke-linecap":"round","stroke-dasharray":danger?"":"18 12",opacity:.78}))l.setAttribute(k,String(v));overlay.append(l);
@@ -2576,7 +2576,7 @@ function renderDefenseExercise(root){
   board.append(overlay);
  }
  const feedback=add("div",null,"kf-defense-feedback kf-defense-result");feedback.setAttribute("role","status");
- if(defenseState==="start"){add("p",defenseHinted?tr("Look along the highlighted line and consider the opponent's checks.","مسیر مشخص‌شده را نگاه کن و کیش‌های احتمالی حریف را حساب کن."):tr("What could the opponent play if you ignore their threat?","اگر تهدید حریف را نادیده بگیری، چه حرکتی می‌تواند انجام دهد؟"),null,feedback);}
+ if(defenseState==="start"){add("p",defenseHintVisible?tr("Look along the highlighted line and consider the opponent's checks.","مسیر مشخص‌شده را نگاه کن و کیش‌های احتمالی حریف را حساب کن."):tr("What could the opponent play if you ignore their threat?","اگر تهدید حریف را نادیده بگیری، چه حرکتی می‌تواند انجام دهد؟"),null,feedback);}
  else if(defenseState==="pending"){add("p",tr("Opponent is responding…","حریف در حال پاسخ دادن است…"),null,feedback);}
  else if(defenseState==="good"){add("strong",tr("✓ Threat prevented","✓ آفرین! جلوی تاکتیک را گرفتی"),"kf-defense-success",feedback);add("p",pickText(c.why),null,feedback);}
  else{const tmp=defensePosition(c);const first=defenseMove(tmp,defenseChosen),reply=defenseMove(tmp,c.reply);const seq=[first.san,reply.san];for(const m of c.continuation.slice(0,defensePly))seq.push(defenseMove(tmp,m).san);
@@ -2587,7 +2587,7 @@ function renderDefenseExercise(root){
   // Rotate candidate order so the correct move does not have a fixed slot.
   const ordered=options.slice();const rotation=(defenseIndex+1)%ordered.length;ordered.push(...ordered.splice(0,rotation));
   ordered.forEach(m=>action(choices,defenseSAN(c,m),()=>attempt(m)));
-  action(choices,tr("Hint","راهنمای تهدید"),()=>{defenseHinted=true;defenseRefresh();});
+  const hintButton=action(choices,defenseHintVisible?tr("Hide hint","مخفی کردن راهنما"):tr("Hint","راهنمای تهدید"),()=>{defenseHintVisible=!defenseHintVisible;if(defenseHintVisible)defenseHinted=true;defenseRefresh();});hintButton.setAttribute("aria-pressed",String(defenseHintVisible));
   action(choices,tr("Show opponent's tactic","نمایش تاکتیک حریف"),()=>attempt(c.bad[0],true));
  }else if(defenseState!=="pending"){
   if(danger&&defensePly<c.continuation.length)action(choices,tr("Next move of the example","حرکت بعدی نمونه"),()=>{defensePly++;defenseRefresh();});
