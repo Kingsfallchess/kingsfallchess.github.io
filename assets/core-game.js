@@ -522,46 +522,73 @@ function vipStorybookSvg(p,colorOverride){
 }
 /* Font-independent Classic chess drawings, traced from Noto Sans Symbols 2 glyphs (SIL OFL 1.1). Both sides use the same geometry and the existing theme palette. */
 var kfClassicPaths = {"k":"M50 91.8Q44.8 91.8 40.7 91.3Q36.6 90.8 33.5 90Q27.5 88.3 27.5 85.3L29.1 62.6Q16.7 49.6 16.7 39.2Q16.7 32.1 20.4 28Q24 23.8 30.4 23.8Q37.8 23.8 43.2 29.2L42.7 21.8Q42.4 17.7 48.1 16.8V10.5H43.5V7.8H48.1V3.7H51.9V7.8H56.5V10.5H51.9V16.8Q57.6 17.7 57.3 21.8L56.8 29.2Q62.2 23.8 69.6 23.8Q76 23.8 79.6 28Q83.3 32.1 83.3 39.2Q83.3 49.6 70.9 62.6L72.5 85.3Q72.5 88.3 66.5 90Q63.4 90.8 59.4 91.3Q55.3 91.8 50 91.8ZM50 40.7Q51.7 36.3 53.1 33.9V23.3Q53.1 19.6 50 19.6Q46.9 19.6 46.9 23.3V33.9Q48.3 36.3 50 40.7ZM50 37.8Q49.8 36.8 49.4 35.5Q49 34.1 48.5 33V25.1Q48.5 24.2 48.8 23.3Q49 22.5 50 22.5Q51 22.5 51.2 23.3Q51.5 24.2 51.5 25.1V33Q51 34.1 50.6 35.5Q50.2 36.8 50 37.8ZM32.9 60.3Q41.3 58.7 47.6 58.7V55.1Q47.6 50.1 46.4 45.4Q45.1 40.7 42.7 36.9Q40.4 33.1 37.3 30.8Q34.2 28.5 30.6 28.5Q26.5 28.5 24.1 31.5Q21.8 34.5 21.8 39.7Q21.8 44 24.9 49.7Q28 55.4 32.9 60.3ZM67.1 60.3Q72 55.4 75.1 49.7Q78.2 44 78.2 39.7Q78.2 34.5 75.9 31.5Q73.6 28.5 69.4 28.5Q65.8 28.5 62.7 30.8Q59.6 33.1 57.3 36.9Q54.9 40.7 53.6 45.4Q52.4 50.1 52.4 55.1V58.7Q58.7 58.7 67.1 60.3ZM33.3 56.8Q25.2 47.3 25.2 40.7Q25.2 36.8 26.9 34.5Q28.5 32.1 31.7 32.1Q35.4 32.1 38.4 35.5Q41.4 38.9 43.1 44.2Q44.8 49.4 44.8 55V55.5Q42.8 55.5 40 55.9Q37.1 56.2 33.3 56.8ZM66.7 56.8Q62.9 56.2 60 55.9Q57.2 55.5 55.2 55.5V55Q55.2 49.4 56.9 44.2Q58.6 38.9 61.6 35.5Q64.7 32.1 68.3 32.1Q71.5 32.1 73.1 34.5Q74.8 36.8 74.8 40.7Q74.8 47.3 66.7 56.8ZM33.5 71.3Q34.7 70.9 37.3 70.4Q39.9 70 43.3 69.7Q46.8 69.4 50 69.4Q53.4 69.4 56.7 69.7Q60.1 70 62.7 70.4Q65.3 70.9 66.5 71.3L66.2 68.2Q62.7 67.3 58.6 66.8Q54.6 66.3 50 66.3Q45.5 66.3 41.4 66.8Q37.3 67.3 33.8 68.2ZM32.8 79.9Q38.7 77.9 50 77.9Q61.4 77.9 67.2 79.9L67 77Q63.9 76.1 59.2 75.5Q54.5 74.8 50 74.8Q45.5 74.8 40.8 75.5Q36.1 76.1 33 77Z","q":"M50 91.4Q45.4 91.4 41.7 91Q38 90.5 35.3 89.8Q29.9 88.3 29.9 85.6L30.2 64.1L21 36.2Q20.7 36.3 20.2 36.3Q19.8 36.4 19.2 36.4Q16.4 36.4 14.5 34.5Q12.5 32.5 12.5 29.4Q12.5 26.6 14.5 24.7Q16.5 22.8 19.3 22.8Q22.2 22.8 24.2 24.7Q26.1 26.7 26.1 29.6Q26.1 31.2 25.3 32.8Q24.5 34.5 23.1 35.3L36.2 57.4L33.3 28.2H33.1Q30.5 28.2 28.5 26.2Q26.4 24.2 26.4 21.4Q26.4 18.6 28.4 16.5Q30.3 14.5 33.1 14.5Q35.9 14.5 38 16.4Q40 18.4 40 21.3Q40 23.5 38.9 25.2Q37.7 26.9 35.6 27.7L45 56.2L48.8 24.8Q46.5 24.4 44.9 22.6Q43.2 20.7 43.2 18.1Q43.2 15.2 45.2 13.2Q47.2 11.3 50 11.3Q52.8 11.3 54.8 13.2Q56.8 15.2 56.8 18.1Q56.8 20.7 55.2 22.6Q53.5 24.4 51.2 24.8L55 56.2L64.4 27.7Q62.3 26.9 61.2 25.2Q60 23.5 60 21.3Q60 18.4 62.1 16.4Q64.1 14.5 66.9 14.5Q69.8 14.5 71.7 16.5Q73.6 18.6 73.6 21.4Q73.6 24.2 71.6 26.2Q69.5 28.2 66.9 28.2H66.7L63.8 57.4L76.9 35.3Q75.6 34.5 74.8 32.8Q73.9 31.2 73.9 29.6Q73.9 26.7 75.9 24.7Q77.8 22.8 80.7 22.8Q83.6 22.8 85.6 24.7Q87.5 26.6 87.5 29.4Q87.5 32.5 85.6 34.5Q83.6 36.4 80.8 36.4Q80.2 36.4 79.8 36.3Q79.3 36.3 79 36.2L69.8 64.1L70.1 85.6Q70.1 88.4 64.7 89.9Q59.3 91.4 50 91.4ZM48.2 19.9Q49.3 19.9 50 19.1Q50.7 18.4 50.7 17.4Q50.7 16.3 50 15.6Q49.3 14.9 48.2 14.9Q47.2 14.9 46.5 15.6Q45.7 16.3 45.7 17.4Q45.7 18.4 46.5 19.1Q47.2 19.9 48.2 19.9ZM31.5 23.1Q32.6 23.1 33.3 22.3Q34 21.6 34 20.6Q34 19.5 33.3 18.8Q32.6 18.1 31.5 18.1Q30.5 18.1 29.8 18.8Q29 19.5 29 20.6Q29 21.6 29.8 22.3Q30.5 23.1 31.5 23.1ZM65 23.1Q66.1 23.1 66.8 22.3Q67.5 21.6 67.5 20.6Q67.5 19.5 66.8 18.8Q66.1 18.1 65 18.1Q64 18.1 63.2 18.8Q62.5 19.5 62.5 20.6Q62.5 21.6 63.2 22.3Q64 23.1 65 23.1ZM17.5 31.2Q18.6 31.2 19.3 30.4Q20 29.7 20 28.7Q20 27.6 19.3 26.9Q18.6 26.2 17.5 26.2Q16.5 26.2 15.8 26.9Q15 27.6 15 28.7Q15 29.7 15.8 30.4Q16.5 31.2 17.5 31.2ZM78.9 31.2Q80 31.2 80.7 30.4Q81.4 29.7 81.4 28.7Q81.4 27.6 80.7 26.9Q80 26.2 78.9 26.2Q77.9 26.2 77.2 26.9Q76.4 27.6 76.4 28.7Q76.4 29.7 77.2 30.4Q77.9 31.2 78.9 31.2ZM33.4 70.6Q39.7 68.6 50 68.6Q54.4 68.6 59 69Q63.6 69.5 66.7 70.6V68.8Q65.5 68.3 62.5 67.8Q59.6 67.4 56.2 67.1Q52.7 66.8 50 66.8Q47.2 66.8 43.8 67.1Q40.3 67.4 37.5 67.8Q34.6 68.3 33.4 68.8ZM33.3 76.6Q39.6 74.6 50 74.6Q54.2 74.6 58.9 75.1Q63.6 75.6 66.8 76.6V74.8Q65.7 74.3 62.8 73.8Q59.8 73.4 56.3 73.1Q52.8 72.8 50 72.8Q47.3 72.8 43.9 73.1Q40.4 73.4 37.5 73.8Q34.5 74.3 33.3 74.8ZM33.2 82.4Q35.9 81.5 40.5 81Q45.1 80.6 50 80.6Q54.8 80.6 59.5 81Q64.3 81.5 66.9 82.4V80.8Q65.7 80.3 62.8 79.8Q59.9 79.4 56.4 79.1Q52.9 78.8 50 78.8Q47.2 78.8 43.8 79.1Q40.3 79.4 37.4 79.8Q34.4 80.3 33.2 80.8Z","r":"M17.6 88V78.9H23.6V72.1H27.8L31.6 65.3V34.9L27.8 28.1H23.6V16.1H36V19H42V16.5H58.1V19H64.1V16.1H76.5V28.1H72.2L68.5 34.9V65.3L72.2 72.1H76.5V78.9H82.5V88ZM26.6 25.8H73.5V23.7H26.6ZM32.6 31.6H67.5L68.7 29.5H31.4ZM31.1 71.1H69L67.8 69H32.3ZM26.6 77.9H73.5V75.8H26.6ZM20.6 84.7H79.5V82.6H20.6Z","b":"M13.2 93.2V82.9Q14.9 81.4 18 80.4Q21.1 79.4 24.8 79.4H40Q42.5 79.4 43.7 79Q45 78.7 45 77Q32.8 76.2 32.8 71.8Q32.8 71.1 33.1 70.5L36.9 61Q33.1 58.6 31 54.2Q28.8 49.8 28.8 44.9Q28.8 38 33.7 31.7Q38.6 25.4 47 20.6Q44.1 18.9 44.1 15.4Q44.1 13 45.8 11.2Q47.6 9.5 50 9.5Q52.4 9.5 54.2 11.2Q55.9 13 55.9 15.4Q55.9 18.9 53 20.6Q61.4 25.4 66.3 31.7Q71.2 38 71.2 44.9Q71.2 49.8 69 54.2Q66.9 58.6 63.1 61L66.9 70.5Q67.2 71.1 67.2 71.8Q67.2 76.2 55 77Q55 78.7 56.3 79Q57.5 79.4 60 79.4H75.2Q78.9 79.4 82 80.4Q85.1 81.4 86.8 82.9V93.2H84.1Q83.4 88.6 76.1 88.6H56.3Q51.6 88.6 50 85.8Q48.4 88.6 43.7 88.6H23.9Q16.6 88.6 15.9 93.2ZM48.2 57H51.8V38.2H60.3V34.8H51.8V26.3H48.2V34.8H39.7V38.2H48.2ZM39.7 67.5Q42.8 66.5 50 66.5Q57.2 66.5 60.3 67.5L58.7 63.6Q56.4 64 54.3 64.3Q52.2 64.5 50 64.5Q47.8 64.5 45.7 64.3Q43.6 64 41.3 63.6ZM50 73.6Q53 73.6 55 73.4Q57.1 73.3 58.5 73.1Q61.2 72.5 61.2 71.8Q61.2 71 58.3 70.4Q56.8 70.1 54.7 70Q52.6 69.9 50 69.9Q47.4 69.9 45.3 70Q43.2 70.1 41.7 70.4Q38.8 71 38.8 71.8Q38.8 72.5 41.5 73.1Q42.9 73.3 45 73.4Q47 73.6 50 73.6Z","n":"M32.3 88Q32.3 82.7 33.6 78.3Q34.9 73.9 36.5 71.6Q37.4 70.4 39.1 68.4Q40.9 66.4 43.8 63.5Q47.3 60 48.8 57.8Q50.2 55.6 50.2 53.3Q50.2 52.3 50 51.4H49.6Q49.5 52.3 48 53.9Q46.5 55.5 44.4 56.1Q43.3 56.5 41.5 56.7Q39.7 57 37.3 57.2Q36 58.1 34.5 59.6Q33 61.1 31.4 63.3Q28.2 67.5 25.6 67.5Q22.8 67.5 21 66.8Q19.2 66.2 18.1 64.5L13.3 56.8Q14 55.4 14.8 53.2Q15.7 51.1 16.6 48.4Q17.6 45.6 18.6 43.6Q19.7 41.6 20.5 40.5Q22.4 38.1 23.6 33.5Q24.5 30.3 25.3 28.3Q26.1 26.3 27.6 24.8Q29.2 23.3 32.2 21.7Q33.2 18.6 33.2 15.1Q33.2 13.4 32.9 11.7Q32.7 10 32.3 8.3H34.9Q40.6 10.5 41.8 15.9H42.4Q42.9 14.9 43.1 12.6Q43.3 10.3 43.3 8.8Q43.3 7.9 43.2 6.9Q43.2 5.9 43.1 5.2H46.9Q50.1 6.9 52.1 10.5Q54 14 54 18.1Q60.7 20 66.7 24.9Q72.7 29.9 77.2 37.6Q81.6 45.2 83.7 55.2Q85.2 62.6 86 70.6Q86.7 78.5 86.7 87V88ZM72.2 80.8H79.4Q79.4 72.3 78.5 64.3Q77.5 56.4 75.6 49.7Q73.7 43 70.4 38.4Q68 35 65.6 32.4Q63.1 29.8 60.5 28.2L59.5 28.8Q64 32.6 67 37.2Q70 41.8 71.5 48.7Q73 55.6 73 66.6Q73 70.6 72.8 74.2Q72.7 77.7 72.2 80.8ZM34.7 34.6Q36.1 34.6 37.4 33.6Q38.7 32.5 40.1 32.5L40.9 32.6V31.6L37.9 30.8Q37.3 30.5 36.6 30.4Q35.9 30.3 35.2 30.3Q33.5 30.3 32.3 31Q31.2 31.6 31.2 32.8V33.6L31.3 34Q32.2 34.6 34.7 34.6ZM23.9 57.9Q24.2 56.4 25.4 54.4Q26.6 52.4 28.7 50.8L28.3 50.3Q25.3 50.4 23.4 51.9Q21.5 53.3 20.9 55.5Q21.4 56.4 22.3 57.1Q23.2 57.8 23.9 57.9Z","p":"M16.7 88V84.1Q16.7 75.8 19.3 68.9Q21.9 61.9 26.7 56.9Q31.4 52 37.9 49.8Q30.7 45.2 30.7 37.9Q30.7 32.2 34.2 28.1Q37.7 24 44.2 22Q41.9 21.1 40.6 19.3Q39.3 17.5 39.3 15.1Q39.3 11.8 42.2 9.9Q45.1 8 50 8Q54.9 8 57.8 9.9Q60.7 11.8 60.7 15.1Q60.7 17.5 59.3 19.4Q57.9 21.2 55.8 22Q62.2 24 65.7 28.1Q69.3 32.2 69.3 37.9Q69.3 45.2 62.1 49.8Q68.7 52 73.4 56.9Q78.2 61.9 80.7 68.9Q83.3 75.8 83.3 84.1V88ZM44.2 19.7Q42.8 18.7 42.8 15.5Q42.8 12.2 45.9 10.3Q44.7 10.3 43.1 11.8Q41.5 13.4 41.5 15.6Q41.5 17.1 42.4 18.3Q43.2 19.5 44.2 19.7ZM40 46Q38.7 44 38 42.1Q37.3 40.2 37.3 37.2Q37.3 29.9 43.5 26Q41.7 26.1 39.6 27.6Q37.5 29.2 36.1 31.7Q34.6 34.3 34.6 37.3Q34.6 40.3 36.3 42.8Q38 45.3 40 46ZM22.2 81.4H25.8V79.9Q26.1 70.9 28.9 65.4Q31.6 59.8 36.2 56.4Q29.8 58.5 26 64.7Q22.2 70.8 22.2 78.9Z"};
-/* Crown Royal II — sculpted ivory and lacquered ebony. Shared SVG paint
-   definitions are registered once; each piece remains a synchronous inline SVG. */
-var kfCrownSculptures={
- p:{body:'<path d="M37 37C27 26 33 11 50 11S73 26 63 37L60 42H40Z"/><path d="M39 46Q44 59 32 68Q22 75 23 83H77Q78 75 68 68Q56 59 61 46Z"/><rect x="34" y="38" width="32" height="9" rx="4"/>',detail:'M41 49Q45 61 34 71',top:'<ellipse cx="46" cy="21" rx="8" ry="4" transform="rotate(-27 46 21)"/>'},
- r:{body:'<path d="M23 13H34V22H43V13H57V22H66V13H77V30Q77 34 69 37H31Q23 34 23 30Z"/><path d="M34 41Q38 58 31 69L25 82H75L69 69Q62 58 66 41Z"/><rect x="28" y="34" width="44" height="8" rx="3"/>',detail:'M34 45Q39 58 33 68M26 27H74',top:'<path d="M27 14H33V21H27Z"/>'},
- n:{body:'<path d="M25 81Q24 70 35 58Q47 47 48 36Q39 42 33 43L25 49Q18 53 13 45L15 38L28 25L33 18L38 8L46 17Q49 12 55 15L62 13Q82 24 83 45Q85 63 72 81Z"/><path d="M44 21Q54 18 61 26Q74 37 74 53Q74 69 65 79" fill="none" stroke-width="3"/>',detail:'M38 26L30 31M16 42L24 40M44 44Q46 56 34 67M58 25Q72 37 70 54',top:'<path d="M38 13L41 20L30 30L23 34L29 26Z"/><circle cx="34" cy="31" r="2.5"/>'},
- b:{body:'<circle cx="50" cy="9" r="5"/><path d="M50 14Q72 30 72 43Q72 54 60 59H40Q28 54 28 43Q28 30 50 14Z"/><rect x="35" y="56" width="30" height="9" rx="4"/><path d="M41 65Q43 73 32 77L26 82H74L68 77Q57 73 59 65Z"/>',detail:'M57 25L46 40M42 67Q41 75 34 78',top:'<ellipse cx="42" cy="31" rx="4" ry="9" transform="rotate(32 42 31)"/>'},
- q:{body:'<path d="M17 25L29 36L31 15L43 34L50 10L57 34L69 15L71 36L83 25L72 49H28Z"/><circle cx="17" cy="24" r="4.3"/><circle cx="31" cy="14" r="4.3"/><circle cx="50" cy="9" r="4.8"/><circle cx="69" cy="14" r="4.3"/><circle cx="83" cy="24" r="4.3"/><rect x="27" y="47" width="46" height="9" rx="4"/><path d="M36 56Q40 69 29 77L25 82H75L71 77Q60 69 64 56Z"/>',detail:'M24 33L32 44M37 29L43 42M50 24V42M40 59Q43 70 33 78',top:'<circle cx="48" cy="7" r="1.7"/>'},
- k:{body:'<path d="M46 4H54V12H62V19H54V31H46V19H38V12H46Z"/><path d="M49 32Q39 20 29 24Q13 24 14 38Q15 48 33 58H67Q85 48 86 38Q87 24 71 24Q61 20 51 32L50 41Z"/><rect x="30" y="55" width="40" height="10" rx="4"/><path d="M39 65Q43 72 32 77L26 82H74L68 77Q57 72 61 65Z"/>',detail:'M50 39V54M24 35Q20 41 34 51M40 67Q42 74 34 78',top:'<ellipse cx="29" cy="32" rx="6" ry="3" transform="rotate(-22 29 32)"/><path d="M47 6H49V15H41V13H47Z"/>'}
-};
+/* Crown Royal III — miniature turned ivory and polished ebony sculptures.
+   One reusable paint library; no fonts, image decoding, filters or per-move DOM work. */
 var kfCrownPaintReady=Object.create(null);
 function kfCrownPaint(colorId,white){
-  var key=(colorId||"standard").replace(/[^a-z0-9]/gi,"")+(white?"w":"b"), id="kf-crown-sculpt-"+key;
+  var key=(colorId||"standard").replace(/[^a-z0-9]/gi,"")+(white?"w":"b"), id="kf-crown-statue-"+key;
   var pair=vipColors(colorId,white), standard=!colorId||colorId==="standard";
-  if(!kfCrownPaintReady[key]){
-    var ns="http://www.w3.org/2000/svg",root=document.getElementById("kfCrownPaintLibrary");
-    if(!root){root=document.createElementNS(ns,"svg");root.id="kfCrownPaintLibrary";root.setAttribute("width","0");root.setAttribute("height","0");root.setAttribute("aria-hidden","true");root.style.cssText="position:absolute;width:0;height:0;pointer-events:none;overflow:hidden";root.appendChild(document.createElementNS(ns,"defs"));document.body.appendChild(root);}
-    var defs=root.firstChild;
-    var stops=standard?(white?["#fffef2","#fff2d6","#edcf98","#bc8c50","#744824"]:["#9b7955","#4c3b2b","#211b17","#100c0b","#302117"]):[white?"#ffffff":pair[1],pair[0],pair[0],pair[1],white?pair[1]:"#141011"];
+  var palette=standard?(white?["#fffdf3","#fff0d2","#e9c99a","#b98b57","#6d482b"]:["#a18562","#5a493a","#302a24","#120f0e","#080707"]):[white?"#fffdf5":pair[1],pair[0],pair[0],pair[1],white?pair[1]:"#141011"];
+  var root=document.getElementById("kfCrownPaintLibrary");
+  if(!root){var ns="http://www.w3.org/2000/svg";root=document.createElementNS(ns,"svg");root.id="kfCrownPaintLibrary";root.setAttribute("width","0");root.setAttribute("height","0");root.setAttribute("aria-hidden","true");root.style.cssText="position:absolute;width:0;height:0;pointer-events:none;overflow:hidden";root.appendChild(document.createElementNS(ns,"defs"));document.body.appendChild(root);}
+  if(!document.getElementById(id+"-turn")){
+    var ns="http://www.w3.org/2000/svg",defs=root.firstChild;
     function gradient(name,kind,coords,colors,offsets){
       var node=document.createElementNS(ns,kind);node.setAttribute("id",id+"-"+name);
       Object.keys(coords).forEach(function(k){node.setAttribute(k,coords[k]);});
       colors.forEach(function(c,i){var stop=document.createElementNS(ns,"stop");stop.setAttribute("offset",offsets[i]);stop.setAttribute("stop-color",c);node.appendChild(stop);});defs.appendChild(node);
     }
-    gradient("body","linearGradient",{x1:"0%",y1:"12%",x2:"100%",y2:"72%"},stops,["0%","21%","48%","78%","100%"]);
-    gradient("base","linearGradient",{x1:"0%",y1:"0%",x2:"0%",y2:"100%"},[stops[3],stops[1],stops[2],stops[4]],["0%","25%","61%","100%"]);
+    gradient("turn","linearGradient",{x1:"0%",y1:"0%",x2:"100%",y2:"4%"},[palette[4],palette[2],palette[0],palette[1],palette[2],palette[3],palette[4]],["0%","12%","30%","47%","65%","84%","100%"]);
+    gradient("ball","radialGradient",{cx:"37%",cy:"29%",r:"73%",fx:"29%",fy:"20%"},[palette[0],palette[1],palette[2],palette[3],palette[4]],["0%","23%","48%","77%","100%"]);
+    gradient("lip","linearGradient",{x1:"0%",y1:"0%",x2:"0%",y2:"100%"},[palette[3],palette[0],palette[2],palette[3],palette[4]],["0%","23%","48%","75%","100%"]);
+    gradient("top","linearGradient",{x1:"0%",y1:"0%",x2:"100%",y2:"100%"},[palette[0],palette[2],palette[3]],["0%","55%","100%"]);
+    gradient("horse","linearGradient",{x1:"6%",y1:"0%",x2:"83%",y2:"100%"},[palette[3],palette[0],palette[1],palette[2],palette[3],palette[4]],["0%","22%","38%","61%","82%","100%"]);
     kfCrownPaintReady[key]=true;
   }
-  return {body:"url(#"+id+"-body)",base:"url(#"+id+"-base)",edge:standard?(white?"#75502c":"#c89f60"):pair[1],light:standard?(white?"#fffdf0":"#dfc39a"):"#fff",dark:standard?(white?"#9c703e":"#a77b48"):pair[1]};
+  function ref(n){return "url(#"+id+"-"+n+")";}
+  return {turn:ref("turn"),ball:ref("ball"),lip:ref("lip"),top:ref("top"),horse:ref("horse"),edge:standard?(white?"#67482c":"#977a50"):pair[1],light:standard?(white?"#fffef1":"#d4ba91"):"#fff",dark:standard?(white?"#88613a":"#080707"):pair[1]};
 }
 function kfCrownRoyalSvg(p,colorOverride){
-  var white=p.color==="w",a=kfCrownSculptures[p.type],paint=kfCrownPaint(colorOverride,white);
-  var label=(white?"White ":"Black ")+names[p.type];
-  return '<svg class="piece" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" role="img" aria-label="'+label+'" xmlns="http://www.w3.org/2000/svg">'
-    +'<g fill="'+paint.body+'" stroke="'+paint.edge+'" stroke-width="'+(white?"1.45":"1.3")+'" stroke-linejoin="round" stroke-linecap="round">'+a.body
-    +'<path fill="'+paint.base+'" d="M24 80H76Q81 80 82 85L84 88H16L18 85Q19 80 24 80Z"/><path fill="'+paint.base+'" d="M17 88H83Q87 89 87 93Q87 95 83 95H17Q13 95 13 93Q13 89 17 88Z"/></g>'
-    +'<g fill="'+paint.light+'" opacity="'+(white?".76":".34")+'">'+a.top+'</g>'
-    +'<path d="'+a.detail+'" fill="none" stroke="'+paint.light+'" stroke-width="1.35" stroke-linecap="round" opacity="'+(white?".8":".47")+'"/>'
-    +'<path d="M23 83Q50 81 77 83M18 90H82" fill="none" stroke="'+paint.light+'" stroke-width="1.25" opacity=".8" stroke-linecap="round"/>'
-    +(p.type==="n"?'<circle cx="34" cy="31" r="1.65" fill="'+paint.dark+'"/>':'')+'</svg>';
+  var w=p.color==="w",c=kfCrownPaint(colorOverride,w),a=[];
+  function shape(d,fill,stroke,width){a.push('<path d="'+d+'" fill="'+(fill||c.turn)+'" stroke="'+(stroke||c.edge)+'" stroke-width="'+(width||".85")+'" stroke-linejoin="round" stroke-linecap="round"/>');}
+  function ell(x,y,rx,ry,fill){a.push('<ellipse cx="'+x+'" cy="'+y+'" rx="'+rx+'" ry="'+ry+'" fill="'+fill+'" stroke="'+c.edge+'" stroke-width=".75"/>');}
+  function ball(x,y,r){ell(x,y,r,r,c.ball);}
+  function glint(d,opacity,width){a.push('<path d="'+d+'" fill="none" stroke="'+c.light+'" stroke-width="'+(width||"1.2")+'" opacity="'+(opacity||(w?".8":".47"))+'" stroke-linecap="round"/>');}
+  function cut(d,width){a.push('<path d="'+d+'" fill="none" stroke="'+c.dark+'" stroke-width="'+(width||"1.5")+'" stroke-linecap="round"/>');}
+  function collar(y,rx){ell(50,y,rx,3.8,c.top);shape("M"+(50-rx)+" "+y+" Q50 "+(y+5)+" "+(50+rx)+" "+y+" L"+(49+rx)+" "+(y+4)+" Q50 "+(y+9)+" "+(51-rx)+" "+(y+4)+"Z",c.lip);glint("M"+(54-rx)+" "+(y+2)+" Q50 "+(y+6)+" "+(46+rx)+" "+(y+2),".65",".9");}
+  function stem(y,rx,base){shape("M"+(50-rx)+" "+y+" C"+(50-rx+4)+" "+(y+12)+" "+(50-base+9)+" 67 "+(50-base)+" 76 Q50 84 "+(50+base)+" 76 C"+(50+base-9)+" 67 "+(50+rx-4)+" "+(y+12)+" "+(50+rx)+" "+y+"Z");glint("M"+(52-rx)+" "+(y+4)+" Q"+(51-rx)+" 65 "+(55-base)+" 73",w?".66":".35","1.5");}
+  function base(rx){ell(50,91,rx+1,3.5,"#160f0b");shape("M"+(50-rx+5)+" 75 Q50 79 "+(50+rx-5)+" 75 Q"+(50+rx-1)+" 78 "+(50+rx-1)+" 82 Q50 89 "+(51-rx)+" 82 Q"+(51-rx)+" 78 "+(50-rx+5)+" 75Z",c.turn);ell(50,82,rx-1,4,c.top);shape("M"+(51-rx)+" 82 Q50 88 "+(49+rx)+" 82 L"+(50+rx)+" 86 Q50 94 "+(50-rx)+" 86Z",c.lip);shape("M"+(50-rx)+" 86 Q50 93 "+(50+rx)+" 86 L"+(50+rx)+" 91 Q50 97 "+(50-rx)+" 91Z",c.turn);glint("M"+(54-rx)+" 87 Q50 93 "+(46+rx)+" 87",w?".85":".60",".9");}
+  switch(p.type){
+  case "p":
+    stem(48,9,21);ball(50,36,13);collar(49,12);glint("M42 31Q43 27 48 26",w?".85":".60","1.6");base(25);break;
+  case "r":
+    stem(36,15,23);collar(35,21);
+    shape("M28 17 L39 17 L39 24 L46 24 L46 16 L54 16 L54 24 L61 24 L61 17 L72 17 L72 29 Q72 36 50 38 Q28 36 28 29Z",c.turn);
+    shape("M28 17 Q33 14 39 17 L39 24 L46 24 L46 16 Q50 13 54 16 L54 24 L61 24 L61 17 Q67 14 72 17 L72 21 L61 21 L61 27 L54 27 L54 20 L46 20 L46 27 L39 27 L39 21 L28 21Z",c.top);
+    glint("M30 30Q50 36 70 30");cut("M36 40L36 59",".8");base(27);break;
+  case "n":
+    shape("M28 77 C24 68 32 60 41 52 Q49 43 47 35 Q43 39 36 39 L29 45 Q24 48 19 42 L20 37 L30 27 L34 21 L37 11 L43 19 L50 15 L57 17 L62 16 C78 24 83 42 79 56 Q75 68 72 77Z",c.horse);
+    shape("M46 20 Q55 12 63 18 C79 28 84 46 78 63 L72 76 L63 76 Q72 57 70 43 Q68 31 57 24Z",c.turn);
+    shape("M35 23 L38 14 L41 23Z",c.top);cut("M34 30L39 28M22 40L27 38M42 41Q46 40 48 35M58 25Q72 37 69 57", "1.7");
+    ell(36.8,30.5,2.1,1.65,c.dark);glint("M36 30L37 30", ".85",".8");
+    glint("M32 29L25 37M44 21Q56 19 64 29M44 48Q40 56 33 63M73 40Q77 53 69 68",w?".85":".48","1.4");base(29);break;
+  case "b":
+    stem(56,10,22);
+    shape("M50 13 C54 24 69 32 68 43 Q68 56 50 59 Q32 56 32 43 C31 33 45 24 50 13Z",c.ball);
+    ball(50,13,4.4);cut("M57 28L46 42","2.8");glint("M56 27L45 40",".65",".95");collar(57,16);base(26);break;
+  case "q":
+    stem(53,13,23);
+    shape("M24 24 L36 37 L37 15 L47 36 L50 10 L54 36 L64 15 L65 37 L76 24 L68 48 Q50 56 32 48Z",c.turn);
+    [ [24,24,3.4],[37,15,3.3],[50,10,3.7],[64,15,3.3],[76,24,3.4] ].forEach(function(v){ball(v[0],v[1],v[2]);});
+    glint("M29 32L35 44M40 26L45 44M50 23L50 44M60 26L57 43",w?".7":".45",".9");collar(50,19);base(28);break;
+  case "k":
+    stem(55,14,24);
+    shape("M48 33 C39 21 24 24 22 35 Q19 47 35 55 L65 55 Q81 47 78 35 C76 24 61 21 52 33 L50 39Z",c.ball);
+    shape("M47 6 L53 6 L53 13 L60 13 L60 19 L53 19 L53 36 L47 36 L47 19 L40 19 L40 13 L47 13Z",c.turn);
+    glint("M48 8L48 15L42 15M28 35Q29 28 37 29M50 39L50 51",w?".85":".52","1.2");collar(55,20);base(29);break;
+  default:return "";
+  }
+  return '<svg class="piece" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" role="img" aria-label="'+(w?"White ":"Black ")+names[p.type]+'" xmlns="http://www.w3.org/2000/svg">'+a.join("")+'</svg>';
 }
 function svg(p,styleOverride,colorOverride){
   if(document.body.classList.contains("kf-wc-title")&&!styleOverride&&!colorOverride){styleOverride="classic";colorOverride="standard";}
