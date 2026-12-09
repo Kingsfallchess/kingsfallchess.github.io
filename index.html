@@ -2334,6 +2334,121 @@ body:not(.game-focus) header.topnav .nav-tabs .nav-tab.active{color:var(--arena-
 @media(max-width:360px){#pageHome .quick-copy{max-width:70%}#pageHome .arena-knight{opacity:.52}#pageHome .quick-title{font-size:32px}}
 @media(hover:hover) and (pointer:fine){#pageHome :is(#tournamentBtn,#leagueBtn,#rouletteBtn,#bloodbladeBtn):hover:not(:disabled){background:var(--arena-raised);border-color:var(--arena-action)}}
 </style>
+<style id="kf-crown-edition">
+/* Crown Edition — experimental appearance only. */
+:root,body.theme-ocean{--arena-bg:#101117;--arena-panel:#1b1c24;--arena-raised:#27262e;--arena-line:#806449;--arena-ink:#f9ebd6;--arena-muted:#c7b9aa;--arena-action:#e8bd7b;--arena-on:#25190f;--crown-serif:Georgia,"Times New Roman",serif;--crown-ease:cubic-bezier(.2,.75,.25,1)}
+html{color-scheme:dark}
+body:not(.game-focus):not(.online):not(.computer-mode),body.theme-ocean:not(.game-focus):not(.online):not(.computer-mode){background:radial-gradient(ellipse at 83% 0%,#39252d 0%,transparent 42%),#101117;color:var(--arena-ink)}
+body:not(.game-focus)>.wrap{width:min(1180px,calc(100% - 32px))}
+body:not(.game-focus)>.wrap>header.topnav{border-color:#82634866;padding:16px 0}
+header.topnav .brand-text{font-family:var(--crown-serif);font-size:clamp(19px,3vw,28px);font-weight:700;letter-spacing:.025em;color:#f1ce96}
+header.topnav .brand-tag{letter-spacing:.12em;color:#c9b9a2}
+header.topnav .brand-crown{background:linear-gradient(150deg,#473023,#15151b);border-radius:10px;box-shadow:inset 0 0 0 1px #b98a5e88;animation:none}
+header.topnav .brand-crown::after{animation:none;display:none}
+body:not(.game-focus) header.topnav #buyTokensBtn{background:linear-gradient(135deg,#e8c58e,#b58b55);border:1px solid #f3d6a0;color:#271a10;border-radius:20px}
+body:not(.game-focus) header.topnav .btn{border-radius:10px;min-height:44px}
+header.topnav #avatarThumb{width:44px;height:44px;aspect-ratio:1;object-fit:cover;border:2px solid #b88f60}
+.crown-hero{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;min-height:220px;padding:28px;border:1px solid #b58e60;border-radius:16px;background:radial-gradient(ellipse at 80% 15%,#9b6f525e,transparent 48%),linear-gradient(122deg,#17151c 10%,#39212b 64%,#342721);box-shadow:inset 0 1px #ffe4bc30;grid-column:1/-1}
+.crown-hero::before{content:"";position:absolute;inset:9px;border:1px solid #e9bd7b23;border-radius:10px;pointer-events:none;z-index:-1}
+.crown-hero::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(125deg,transparent 55%,#6e25373b 55%,#772b3b80 65%,transparent 65%);z-index:-2}
+.crown-hero-copy{position:relative;z-index:1;max-width:64%;min-width:0}
+.crown-hero h1{margin:10px 0;color:#f9dfad;font:700 clamp(35px,6vw,68px)/1.02 var(--crown-serif);letter-spacing:-.025em;text-wrap:balance;text-shadow:0 2px 8px #0007}
+.crown-hero p{margin:10px 0 0;color:#e8d6c0;font:italic 500 clamp(15px,2vw,19px)/1.4 var(--crown-serif)}
+.crown-hero-knight{position:absolute;inset:3% 1% 0 auto;width:42%;height:96%;pointer-events:none;filter:drop-shadow(3px 8px 8px #0007);z-index:0}
+html.kf-fa .crown-hero-knight{inset:3% auto 0 1%;transform:scaleX(-1)}
+body.game-focus .crown-hero,body.online .crown-hero,body.computer-mode .crown-hero{display:none!important}
+body:not(.game-focus):not(.online):not(.computer-mode) #pageHome.active{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start;padding-top:16px}
+body:not(.game-focus):not(.online):not(.computer-mode) #pageHome.active>*{grid-column:1/-1;min-width:0;margin-block:0}
+body:not(.game-focus):not(.online):not(.computer-mode) #pageHome.active>.quickbar{grid-column:1/-1;grid-row:auto;align-self:stretch}
+body:not(.game-focus):not(.online):not(.computer-mode) #pageHome.active>:is(.tournament-bar,.league-bar,.roulette-bar,.bloodblade-bar){grid-column:auto;align-self:stretch}
+#pageHome .quickbar{background:linear-gradient(110deg,#612635,#29242b 70%,#252328);border:1px solid #c59b66;border-radius:14px;box-shadow:inset 0 1px #ffe4a833}
+#pageHome .quickbar::before{display:none}
+#pageHome .quickbar .quickplay{min-height:103px;height:auto;padding:14px 18px;gap:12px;border-radius:14px;background:transparent}
+#pageHome .quick-copy{max-width:none;flex:1}
+#pageHome .quick-copy::before{content:none}
+#pageHome .quick-title{font:700 clamp(24px,4vw,36px)/1.08 var(--crown-serif);letter-spacing:0;color:#fff0d3}
+#pageHome .quickstate{font-size:13px;color:#ead4b7}
+#pageHome .quick-copy small{color:#d5c3b8;max-width:48ch}
+#pageHome .arena-knight{position:static;width:76px;height:76px;flex:none;order:-1;opacity:1;transform:none}
+#pageHome .quick-arrow{align-self:center;width:36px;height:36px;background:#d7aa6d;color:#2a1c15;flex:none;box-shadow:none}
+#pageHome :is(#tournamentBtn,#leagueBtn,#rouletteBtn,#bloodbladeBtn){min-height:104px;height:100%;border-radius:14px;border:1px solid #967052;background:linear-gradient(120deg,#49232d,#1e1e26 78%);padding:12px 14px;color:#f4e4cd;box-shadow:inset 0 1px #e9c38a19;transition:transform .16s var(--crown-ease),border-color .16s}
+#pageHome #tournamentBtn:not(.registered):not(.live){background:linear-gradient(120deg,#582530,#211b24 78%);border-color:#a97c59}
+#pageHome #leagueBtn{background:linear-gradient(120deg,#273b50,#1b1d27 78%);border-color:#81939e}
+#pageHome #rouletteBtn{background:linear-gradient(120deg,#543924,#231d25 78%)}
+#pageHome #bloodbladeBtn{background:linear-gradient(120deg,#582635,#211b26 78%)}
+#pageHome :is(.tb-title,.league-name,.rb-title,.bloodblade-text strong){font:700 clamp(16px,2.6vw,25px)/1.1 var(--crown-serif);color:#fae7cc;letter-spacing:0;text-wrap:balance}
+#pageHome :is(.tb-sub,.rb-sub,.bloodblade-text small){color:#cbbbae;font-size:12px;overflow-wrap:anywhere}
+#pageHome :is(.cup-mark,.league-crest,.mode-emblem){width:50px;height:56px;flex:none;filter:drop-shadow(0 3px 4px #0008)}
+#pageHome .tb-timer{background:#17171d;color:#f0c987;border:1px solid #896744;border-radius:6px;font-variant-numeric:tabular-nums}
+#pageHome :is(.league-arrow,.mode-arrow){background:#1c1920;border-color:#a37c51;color:#eac98d}
+#pageHome .champion-banner{border:1px solid #97744f;border-radius:14px;background:linear-gradient(130deg,#30232b,#1b1c23);padding:12px 14px}
+#pageHome :is(.computer-panel,.history-section,.board-panel,.side),#pageTable .lb-wrap,#pageHonors .honors-container,#pageVip .vip-studio,#pageVipOffer .vip-studio{border-radius:14px;background:linear-gradient(145deg,#24242c,#171820);border-color:#806548;box-shadow:none}
+#pageHome :is(.computer-title,.history-head h2),#pageTable .lb-head h2{color:#f1d4a6;font-family:var(--crown-serif)}
+#pageHome .hist-row,#pageTable .lb-table-head,#pageTable .lb-list{background:#1e2028;border-color:#80654866;border-radius:9px}
+#pageHome .computer-head .btn.gold,#pageHome .side .btn.gold{background:linear-gradient(140deg,#f0ce93,#b88b52);border-color:#e6bb80;color:#281b12}
+body.game-focus:not(.kf-wc-title) .game-fullscreen{background:radial-gradient(ellipse at 75% 5%,#3c222c,#111217 62%);--bg3:#111217}
+body.game-focus:not(.kf-wc-title) .game-fullscreen :is(.gfs-topbar,.gfs-bottombar){background:linear-gradient(140deg,#29242c,#18191f);border-color:#b18c5d;box-shadow:inset 0 1px #efc68520}
+body.game-focus:not(.kf-wc-title) .game-fullscreen .gfs-board-wrap{background:transparent}
+body.game-focus:not(.kf-wc-title) .game-fullscreen #board{outline:2px solid #c59d64;outline-offset:-2px;box-shadow:0 0 18px #bd8c4530}
+body.game-focus:not(.kf-wc-title) .game-fullscreen .gfs-clock{background:#14151b;border:1px solid #98764c;color:#f9ead2;font-family:var(--crown-serif);font-variant-numeric:tabular-nums;border-radius:10px}
+body.game-focus:not(.kf-wc-title) .game-fullscreen .gfs-clock.active{background:linear-gradient(145deg,#ffe4b3,#c99d64);color:#28190f;border-color:#f4d29c}
+body.game-focus:not(.kf-wc-title) .game-fullscreen .gfs-avatar{border-color:#c09a62;object-fit:cover}
+body.game-focus:not(.kf-wc-title) .game-fullscreen .gfs-name{font-family:var(--crown-serif);color:#f7e4c7}
+body.game-focus:not(.kf-wc-title) .game-fullscreen .gfs-stat{color:#e4bc81}
+body.game-focus:not(.kf-wc-title) .game-fullscreen :is(.gfs-draw,.gfs-report){background:#25242c;border-color:#806548;color:#f0dfc5}
+body.game-focus:not(.kf-wc-title) .game-fullscreen .gfs-resign{background:#51232e;border-color:#ab6269;color:#ffdfd6}
+#leagueDialog{background:#111217;color:#f4e4d0;border:1px solid #ab8556;border-radius:16px;box-shadow:0 18px 55px #0008}
+#leagueDialog::backdrop{background:#07080bc9}
+#leagueDialog .tourn-head{background:linear-gradient(110deg,#4c2732,#1a1d29 76%);border-bottom:1px solid #a98157;padding:16px}
+#leagueDialogTitle{font:700 clamp(26px,4vw,38px)/1.1 var(--crown-serif);color:#f8dba7;letter-spacing:0}
+#leagueDialog #vipPanelLeague{background:#111217;padding:clamp(10px,3vw,24px)}
+#leagueDialog #vipPanelLeague :is(.kf-league-card,.kf-schedule-day,.kf-league-population){background:linear-gradient(145deg,#25242c,#181920);border-color:#806548;border-radius:14px;box-shadow:none}
+#leagueDialog #vipPanelLeague .kf-league-card-head h3,#leagueDialog #vipPanelLeague :is(.kf-schedule-title,.kf-league-standings-header h3){font-family:var(--crown-serif)!important;font-size:clamp(18px,3vw,23px)!important;color:#f5d7a3!important}
+#leagueDialog #vipPanelLeague .kf-league-card-head small{color:#cbbbad;font-size:12px}
+#leagueDialog #vipPanelLeague :is(.kf-league-day-select,.kf-league-option){background:#22242c;color:#f5e7d3;border-color:#94724e;border-radius:9px}
+#leagueDialog #vipPanelLeague .kf-league-option[aria-pressed=true]{background:linear-gradient(140deg,#5e2938,#34212a);border-color:#e0b678}
+#leagueDialog #vipPanelLeague .kf-league-slot:not(.mine):not(.theirs):not(.both):not(.reserved){background:#20212a;border-color:#786247;color:#f2e4d2}
+#leagueDialog #vipPanelLeague .kf-league-slot{min-height:44px;border-radius:8px}
+#leagueDialog #vipPanelLeague .kf-league-slot.mine{background:#dfba7f;color:#241a12;border-color:#f9dba2}
+#leagueDialog #vipPanelLeague .kf-league-slot.theirs{background:#71313d;border-color:#cd828a}
+#leagueDialog #vipPanelLeague .kf-league-slot.both{background:#235f46;border-color:#8dd6ab}
+#leagueDialog #vipPanelLeague .kf-league-save{background:linear-gradient(140deg,#f4d39b,#c49758);color:#27190e;border-radius:10px;box-shadow:none}
+#leagueDialog #vipPanelLeague .kf-schedule-day>summary{background:linear-gradient(115deg,#412531,#25232d);color:#f5d9a4;min-height:48px}
+#leagueDialog #vipPanelLeague .kf-schedule-match{background:#1d1e26;border-color:#806548;border-radius:12px;box-shadow:none}
+#leagueDialog #vipPanelLeague .kf-schedule-match.is-mine{background:linear-gradient(140deg,#392a29,#1f2028);border-color:#d6ad71}
+#leagueDialog #vipPanelLeague .kf-schedule-avatar{border-color:#cba36d;object-fit:cover}
+#leagueDialog #vipPanelLeague .kf-league-standings tr{background:#24252e}
+#leagueDialog #vipPanelLeague .kf-league-standings td{border-color:#80654855}
+#leagueDialog #vipPanelLeague :is(.kf-schedule-countdown,.kf-league-score,.kf-league-slot-count){font-variant-numeric:tabular-nums}
+#leagueDialog #vipPanelLeague :is(button,select,summary):focus-visible{outline:2px solid #ffdb9a;outline-offset:2px}
+@media(max-width:700px){
+body:not(.game-focus)>.wrap{width:calc(100% - 24px)}
+body:not(.game-focus)>.wrap>header.topnav{padding:10px 0;gap:8px}
+.crown-hero{min-height:185px;padding:20px}
+.crown-hero h1{font-size:clamp(31px,8.5vw,45px)}
+#pageHome .quickbar .quickplay{min-height:102px;padding:10px 12px;gap:8px}
+#pageHome .arena-knight{width:55px;height:62px}
+#pageHome .quick-title{font-size:25px}
+#pageHome .quick-copy small{font-size:10px!important}
+#pageHome .quick-arrow{width:30px;height:30px}
+#pageHome :is(#tournamentBtn,#leagueBtn,#rouletteBtn,#bloodbladeBtn){min-height:112px;padding:10px 8px;gap:7px;flex-wrap:wrap;align-content:center}
+#pageHome :is(.cup-mark,.league-crest,.mode-emblem){width:32px;height:40px}
+#pageHome :is(.tb-title,.league-name,.rb-title,.bloodblade-text strong){font-size:16px}
+#pageHome :is(.tb-sub,.rb-sub,.bloodblade-text small){font-size:11px}
+#pageHome .tb-timer{font-size:11px;min-width:0;margin-inline-start:auto}
+#pageHome :is(.league-arrow,.mode-arrow){width:24px;height:24px}
+#pageHome :is(.tb-left,.rb-left){gap:6px}
+body:not(.game-focus) header.topnav .nav-tabs{background:#111218;border-top:1px solid #a68155;box-shadow:0 -5px 18px #0005}
+body:not(.game-focus) header.topnav .nav-tabs .nav-tab.active{background:linear-gradient(150deg,#542733,#272028);color:#ffe0a7;box-shadow:inset 0 -2px #ba8b58}
+body:not(.game-focus) header.topnav .nav-tabs .nav-tab:not([hidden]){min-width:44px}
+#leagueDialog{width:calc(100% - 16px);border-radius:14px}
+#leagueDialog #vipPanelLeague .kf-league-card{padding:12px}
+}
+@media(max-width:355px){body:not(.game-focus):not(.online):not(.computer-mode) #pageHome.active{grid-template-columns:1fr}#pageHome .quick-title{font-size:23px}.crown-hero{min-height:165px}#pageHome :is(#tournamentBtn,#leagueBtn,#rouletteBtn,#bloodbladeBtn){min-height:80px}}
+@media(hover:hover) and (pointer:fine){#pageHome :is(#tournamentBtn,#leagueBtn,#rouletteBtn,#bloodbladeBtn):hover:not(:disabled){border-color:#e8bc80;filter:brightness(1.1);transform:translateY(-2px)}}
+@media(prefers-reduced-motion:no-preference){.crown-hero{animation:crown-appear .28s var(--crown-ease) both}@keyframes crown-appear{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}}
+@media(prefers-reduced-motion:reduce){.crown-hero,#pageHome :is(.quickplay,#tournamentBtn,#leagueBtn,#rouletteBtn,#bloodbladeBtn){animation:none!important;transition:none!important}}
+</style>
 </head>
 <body class="kf-home-active">
 <div id="kfTabGate"><p id="kfTabMessage" role="status"></p><button type="button" id="kfTabRetry" class="btn" hidden></button></div>
@@ -2401,6 +2516,8 @@ body:not(.game-focus) header.topnav .nav-tabs .nav-tab.active{color:var(--arena-
     </section>
   </div>
   <div class="page active" id="pageHome">
+<section class="crown-hero" aria-label="Kingsfall Chess"><div class="crown-hero-copy"><h1>Kingsfall Chess</h1><p>Every King Can Fall.</p></div><svg class="crown-hero-knight" viewBox="0 0 220 230" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="crown-hero-metal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f8e9c9"/><stop offset=".48" stop-color="#e4bc83"/><stop offset="1" stop-color="#946347"/></linearGradient></defs><g fill="none" stroke="#e9c58f" opacity=".27"><circle cx="110" cy="114" r="95"/><circle cx="110" cy="114" r="84"/><path d="M110 8v212M4 114h212M35 39l150 150M185 39 35 189" stroke-dasharray="2 7"/></g><g class="crown-hero-piece" transform="translate(22 26) scale(1.76)"><path d="M32.3 88Q32.3 82.7 33.6 78.3Q34.9 73.9 36.5 71.6Q37.4 70.4 39.1 68.4Q40.9 66.4 43.8 63.5Q47.3 60 48.8 57.8Q50.2 55.6 50.2 53.3Q50.2 52.3 50 51.4H49.6Q49.5 52.3 48 53.9Q46.5 55.5 44.4 56.1Q43.3 56.5 41.5 56.7Q39.7 57 37.3 57.2Q36 58.1 34.5 59.6Q33 61.1 31.4 63.3Q28.2 67.5 25.6 67.5Q22.8 67.5 21 66.8Q19.2 66.2 18.1 64.5L13.3 56.8Q14 55.4 14.8 53.2Q15.7 51.1 16.6 48.4Q17.6 45.6 18.6 43.6Q19.7 41.6 20.5 40.5Q22.4 38.1 23.6 33.5Q24.5 30.3 25.3 28.3Q26.1 26.3 27.6 24.8Q29.2 23.3 32.2 21.7Q33.2 18.6 33.2 15.1Q33.2 13.4 32.9 11.7Q32.7 10 32.3 8.3H34.9Q40.6 10.5 41.8 15.9H42.4Q42.9 14.9 43.1 12.6Q43.3 10.3 43.3 8.8Q43.3 7.9 43.2 6.9Q43.2 5.9 43.1 5.2H46.9Q50.1 6.9 52.1 10.5Q54 14 54 18.1Q60.7 20 66.7 24.9Q72.7 29.9 77.2 37.6Q81.6 45.2 83.7 55.2Q85.2 62.6 86 70.6Q86.7 78.5 86.7 87V88ZM72.2 80.8H79.4Q79.4 72.3 78.5 64.3Q77.5 56.4 75.6 49.7Q73.7 43 70.4 38.4Q68 35 65.6 32.4Q63.1 29.8 60.5 28.2L59.5 28.8Q64 32.6 67 37.2Q70 41.8 71.5 48.7Q73 55.6 73 66.6Q73 70.6 72.8 74.2Q72.7 77.7 72.2 80.8ZM34.7 34.6Q36.1 34.6 37.4 33.6Q38.7 32.5 40.1 32.5L40.9 32.6V31.6L37.9 30.8Q37.3 30.5 36.6 30.4Q35.9 30.3 35.2 30.3Q33.5 30.3 32.3 31Q31.2 31.6 31.2 32.8V33.6L31.3 34Q32.2 34.6 34.7 34.6ZM23.9 57.9Q24.2 56.4 25.4 54.4Q26.6 52.4 28.7 50.8L28.3 50.3Q25.3 50.4 23.4 51.9Q21.5 53.3 20.9 55.5Q21.4 56.4 22.3 57.1Q23.2 57.8 23.9 57.9Z" fill="url(#crown-hero-metal)" stroke="#251923" stroke-width="1.1" stroke-linejoin="round"/></g><path d="M68 210h84" stroke="#d7a876" opacity=".6"/></svg></section>
+
   <div class="champion-banner" id="championBanner">
     <span class="champion-trophy">🏆</span>
     <img id="championAvatar" alt="Champion avatar">
