@@ -2362,7 +2362,7 @@ const defenseRawCases=[
    "Think about king safety",
    "به امنیت شاه فکر کن"
   ],
-  "fen": "3qr3/2p1bkpn/prnp3p/4pN2/P3P3/1pP2Q2/1P1PRPPP/RNB3K1 b - - 0 18",
+  "fen": "3qr3/2p1bkpn/prnp3p/4pN2/P3P3/1pP2R2/1P1PQPPP/RNB3K1 b - - 0 18",
   "good": "e7f6",
   "bad": [
    "h6h5",
@@ -2382,8 +2382,8 @@ const defenseRawCases=[
   ],
   "target": "e8",
   "why": [
-   "Nd6+ uncovers a queen check along the f-file, and the knight attacks e8. After ...Kg8, Nxe8 takes the rook. ...Bf6 blocks the queen's checking line before the knight can uncover it.",
-   "Nd6+ با کنار رفتن اسب، کیش وزیر در ستون f را آشکار می‌کند و اسب به e8 حمله دارد. پس از Kg8، حرکت Nxe8 رخ را می‌گیرد. Bf6 پیشاپیش مسیر کیش وزیر را می‌بندد."
+   "Nd6+ uncovers a rook check along the f-file, and the knight attacks e8. After ...Kg8, Nxe8 takes the rook. ...Bf6 blocks the rook's checking line before the knight can uncover it.",
+   "Nd6+ با کنار رفتن اسب، کیش رخ در ستون f را آشکار می‌کند و اسب به e8 حمله دارد. پس از Kg8، حرکت Nxe8 رخ را می‌گیرد. Bf6 پیشاپیش مسیر کیش رخ را می‌بندد."
   ]
  },
  {
