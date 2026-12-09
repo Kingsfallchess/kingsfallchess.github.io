@@ -3004,7 +3004,7 @@ async function startKingsfall(){
     const retry=document.getElementById("kfTrainingRetry");
     if(status)status.textContent="Loading training… / در حال بارگیری آموزش…";
     if(retry)retry.hidden=true;
-    trainingLoad=loadScript("assets/training-1400.js?v=20261209-24").then(()=>window.kfTrainingReady===true).catch(error=>{console.warn(error);return false;}).then(ready=>{
+    trainingLoad=loadScript("assets/training-1400.js?v=20261209-25").then(()=>window.kfTrainingReady===true).catch(error=>{console.warn(error);return false;}).then(ready=>{
       if(!ready){if(status)status.textContent="Training could not load. / بارگیری آموزش ناموفق بود.";if(retry)retry.hidden=false;}
       return ready;
     }).finally(()=>{trainingLoad=null;});

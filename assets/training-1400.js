@@ -1952,6 +1952,14 @@ style.textContent+=`
 #pageTraining .kf-tr-black-intro-link.kf-tr-intro-ready{border-color:#24b66a;box-shadow:inset 0 0 0 1px #24b66a}
 #pageTraining .kf-tr-black-intro-link.kf-tr-intro-ready::after{content:"✓";color:#24b66a;font-size:23px;font-weight:900}
 `;
+style.textContent+=`
+/* Keep browser scroll anchoring away from the frequently rebuilt lesson content. */
+#pageTraining{overflow-anchor:none}
+#kfTrainingBoard{grid-template-rows:repeat(8,minmax(0,1fr));box-sizing:border-box}
+#pageTraining .kf-tr-step-nav{align-items:stretch}
+#pageTraining .kf-tr-step-nav button{height:64px;display:flex;align-items:center;justify-content:center;touch-action:manipulation}
+#kfTrainingTurn{min-height:2.8em;line-height:1.4}
+`;
 document.head.appendChild(style);
 const entry=document.getElementById("navTraining")||document.createElement("button");entry.id="navTraining";entry.classList.add("nav-tab");entry.dataset.page="training";entry.type="button";entry.innerHTML='<span class="nt-icon" aria-hidden="true">🎓</span><span class="nt-label">Training</span>';if(!entry.isConnected)themes.after(entry);
 const page=document.getElementById("pageTraining")||document.createElement("section");page.classList.add("page");page.id="pageTraining";if(!page.isConnected)home.before(page);
@@ -2071,7 +2079,29 @@ else if(view==="intro"){const panel=document.createElement("article");panel.clas
 else if(view==="repertoire"){lib.className+=" kf-tr-folderlist";lib.append(libraryButton("kf-tr-chapter kf-tr-intro-card","0",tr("Chapter 0 — ","فصل صفر — ")+pickText((repertoire==="b"?blackIntro:whiteIntro)[0]),repertoire==="b"?tr("Introduction · Against e4 and d4","مقدمه · مقابل e4 و d4"):tr("Introduction · The five-day plan","مقدمه · برنامه پنج‌روزه"),tr("›","‹"),()=>navigate("intro")));repertoireGroups(repertoire).forEach(g=>{const chapters=groupLessons(g);lib.append(libraryButton("kf-tr-folder",g.icon,pickText(g.title),pickText(g.side)+" · "+chapters.length+tr(" chapters · "," فصل · ")+progressLabel(chapters),tr("›","‹"),()=>navigate("group",g)));});}
 else if(view==="group"&&group){lib.className+=" kf-tr-chapterlist";if(group.id==="scandinavian")buildIntroDemo(lib,true);groupLessons(group).forEach(l=>lib.append(libraryButton("kf-tr-chapter",String(chapterNumber(l)),chapterName(l)+" · "+pickText(l.name),l.notes.length+tr(" guided moves"," حرکت آموزشی")+(done.has(l.id)?tr(" · Mastered"," · مسلط"):""),done.has(l.id)?"✓":tr("›","‹"),()=>openChapter(l))));}
 if(invalid.length){const msg=document.createElement("p");msg.className="kf-tr-muted";msg.textContent=tr("Some lessons are unavailable.","برخی درس‌ها در دسترس نیستند.");lib.append(msg);}}
-function render(){page.dir=fa?"rtl":"ltr";page.lang=fa?"fa":"en";entry.title=tr("Training","آموزش");entry.setAttribute("aria-label",entry.title);entry.querySelector(".nt-label").textContent=entry.title;
+// Preserve the visible board/navigation position only for updates inside the same lesson.
+let renderedLesson=null;
+function render(){
+ const active=view==="lesson"&&lesson&&renderedLesson===lesson&&page.classList.contains("active")&&!el("LessonView").hidden;
+ let anchor=null,top=0;
+ if(active){
+  const viewport=window.innerHeight||document.documentElement.clientHeight;
+  for(const node of [el("Next"),el("Board")]){
+   const rect=node.getBoundingClientRect();
+   if(rect.bottom>0&&rect.top<viewport){anchor=node;top=rect.top;break;}
+  }
+ }
+ renderContent();
+ renderedLesson=view==="lesson"?lesson:null;
+ if(anchor&&anchor.isConnected&&view==="lesson"&&renderedLesson===lesson){
+  const delta=anchor.getBoundingClientRect().top-top;
+  if(Number.isFinite(delta)&&Math.abs(delta)>1){
+   const root=document.scrollingElement||document.documentElement;
+   root.scrollTop+=delta;
+  }
+ }
+}
+function renderContent(){page.dir=fa?"rtl":"ltr";page.lang=fa?"fa":"en";entry.title=tr("Training","آموزش");entry.setAttribute("aria-label",entry.title);entry.querySelector(".nt-label").textContent=entry.title;
 el("Eyebrow").textContent=tr("KINGSFALL ACADEMY","آکادمی کینگزفال");
 el("Home").textContent=view==="hub"?tr("Back to Home","بازگشت به خانه"):view==="course"?tr("Back to Training","بازگشت به آموزش"):view==="repertoire"?tr("Back to Course","بازگشت به دوره"):(view==="group"||view==="intro")?tr("Back to Color","بازگشت به انتخاب رنگ"):tr("Back to Chapters","بازگشت به فصل‌ها");
 el("Breadcrumb").textContent=view==="hub"?"":tr("Training","آموزش")+" / "+courseName()+(["repertoire","group","lesson","intro"].includes(view)?" / "+repertoireTitle():"")+(view==="group"||view==="lesson"?" / "+pickText(group.title):"")+(view==="lesson"?" / "+chapterName(lesson):view==="intro"?" / "+tr("Chapter 0","فصل صفر"):"");
