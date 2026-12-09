@@ -2514,10 +2514,10 @@ function buildDefenseDemo(){
  const title=document.createElement("h2");title.textContent=tr("Video lesson · Discovered attack","آموزش ویدیویی · حمله برخاست");demo.append(title);
  const board=document.createElement("div");board.id="kfIntroBoard";board.setAttribute("aria-label",tr("Animated example","تخته نمایش آموزشی"));demo.append(board);
  const caption=document.createElement("p");caption.className="kf-intro-caption";caption.textContent=pickText(defenseBeats[0][2]);demo.append(stableIntroSlot(caption,defenseBeats.map(x=>pickText(x[2]))));
- const audio=document.createElement("audio");audio.preload="none";audio.src=defenseRecording;audio.controls=true;audio.setAttribute("aria-label",tr("Persian narration by Dariush","گویندگی فارسی داریوش"));audio.style.width="100%";demo.append(audio);
+ const audio=document.createElement("audio");audio.preload="none";audio.src=defenseRecording;audio.controls=true;audio.setAttribute("aria-label",tr("Persian narration","گویندگی فارسی"));audio.style.width="100%";demo.append(audio);
  const controls=document.createElement("div");controls.className="kf-intro-controls";demo.append(controls);
  const play=document.createElement("button");play.type="button";play.className="kf-tr-action kf-intro-play";play.textContent=tr("▶ Play video lesson","▶ پخش آموزش ویدیویی");controls.append(play);
- const status=document.createElement("p");status.className="kf-intro-audio-note kf-tr-muted";status.textContent=tr("Persian narration · Dariush · 56 seconds","گویندگی فارسی داریوش · ۵۶ ثانیه");status.setAttribute("role","status");demo.append(status);
+ const status=document.createElement("p");status.className="kf-intro-audio-note kf-tr-muted";status.textContent="";status.setAttribute("role","status");demo.append(status);
  let lastKey="";
  function drawAt(t){
   let i=0;while(i+1<defenseBeats.length&&t>=defenseBeats[i+1][0])i++;
