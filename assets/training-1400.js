@@ -2298,7 +2298,7 @@ const defenseRawCases=[
    "Look across the whole board",
    "تمام قطر تخته را ببین"
   ],
-  "fen": "r1q2rk1/4ppbp/p2pbnp1/1p6/1PPQNP1P/4B1P1/P3P1B1/2RR2K1 b - - 0 16",
+  "fen": "r1q2rk1/4ppbp/p2pbnp1/1p6/1P1QNP1P/4B1P1/P3P1B1/2RR2K1 b - - 0 16",
   "good": "d6d5",
   "bad": [
    "f8e8",
