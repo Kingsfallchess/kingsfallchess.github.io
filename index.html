@@ -2477,6 +2477,100 @@ html.kf-native-app #navAdmin,#navAdmin[hidden],body.game-focus #navTraining{disp
 @media (hover:none),(pointer:coarse){#pageHome :is(.quickplay,#tournamentBtn,#leagueBtn,#rouletteBtn,#bloodbladeBtn):hover{transform:none;filter:none}dialog::backdrop,#authDialog,.account-gate,#vsOverlay{backdrop-filter:none;-webkit-backdrop-filter:none}}
 @media(prefers-reduced-motion:reduce){#pageHome :is(.quickbar,.quickplay,#tournamentBtn,#leagueBtn,#rouletteBtn,#bloodbladeBtn){transition:none!important}}
 </style>
+<style id="kf-crown-royal-v2">
+/* Crown Edition II: a static, compact game-first royal visual system. */
+:root{--royal-gold:#e5bf84;--royal-edge:#a57b4e;--royal-ink:#f6ead7;--royal-muted:#c4b5a3;--royal-panel:linear-gradient(145deg,#22222a 0%,#111218 80%);--royal-red:linear-gradient(135deg,#682334,#2a121d 85%);--royal-art:url("data:image/webp;base64,UklGRjAPAABXRUJQVlA4ICQPAABwVACdASrcAIwAPxF6tFQsJySjKLWsgYAiCWIAxfzIK3TXajwe7QVc9M91+K60G5JrnIJTrlZr4NcyQSS+3hI/4dUy2+qhtjL1l54R3xk/yEbSg6pzq+dUUkWCCvuXUC5rqGZTpd8xhxBpbeGb4pEGZ8c0Yv1LmYXnbMtLa1kGjaXrgzyAZmgA6Zkq99l3lQShy2M2MS7+0laxuu8M4fd7Pb47OM0w5rHqD6j41dgfUVgIeQrtLPKGdpYVJHWrw85S3FnT76BYs3g9A0FC4f0dYjTKK7nYzDj6+xe1wHhvHQSS7IdIUeUADL3XxiWpOF/O9GZDOlFXKjFuHl7FWXMUbhwKjP52LvuR+sXYtZ57XKgbh9U4V1VYfkiUP/sPNMFRsEQL+kLPlMAH67bBzDuuwTwCzneNqQGlHaGnetflvqgRT8cHwk90VAEMhpbkE6aS9M6ie+Dk2L+4C+BFx27GF33H1haWh8IaO/d8yDXVhkJTc782qYB++sYbk4iitt1XBVHKXMkkEdKmukgmlXgza8ISkqWEc9yozMCRXOcPX0T22rL1zEOA+BBxAgP3BFyBgH0/vaMmnUOZzMpwYrUO+4QUh/9V5irBD6ldENUZu+Gt86baauBrMj4+PZLZP86QOW8F4FOZM3/w/m4v9TVjPizoQlBjgqi4nWgHgNDrOSfWLaJB1pSZ9ObT0B5aOC0XIeo3Y02HS2CN8z78GcnJjbbFiAOtks/Wc/ZVr45YFMyh5yn5KnNkOGCTZnR5j8r/rdpQDFO3yT6pEs+UilxWzSajPHx7MpdCZ4LaACT4Zw8QawRep/ttucHOhrNPVnsr2K/JwxwxBpT3slOpb7eo31gppcXv4KYmp2I4fzi5NpDxLmEzY278asvT4cg8DpUImWztkwRRAfCgCvAA/ukdIEhiDHzCRbIH6uXkufMbgg7lZeOpxAf93UOhZzUEO24fSPHW6v9iXnSpWZNubW8JgJHl6GrU1n5M5eEuvY/PsbudRR6zheUs6/foOvqQ7v4Tbwe64WwMFw+5pmvNbxMGTUbEMtep+RQ0bLcBmH4DgRovWj/k4OGmx4KU4tYUcQZWbHj3XMRrm2dbV1DejVVFl+B0hZkvccU+ehdfSglTM0DZOECFXRJdrkDQW5vxcmh/UB2fXvGRuQLIWfos1yRYTf85D8JsgXnFLHF8jhRoOFjsnXv44w7RYdrdsdgJTX4JQSoqVi39cmPVDKc0fZ6tY8T1SgyY4c7nrDb3++p9QKb4QftpLBwQABSywhhpkbiSWHwbCTgfK7feBgo/AWsAUUreAJ6XcSML4/btJ1qM3EPEwCAOg9pGs8rNMX0ZI35mc/Prcl1eAQ4NbsC8Gw8EzU9MR02t0xbmDU0/DABbHzjlrqD2XGDFu6rr4UQvLWIxlAU1426/2NMSG/U4He/DmJOCvQZiOK1B4U+07RMaMymlMvMPAkIGoA88ND1fQv7eZ0HiAhdnXK/dt/LrPx1lxEqwEwgzF3rHQr7zK9Ekq+h1F5bFG81JbupiZIM2w/1VFETjKuNnfZE04oUcteDzkCOW1fMy5ip8B245NM+uZpPeSmgEuSlNdESa1TsP/510ThL7UtvJgd3MDn6iW7Oz01WANdN/ZBWXdJdVLk+Yk+/gKoT2A2NBEwEs7+BnLR6v5/rJlaSlO6ENPYve/IHK/AFE4w8bPv5WykxT8cA/gDT1EsbGNCJo3b1DetEYp52nP5GKxUHDHBLhm5z5ru8o3MdDJmR+h0a5eDA9FPWhdUrqSlVmFxijeY+TWJ01qr0cMLXOpzdjFZ8MXECgozkZfvB0LGNZ69bzc1meCe0qGbQ1LbN4+cXezQjuNP+bxrjNltVBm9PUfAH56yaDXkzdabfKy7IXhudK2HNjnkoGbSRO42CokVPfUdYAz1lelrYpuctQABJgh+ext/o64OQOQqUdBtMwT93JnCKEjDEeIRiYMVw1dOQwJYtDZ9KDnASWGNE8tAfYgSBKNdJ6HmPhB9+xxU5Alp2g7+448hcKKJJ7HUiFLACz51R3Y574QXEFyE+xAPBOnKe/btA/3R1xKDj1RyViu5HMYLXbORBOATsXzqibdzj7vNMSAsZW6e7ghgxHxsggVagqfUsmPaxP3lSn/TzSuVDI0tWhejefUs8tvcRSsHuHjeMqevY2mvulhRa+lzJjlD8lJvXKCjAd5O4yG+lQYMMRyP8pdz/ilhqEIv/b40UwbWhwUfjpVhGn6m9LOPrG1MljOkTumzbUo1HCDyPa4Y/hA8Sa+rW7B9b1G+fB8I1n6DqVlxy58gSqp8F7IlXOE0TACTu4qL1zKEfIrm7fQ5tMR4ugHT3HKpSRSJiHmcQjg/7/FXhnUO3irmRsndMAFxkqlcakgP3I8x9sqAQWMaQFOIQ+xDDIAmZOHu7E6gxU22eAfebfw40FhNe4cg8U77CYooZN+L5JPRnIltx2gNnvpS16nUnkjgQE5A5Ed4kKU/IBpZi5v0XX/6SHCwOVwkz+g4xsu39sRaKgdAxeKk4YFu/rV6x+YCMluubyhl8u9JsKFlTFkms4bnLiJW0nvAn8VeLTLAuY/vbRHscSZTFnbpBBFZ3Myr5bVhpvtT8x3aw2cwug3etpujhQ69C1ecLGGFv8fbwU79GN+HIwMCZIMEsyPJEFrR/2gEEwygK9l4cF7emBkrwZZCqsm02FN+DM8gb/hQQnkEO1napElLrB91nIjfp0WBsikCZnQyCUS7PQ0sroPYla/RI1n3DTfZep8rFJrWRzNhNa0SNLLCaShNzzBHNSYJwzCaB92smHqjRuNEbXjlOfy0B+NKcd/UOLKOG+UMiuETjO94ONS6YeyR0j+aMdazbFK3BNZvYfdHcAH6rhutYReOutvIvoH1djWgcY4HF4X7W689aTNnLf1CpwTz6cd6YYpqkjL01izGL5BQEZLvVgUpb7GvOaJntOMbi8mM30/bFuYLDR1a5OjFTVEQWFHqqjf79KCs+iYsQlNGRYo+Qp9QQFL6qy76civ4XdHiCY9vhSwh18lAg8Gp3gvAJhzIUlg4/nF1zb8eUITeSuf1+VYe+tRlKxwPCpSda8l6RZ/1XsXO6A1eDIYT545kh0qwWiDnBhoNxJuGmH6FGyrdz1e+SkC+DMzixV6SxuM1/jVKaDwWk0KExUCPMns6y7BMLEaed/m7kQsRp5a9n5HfOhGmnmiNCq6jql8A77JxrAkKbXTkpH07vNpQmlnkklkCLM/wio7zXiysaQhTyHb1lkhgnUF7KqzyLJOpo7Wu4bATu/EkVpBr4dBrVAbOGykDEVNqL7O1vl9fDYGgVa3Pn27Z4v8SC17VAQ9DRkJ6rVIty8n+99kwcLwL3I2Qd3AoIXrNeMQCOvr+AsuVvzSC1noh3vTdGZtlJR6Sik+kGkyWwW5jrwVOs2LCLUvkp2lGdTUSVPKF9LmeW+DdK4IWqrCI3cLs00H63UxBHlGU0IPD5MHQV6UAqV24qGqnSh1URlt9NrhpG1DFBLX57ag0skfZ/lWKOI6wWiVDTGUF7XGcUz+NG0ojEBGCCT2C+MGkjYKuDfnyEdM6Cg6iizQ7mmiNwgddN2PQ0mE6DUmGOAMG13fW5evVen3XBjhK64We1bjvkIzv491QZbcIH1CV3mnMVidv3MHU3feEMmHKNLBIZvrJOKIiDIWPthuXFX9cs427eDJyB4VgIyPeBpDCx7nr6bItbbkj/ltYHJzVJqL9yRPEWe9YmGZwjJQMng3yTL7Mh4qAwip2Wd70yEYwvjrHtoarFe05XJ8Ay0swSnnv1ygkKYsHIuNcgqYqW8TZQLSFyvQgqwvUSKyx3UqiHLk1T2R+4wYbHGL8RLqWRZENFbunaqqfpTAMEA7n5Vh/uHcuVzcCS3aKgHb8sTwK2xzKo8q6h7nLFYNsinfghyq85Iw4UjVlIqwzxF4A/MpODnzWRFHxqoAlqknu7NjyvqVTD6/6fCN47vSqtzPu4f8s+m6vXsb67O+5ELgmEd1SkiMTs2NyhAVDz24Z/B16S9+XgVUaphMLIcA8bvluttHczudM+NF6pzCQtDwwC1SEJcX6C9YMoB37ybP0D4jAgP5DaWJZ+OmBjqGXkBO6eu4qPZftrUgeFSM/EA32rG+u8c2E7OR+vijtkkgYmzBZ2b8Lh8bhYwRWA1uHZIZcKw5eo2AiouQc52u6trprKAT+bol8EOqJ8OvrTe6Inb3NmqtaX2CiZ2LPQYAeNOisJSAtRC3noTNHlQK0UYlMGHPvg9jacXoF7QCM0QAa7AKkWxp98QntuAqYoJZyeYSfHFvhTkLNdDUn3QiykpcghdP6tsLFryOeWDthZkBbdcdTyw0PlmbBWkJUtK+O2I1Y9ccyuye0Bv+qMRivFua0GuMPWEEF38qcrCoP/fcazIVMT6UO1SAsatQ4e/8k1fqcW+V+gMP8qaWuSFGtO4ywDgOELPWKoWYncYU5dGwBpSdcZP3uhyCyOgj78JKVwdmDL2tAqGWAdszD0fa2HC5IkCAbBDfYWOgIRf6we3JbIR/pimXRVAoGTGOk5CA+D2bTcNvJuRp5DkroTsyZ4WIiTGo72wIDf0u5O2lOqRt0dBwQVejwOEzz7T3GgFHEDJ56X3E8he1P1NeOJ+M6JFgNN+fMpFvkxNsyBHUaA3YCSn5GdFWVyd7bhz4H8WTJpyli92jkaW3NUGyIzA56jOE0AlIUjV0lUVOlXcRgHESlqNGK2lCR9ddCDs3yk+pGaE4sSVCHWptBsXRUvntNOvv6DY+/lPjgFovHnZY0Fol/tt1OUGu9zIT6Evij9YYIZIQ6pNnQAU2Q5eqSmwDPCTe13Ki776OmVS8cYG7sKVpldR0FRDkkf3sB5nu8uGN8uTdNfBjN6jPqUAMrdNeNKqxg14yYpbImHcLnYrnQopdSy5kkFgYNNF0hDyoKKF6V+wxxiUT4MU+EG0fR6H8nIsAIKSPrgFttNB3xpS09/CEABfFzDTaYVFrJ33kOJDg9RE1i3qCWYkyAdNXe3ZFJWhJdO+5HoEU3QhCikBde72yZ1F40rlt9jYtQvHc+iVjTRpdanQRJ8C7ieiqR/cz5rc5m3vwMUFuZuwKMr80dFdbn+cRJ/TxwexihOFk4pY/0dTh5lelzwPGcOBWh5vzPwtvc6pfvyAAAA=")}
+body:not(.game-focus):not(.online):not(.computer-mode){background:#0c0d12;color:var(--royal-ink);--panel-bg1:#1a1b22;--panel-bg2:#111218;--line:#755633;--line2:#92704c;--text:var(--royal-ink);--muted:var(--royal-muted);--btn-bg:#202027;--btn-hover:#32242b;--gold2:#f7d8a1}
+body:not(.game-focus) > .wrap{width:min(1100px,calc(100% - 28px))}
+header.topnav .brand-text{color:#f3d09a;font:700 clamp(20px,4vw,31px)/1.05 Georgia,serif;letter-spacing:.08em}
+header.topnav .brand-crown{border-color:#d6ad76;background:linear-gradient(145deg,#412a1f,#19171a);border-radius:50%}
+header.topnav .topnav-right{min-width:0}
+header.topnav #avatarThumb{border:2px solid #d6ad76;box-shadow:0 0 0 2px #281c17}
+#pageHome .crown-hero{min-height:242px;background:linear-gradient(90deg,#0d0e15 6%,#0d0e15f5 26%,#11121ab5 47%,#14121910 72%),var(--royal-art) right center/auto 115% no-repeat,#13151c;border:1px solid #bb925f;border-radius:16px;box-shadow:inset 0 1px #ffdfa96b,0 3px 14px #0005}
+#pageHome .crown-hero::before{inset:5px;border-color:#e4bb7733;border-radius:12px}
+#pageHome .crown-hero::after{display:none}
+#pageHome .crown-hero-knight{display:none}
+#pageHome .crown-hero-copy{max-width:60%;padding:0 0 0 8px}
+#pageHome .crown-hero h1{font-size:clamp(34px,5.3vw,60px);line-height:1.04;letter-spacing:.015em;text-transform:uppercase;max-width:10ch;color:#f7d99d;text-shadow:0 2px 3px #0008}
+#pageHome .crown-hero p{font-size:clamp(12px,1.8vw,16px);font-style:normal;letter-spacing:.18em;color:#e3cda9;text-transform:uppercase}
+#pageHome .crown-hero-rule{width:64px;background:#d8b27e;box-shadow:none}
+html.kf-fa #pageHome .crown-hero{background:linear-gradient(270deg,#0d0e15 6%,#0d0e15f5 26%,#11121ab5 47%,#14121910 72%),var(--royal-art) left center/auto 115% no-repeat,#13151c}
+#pageHome .quickbar{background:linear-gradient(110deg,#5f2031 0%,#261821 34%,#18191f 70%),#1b1920;border-color:#d8b17a;box-shadow:inset 0 1px #fff0c47a,0 3px 12px #0004}
+#pageHome .quickbar .quickplay{min-height:112px}
+#pageHome .quick-title{color:#fff0d6}
+#pageHome .arena-knight{color:#e6c590}
+#pageHome .quick-arrow{background:linear-gradient(#413023,#211c1d);color:#f7d398;border:1px solid #bd935c;box-shadow:inset 0 1px #e6ba7d50}
+#pageHome :is(#tournamentBtn,#leagueBtn,#rouletteBtn,#bloodbladeBtn){border-color:#b08a5b;border-radius:13px;box-shadow:inset 0 1px #f7d49833;min-height:110px}
+#pageHome #tournamentBtn:not(.registered):not(.live){background:linear-gradient(125deg,#542332,#16171e 76%)}
+#pageHome #leagueBtn{background:linear-gradient(125deg,#252c3b,#14151b 74%);border-color:#ad8a5c}
+#pageHome #rouletteBtn{background:linear-gradient(125deg,#503020,#18181e 76%)}
+#pageHome #bloodbladeBtn{background:linear-gradient(125deg,#5b1729,#1c141b 76%);border-color:#c28765}
+#pageHome .champion-banner{background:linear-gradient(90deg,#1b1b22 30%,#1b1b22e8 64%,#1b1b2233),var(--royal-art) right center/auto 150% no-repeat,#1b1b22;border-color:#b18a5c}
+#pageHome .champion-label{color:#e9c68c;letter-spacing:.09em}
+#pageHome .champion-banner img{border-color:#d9b178}
+#pageHome :is(.computer-panel,.history-section,.board-panel,.side),#pageTable .lb-wrap,#pageHonors .honors-container,#pageVip .vip-studio,#pageVipOffer .vip-studio{background:var(--royal-panel);border-color:#9c794f;box-shadow:inset 0 1px #d9b07825}
+#pageTable .lb-head h2,#pageHonors .honors-container h1,#pageVip .vip-studio h2,#pageVipOffer .vip-studio h2{color:var(--royal-gold);font-family:Georgia,serif}
+#pageTable .lb-row,#pageHome .hist-row{background:#17191f;border-color:#8f704543}
+#pageVip .vip-choice:not(.selected){background:#191b22;border-color:#876742}
+#pageVip .vip-choice.selected{border-color:#e2b97f;background:#42222b}
+#pageHome .status,#history{background:#101116;border-color:#8d6a43}
+body:not(.theme-ocean):not([class*="vip-board-"]):not(.kf-wc-title){--board-light1:#f6e2c5;--board-light2:#d5b68f;--board-dark1:#805b42;--board-dark2:#62432f;--board-border:#b58950;--board-coord:#2c1c13}
+body:not(.theme-ocean):not([class*="vip-board-"]):not(.kf-wc-title) #board .square.dark .coords{color:#ffebc8;opacity:.9}
+body:not(.theme-ocean):not([class*="vip-board-"]):not(.kf-wc-title) #board .square.light .coords{color:#3f281a;opacity:.9}
+body.game-focus:not(.kf-wc-title) .game-fullscreen{background:linear-gradient(160deg,#281822 0%,#0c0d12 27%,#0c0d12 75%,#21151b 100%)}
+body.game-focus:not(.kf-wc-title) .game-fullscreen :is(.gfs-topbar,.gfs-bottombar){background:linear-gradient(135deg,#24232a,#111218 65%,#24151d);border:1px solid #b38a58;border-radius:13px;box-shadow:inset 0 1px #f4d2a13b;max-width:100%;margin-inline:auto;width:min(760px,100%);box-sizing:border-box}
+body.game-focus:not(.kf-wc-title) .game-fullscreen .gfs-topbar{flex-direction:row-reverse}
+body.game-focus:not(.kf-wc-title) .game-fullscreen .gfs-topbar .gfs-right{flex:1}
+body.game-focus:not(.kf-wc-title) .game-fullscreen .gfs-avatar{border:2px solid #deb47e;box-shadow:0 0 0 2px #36271e;object-fit:cover}
+body.game-focus:not(.kf-wc-title) .game-fullscreen .gfs-name{color:#fff1df}
+body.game-focus:not(.kf-wc-title) .game-fullscreen .gfs-stat{color:#dcb77c}
+body.game-focus:not(.kf-wc-title) .game-fullscreen .gfs-clock{background:linear-gradient(135deg,#222026,#111218);border:1px solid #a17b4e;border-radius:9px;color:#f4dfbb;box-shadow:none;transition:none;font-variant-numeric:tabular-nums}
+body.game-focus:not(.kf-wc-title) .game-fullscreen .gfs-clock.active{background:linear-gradient(145deg,#ffe6ba,#d0a064);border-color:#ffdfaa;color:#21140d;box-shadow:inset 0 1px #fff4d8}
+body.game-focus:not(.kf-wc-title) .game-fullscreen .gfs-board-wrap{background:transparent}
+body.game-focus:not(.kf-wc-title) .game-fullscreen #board{outline:2px solid #e6bb7c;outline-offset:-2px;box-shadow:inset 0 0 0 1px #c79c65}
+body.game-focus:not(.kf-wc-title) .game-fullscreen :is(.gfs-draw,.gfs-report){background:linear-gradient(145deg,#25242a,#14151a);border-color:#9c7951;color:#f5e1bd}
+body.game-focus:not(.kf-wc-title) .game-fullscreen .gfs-resign{background:linear-gradient(145deg,#6e2539,#33111e);border-color:#bd6d70;color:#ffe4d7}
+#leagueDialog{background:#0e1016;border-color:#c19a67}
+#leagueDialog .tourn-head{background:linear-gradient(90deg,#38212bee 12%,#151720e8 60%,#15172066),var(--royal-art) right center/auto 170% no-repeat,#171921;border-color:#b99260}
+#leagueDialog #vipPanelLeague{background:#101116}
+#leagueDialog #vipPanelLeague :is(.kf-league-card,.kf-schedule-day,.kf-league-population){background:var(--royal-panel);border-color:#a78053;box-shadow:inset 0 1px #e8c48d26}
+#leagueDialog #vipPanelLeague .kf-schedule-match.is-mine{background:linear-gradient(125deg,#45222e,#1c1c24);border-color:#d7ad72}
+#leagueDialog #vipPanelLeague .kf-schedule-day>summary{background:linear-gradient(110deg,#512532,#25222a);color:#ffdfaa}
+#leagueDialog #vipPanelLeague .kf-league-slot.mine{background:#dfb478;color:#23190f}
+#leagueDialog #vipPanelLeague .kf-league-slot.both{background:#225f46;color:#efffea}
+#leagueDialog #vipPanelLeague .kf-league-save{background:linear-gradient(135deg,#f9d99e,#c7995d);color:#23180e}
+body:not(.game-focus) :is(#profileDialog,#tokenShopDialog,#tournDialog,#vipThemeDialog,#analysisDialog){background:#14151b;border-color:#bd925e;color:#f5e7d4}
+body:not(.game-focus) :is(#profileDialog,#tokenShopDialog,#tournDialog,#vipThemeDialog,#analysisDialog) :is(.modal-head,.tourn-head){border-color:#a67b4c;background:linear-gradient(125deg,#3b202b,#181920)}
+#pageTraining :is(.kf-tr-panel,.kf-tr-course,.kf-tr-folder,.kf-tr-chapter){border-color:#9e784d!important}
+#pageTraining :is(.kf-tr-panel,.kf-tr-course,.kf-tr-folder){background:linear-gradient(140deg,#25212a,#15161d)!important}
+#pageTraining :is(h1,h2,h3){color:#ebc892}
+body:not(.game-focus) header.topnav .nav-tabs .nav-tab.active{background:linear-gradient(150deg,#632638,#28141f);color:#f9d69a;box-shadow:inset 0 -2px #e5b57a}
+body:not(.game-focus) header.topnav .nav-tabs .nav-tab .nt-icon{color:#e5bd86}
+@media(min-width:901px){
+#pageHome .crown-hero{min-height:265px}
+#pageHome .crown-hero-copy{padding-inline-start:25px}
+}
+@media(max-width:700px){
+body:not(.game-focus)>.wrap{width:calc(100% - 24px)}
+#pageHome .crown-hero{min-height:174px;padding:17px}
+#pageHome .crown-hero h1{font-size:clamp(26px,7vw,39px)}
+#pageHome .crown-hero p{letter-spacing:.12em;font-size:10px}
+#pageHome .crown-hero-copy{max-width:60%;padding-inline-start:0}
+#pageHome .quickbar .quickplay{min-height:94px}
+#pageHome :is(#tournamentBtn,#leagueBtn,#rouletteBtn,#bloodbladeBtn){min-height:98px}
+body:not(.game-focus) header.topnav .nav-tabs{background:#101117;border-top-color:#bd925e}
+}
+@media(max-width:900px){
+body.game-focus:not(.kf-wc-title) .game-fullscreen :is(.gfs-topbar,.gfs-bottombar){width:calc(100% - 12px);border-radius:11px}
+body.game-focus:not(.kf-wc-title) .game-fullscreen .gfs-topbar .gfs-avatar{border-width:2px}
+body.game-focus:not(.kf-wc-title) .game-fullscreen .gfs-board-wrap #board{max-width:100%;box-sizing:border-box}
+}
+@media(max-height:430px) and (orientation:landscape){
+body.game-focus:not(.kf-wc-title) .game-fullscreen :is(.gfs-topbar,.gfs-bottombar){border-radius:0;margin-inline:auto}
+}
+/* Retain previous anti-freeze changes: no ongoing decorative animation or new scripts. */
+@media(prefers-reduced-motion:reduce){#pageHome :is(.crown-hero,.quickplay,#tournamentBtn,#leagueBtn,#rouletteBtn,#bloodbladeBtn){transition:none!important;animation:none!important}}
+</style>
 </head>
 <body class="kf-home-active">
 <div id="kfTabGate"><p id="kfTabMessage" role="status"></p><button type="button" id="kfTabRetry" class="btn" hidden></button></div>
@@ -2546,7 +2640,7 @@ html.kf-native-app #navAdmin,#navAdmin[hidden],body.game-focus #navTraining{disp
   </div>
   <section class="page" id="pageTraining"><div style="max-width:560px;margin:24px auto;text-align:center"><h2>Training · آموزش</h2><p id="kfTrainingLoadStatus" role="status">Loading training… / در حال بارگیری آموزش…</p><button type="button" class="nav-tab" id="kfTrainingRetry" hidden>Retry · تلاش دوباره</button></div></section>
   <div class="page active" id="pageHome">
-<section class="crown-hero" aria-label="Kingsfall Chess"><div class="crown-hero-copy"><h1>Kingsfall Chess</h1><p>Every King Can Fall.</p></div><svg class="crown-hero-knight" viewBox="0 0 220 230" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="crown-hero-metal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f8e9c9"/><stop offset=".48" stop-color="#e4bc83"/><stop offset="1" stop-color="#946347"/></linearGradient></defs><g fill="none" stroke="#e9c58f" opacity=".27"><circle cx="110" cy="114" r="95"/><circle cx="110" cy="114" r="84"/><path d="M110 8v212M4 114h212M35 39l150 150M185 39 35 189" stroke-dasharray="2 7"/></g><g class="crown-hero-piece" transform="translate(22 26) scale(1.76)"><path d="M32.3 88Q32.3 82.7 33.6 78.3Q34.9 73.9 36.5 71.6Q37.4 70.4 39.1 68.4Q40.9 66.4 43.8 63.5Q47.3 60 48.8 57.8Q50.2 55.6 50.2 53.3Q50.2 52.3 50 51.4H49.6Q49.5 52.3 48 53.9Q46.5 55.5 44.4 56.1Q43.3 56.5 41.5 56.7Q39.7 57 37.3 57.2Q36 58.1 34.5 59.6Q33 61.1 31.4 63.3Q28.2 67.5 25.6 67.5Q22.8 67.5 21 66.8Q19.2 66.2 18.1 64.5L13.3 56.8Q14 55.4 14.8 53.2Q15.7 51.1 16.6 48.4Q17.6 45.6 18.6 43.6Q19.7 41.6 20.5 40.5Q22.4 38.1 23.6 33.5Q24.5 30.3 25.3 28.3Q26.1 26.3 27.6 24.8Q29.2 23.3 32.2 21.7Q33.2 18.6 33.2 15.1Q33.2 13.4 32.9 11.7Q32.7 10 32.3 8.3H34.9Q40.6 10.5 41.8 15.9H42.4Q42.9 14.9 43.1 12.6Q43.3 10.3 43.3 8.8Q43.3 7.9 43.2 6.9Q43.2 5.9 43.1 5.2H46.9Q50.1 6.9 52.1 10.5Q54 14 54 18.1Q60.7 20 66.7 24.9Q72.7 29.9 77.2 37.6Q81.6 45.2 83.7 55.2Q85.2 62.6 86 70.6Q86.7 78.5 86.7 87V88ZM72.2 80.8H79.4Q79.4 72.3 78.5 64.3Q77.5 56.4 75.6 49.7Q73.7 43 70.4 38.4Q68 35 65.6 32.4Q63.1 29.8 60.5 28.2L59.5 28.8Q64 32.6 67 37.2Q70 41.8 71.5 48.7Q73 55.6 73 66.6Q73 70.6 72.8 74.2Q72.7 77.7 72.2 80.8ZM34.7 34.6Q36.1 34.6 37.4 33.6Q38.7 32.5 40.1 32.5L40.9 32.6V31.6L37.9 30.8Q37.3 30.5 36.6 30.4Q35.9 30.3 35.2 30.3Q33.5 30.3 32.3 31Q31.2 31.6 31.2 32.8V33.6L31.3 34Q32.2 34.6 34.7 34.6ZM23.9 57.9Q24.2 56.4 25.4 54.4Q26.6 52.4 28.7 50.8L28.3 50.3Q25.3 50.4 23.4 51.9Q21.5 53.3 20.9 55.5Q21.4 56.4 22.3 57.1Q23.2 57.8 23.9 57.9Z" fill="url(#crown-hero-metal)" stroke="#251923" stroke-width="1.1" stroke-linejoin="round"/></g><path d="M68 210h84" stroke="#d7a876" opacity=".6"/></svg></section>
+<section class="crown-hero" aria-label="Kingsfall Chess"><div class="crown-hero-copy"><h1>Every King Can Fall.</h1><p>Kingsfall Chess</p></div><svg class="crown-hero-knight" viewBox="0 0 220 230" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="crown-hero-metal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f8e9c9"/><stop offset=".48" stop-color="#e4bc83"/><stop offset="1" stop-color="#946347"/></linearGradient></defs><g fill="none" stroke="#e9c58f" opacity=".27"><circle cx="110" cy="114" r="95"/><circle cx="110" cy="114" r="84"/><path d="M110 8v212M4 114h212M35 39l150 150M185 39 35 189" stroke-dasharray="2 7"/></g><g class="crown-hero-piece" transform="translate(22 26) scale(1.76)"><path d="M32.3 88Q32.3 82.7 33.6 78.3Q34.9 73.9 36.5 71.6Q37.4 70.4 39.1 68.4Q40.9 66.4 43.8 63.5Q47.3 60 48.8 57.8Q50.2 55.6 50.2 53.3Q50.2 52.3 50 51.4H49.6Q49.5 52.3 48 53.9Q46.5 55.5 44.4 56.1Q43.3 56.5 41.5 56.7Q39.7 57 37.3 57.2Q36 58.1 34.5 59.6Q33 61.1 31.4 63.3Q28.2 67.5 25.6 67.5Q22.8 67.5 21 66.8Q19.2 66.2 18.1 64.5L13.3 56.8Q14 55.4 14.8 53.2Q15.7 51.1 16.6 48.4Q17.6 45.6 18.6 43.6Q19.7 41.6 20.5 40.5Q22.4 38.1 23.6 33.5Q24.5 30.3 25.3 28.3Q26.1 26.3 27.6 24.8Q29.2 23.3 32.2 21.7Q33.2 18.6 33.2 15.1Q33.2 13.4 32.9 11.7Q32.7 10 32.3 8.3H34.9Q40.6 10.5 41.8 15.9H42.4Q42.9 14.9 43.1 12.6Q43.3 10.3 43.3 8.8Q43.3 7.9 43.2 6.9Q43.2 5.9 43.1 5.2H46.9Q50.1 6.9 52.1 10.5Q54 14 54 18.1Q60.7 20 66.7 24.9Q72.7 29.9 77.2 37.6Q81.6 45.2 83.7 55.2Q85.2 62.6 86 70.6Q86.7 78.5 86.7 87V88ZM72.2 80.8H79.4Q79.4 72.3 78.5 64.3Q77.5 56.4 75.6 49.7Q73.7 43 70.4 38.4Q68 35 65.6 32.4Q63.1 29.8 60.5 28.2L59.5 28.8Q64 32.6 67 37.2Q70 41.8 71.5 48.7Q73 55.6 73 66.6Q73 70.6 72.8 74.2Q72.7 77.7 72.2 80.8ZM34.7 34.6Q36.1 34.6 37.4 33.6Q38.7 32.5 40.1 32.5L40.9 32.6V31.6L37.9 30.8Q37.3 30.5 36.6 30.4Q35.9 30.3 35.2 30.3Q33.5 30.3 32.3 31Q31.2 31.6 31.2 32.8V33.6L31.3 34Q32.2 34.6 34.7 34.6ZM23.9 57.9Q24.2 56.4 25.4 54.4Q26.6 52.4 28.7 50.8L28.3 50.3Q25.3 50.4 23.4 51.9Q21.5 53.3 20.9 55.5Q21.4 56.4 22.3 57.1Q23.2 57.8 23.9 57.9Z" fill="url(#crown-hero-metal)" stroke="#251923" stroke-width="1.1" stroke-linejoin="round"/></g><path d="M68 210h84" stroke="#d7a876" opacity=".6"/></svg></section>
   <div class="champion-banner" id="championBanner">
     <span class="champion-trophy">🏆</span>
     <img id="championAvatar" alt="Champion avatar">
