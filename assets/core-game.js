@@ -91,6 +91,7 @@ function showPage(name){
   if(name==="vip"||name==="vipOffer")return openVerifiedVipPage(request);
   vipSessionId=null;
   displayPage(name);
+  if(name==="training"&&typeof window.kfEnsureTraining==="function")window.kfEnsureTraining();
 }
 function displayPage(name){
   if(name === "admin" && window.kfIsNativeApp) return;
@@ -107,6 +108,7 @@ function displayPage(name){
   if(navTabsEl) navTabsEl.classList.toggle("honors-active", name === "honors");
   if(navTabsEl) navTabsEl.classList.toggle("themes-active", tabName === "vip");
   if(navTabsEl) navTabsEl.classList.toggle("admin-active", name === "admin");
+  if(navTabsEl) navTabsEl.classList.toggle("training-active", name === "training");
   if(name === "table") loadLeaderboard();
   if(name === "honors") loadHonors();
   if(name === "admin") loadAdminPanel();
@@ -116,43 +118,49 @@ $("navTable").onclick = function(){ showPage("table"); };
 
 /* ===== Mobile swipe nav ===== */
 (function initSwipeNav(){
-  var startX = 0, startY = 0, startTime = 0;
-  var SWIPE_MIN = 70;
-  var SWIPE_MAX_TIME = 700;
-  document.addEventListener("touchstart", function(e){
-    if(document.body.classList.contains("game-focus")) return;
-    if(document.querySelector("dialog[open]")) return;
-    if(e.target && e.target.closest && e.target.closest("#board")) return;
-    if(e.touches.length !== 1) return;
-    startX = e.touches[0].clientX;
-    startY = e.touches[0].clientY;
-    startTime = Date.now();
-  }, {passive:true});
-  document.addEventListener("touchend", function(e){
-    if(document.body.classList.contains("game-focus")) return;
-    if(document.querySelector("dialog[open]")) return;
-    if(e.target && e.target.closest && e.target.closest("#board")) return;
-    if(!e.changedTouches || e.changedTouches.length !== 1) return;
-    var dx = e.changedTouches[0].clientX - startX;
-    var dy = e.changedTouches[0].clientY - startY;
-    var dt = Date.now() - startTime;
-    if(dt > SWIPE_MAX_TIME) return;
-    if(Math.abs(dx) < SWIPE_MIN) return;
-    if(Math.abs(dx) < Math.abs(dy) * 1.5) return;
-    var current = document.querySelector(".page.active");
-    if(!current) return;
-    // Ordered mobile navigation: Home → Table → Honors → Themes → Admin (owner only).
-    var canAdmin = !window.kfIsNativeApp && !!currentUser && currentUser.id === adminOwnerId;
-    var isThemes = current.id === "pageVip" || current.id === "pageVipOffer";
-    if(dx < 0 && current.id === "pageHome") showPage("table");
-    else if(dx < 0 && current.id === "pageTable") showPage("honors");
-    else if(dx < 0 && current.id === "pageHonors") showPage("vip");
-    else if(dx < 0 && isThemes && canAdmin) showPage("admin");
-    else if(dx > 0 && current.id === "pageAdmin" && canAdmin) showPage("vip");
-    else if(dx > 0 && isThemes) showPage("honors");
-    else if(dx > 0 && current.id === "pageHonors") showPage("table");
-    else if(dx > 0 && current.id === "pageTable") showPage("home");
-  }, {passive:true});
+  var gesture=null;
+  var SWIPE_MIN=70, SWIPE_MAX_TIME=700;
+  function blocked(e){
+    return document.body.classList.contains("game-focus") || !!document.querySelector("dialog[open]") ||
+      !!(e.target && e.target.closest && e.target.closest("#board,#pageTraining,input,textarea,select"));
+  }
+  document.addEventListener("touchstart",function(e){
+    gesture=null;
+    if(blocked(e)||e.touches.length!==1)return;
+    var current=document.querySelector(".page.active");
+    if(!current)return;
+    gesture={x:e.touches[0].clientX,y:e.touches[0].clientY,time:Date.now(),id:e.touches[0].identifier,page:current.id,version:vipNavigationVersion};
+  },{passive:true});
+  document.addEventListener("touchcancel",function(){gesture=null;},{passive:true});
+  document.addEventListener("touchend",function(e){
+    var g=gesture;gesture=null;
+    if(!g||blocked(e)||!e.changedTouches||e.changedTouches.length!==1)return;
+    var touch=e.changedTouches[0];
+    if(touch.identifier!==g.id||Date.now()-g.time>SWIPE_MAX_TIME)return;
+    var dx=touch.clientX-g.x,dy=touch.clientY-g.y;
+    if(Math.abs(dx)<SWIPE_MIN||Math.abs(dx)<Math.abs(dy)*1.5)return;
+    var current=document.querySelector(".page.active");
+    if(!current||current.id!==g.page||g.version!==vipNavigationVersion)return;
+    var canAdmin=!window.kfIsNativeApp&&!!currentUser&&currentUser.id===adminOwnerId;
+    var isThemes=current.id==="pageVip"||current.id==="pageVipOffer";
+    if(dx<0&&current.id==="pageHome")showPage("table");
+    else if(dx<0&&current.id==="pageTable")showPage("honors");
+    else if(dx<0&&current.id==="pageHonors")showPage("vip");
+    else if(dx<0&&isThemes){
+      // Do not skip Training while its optional module is still loading.
+      if($("pageTraining")&&$("navTraining"))showPage("training");
+      else if(typeof window.kfEnsureTraining==="function")window.kfEnsureTraining().then(function(ready){
+        if(ready&&document.querySelector(".page.active")===current&&g.version===vipNavigationVersion)showPage("training");
+        else if(!ready&&document.querySelector(".page.active")===current&&typeof toast==="function")toast("Training could not load. Please try again.","error");
+      });
+    }
+    else if(dx<0&&current.id==="pageTraining"&&canAdmin)showPage("admin");
+    else if(dx>0&&current.id==="pageAdmin"&&canAdmin)showPage("training");
+    else if(dx>0&&current.id==="pageTraining")showPage("vip");
+    else if(dx>0&&isThemes)showPage("honors");
+    else if(dx>0&&current.id==="pageHonors")showPage("table");
+    else if(dx>0&&current.id==="pageTable")showPage("home");
+  },{passive:true});
 })();
   /* ===== GLOBAL STATE ===== */
 var boardEl = $("board");
@@ -1863,7 +1871,7 @@ async function kfPollQueueOnce(){
     .maybeSingle();
   if(res.error || !kfQueueSearching || !currentUser || currentUser.id!==queueUserId) return;
   var data = res.data;
-  if(data?.status==="waiting"&&!pendingQueueIsRoulette&&!pendingQueueIsBloodblade&&kfFeatureFlags.quick_play_bot===true&&Date.now()-Date.parse(data.queued_at)>=10000){
+  if(data?.status==="waiting"&&!pendingQueueIsRoulette&&!pendingQueueIsBloodblade&&kfFeatureFlags.quick_play_bot===true&&Date.now()-Date.parse(data.queued_at)>=25000){
     var fallback=await sb.rpc("kf_quick_play_bot_fallback");
     if(!kfQueueSearching||!currentUser||currentUser.id!==queueUserId)return;
     if(!fallback.error&&fallback.data?.status==="matched")data=Object.assign({},data,fallback.data);

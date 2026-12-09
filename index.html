@@ -2052,6 +2052,20 @@ header.topnav :is(button,a):focus-visible,
   header.topnav .nav-tabs::before, header.topnav .nav-tabs::after { animation: none; opacity: 1; }
 }
 </style>
+<style>
+body.game-focus #navTraining{display:none!important}
+#kfTrainingRetry[hidden]{display:none!important}
+@media(max-width:700px){
+.nav-tabs #navTraining{transform:translate(-50%,-50%) translateX(30px);opacity:0;pointer-events:none}
+.nav-tabs.training-active .nav-tab:not(#navTraining){transform:translate(-50%,-50%) translateX(-90px) scale(.65);opacity:0;pointer-events:none}
+.nav-tabs.training-active #navTraining{transform:translate(-50%,-50%) translateX(-30px);opacity:1;pointer-events:auto}
+.nav-tabs.themes-active::after,html.kf-native-app .nav-tabs.themes-active::after{display:block;right:48px}
+.nav-tabs.training-active::after{display:none}
+.nav-tabs.training-active:has(#navAdmin:not([hidden]))::after{display:block;right:48px}
+html.kf-native-app .nav-tabs.training-active::after{display:none}
+.nav-tabs.training-active::before{content:"‹";position:absolute;left:-5px;top:50%;transform:translateY(-50%);color:var(--gold);font-size:22px;font-weight:900;line-height:1;pointer-events:none}
+}
+</style>
 <style id="kf-arena-experiment">
 
 /* ARENA / 2026 — isolated visual experiment. No engine, timers or auth changes. */
@@ -2449,6 +2463,11 @@ body:not(.game-focus) header.topnav .nav-tabs .nav-tab:not([hidden]){min-width:4
 @media(prefers-reduced-motion:no-preference){.crown-hero{animation:crown-appear .28s var(--crown-ease) both}@keyframes crown-appear{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}}
 @media(prefers-reduced-motion:reduce){.crown-hero,#pageHome :is(.quickplay,#tournamentBtn,#leagueBtn,#rouletteBtn,#bloodbladeBtn){animation:none!important;transition:none!important}}
 </style>
+<style id="kf-crown-sync">
+/* Preserve every current tab, including Training; avoid crowding small screens. */
+@media(max-width:700px){body:not(.game-focus) header.topnav .nav-tabs .nav-tab:not([hidden]){transform:none!important;opacity:1!important;pointer-events:auto!important;min-width:0;flex:1 1 0}body:not(.game-focus) header.topnav .nav-tabs .nav-tab .nt-label{font-size:clamp(9px,2.6vw,11px);overflow-wrap:anywhere}body:not(.game-focus) header.topnav .nav-tabs::before,body:not(.game-focus) header.topnav .nav-tabs::after{display:none!important}}
+html.kf-native-app #navAdmin,#navAdmin[hidden],body.game-focus #navTraining{display:none!important}
+</style>
 </head>
 <body class="kf-home-active">
 <div id="kfTabGate"><p id="kfTabMessage" role="status"></p><button type="button" id="kfTabRetry" class="btn" hidden></button></div>
@@ -2477,6 +2496,7 @@ body:not(.game-focus) header.topnav .nav-tabs .nav-tab:not([hidden]){min-width:4
   <span class="nt-label">Honors</span>
         </button>
         <button class="nav-tab" id="navVip" type="button" data-page="vip" title="Themes" aria-label="Themes"><span class="nt-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 21 9 12 21 3 9zM3 9h18M8 9l4 12 4-12M8 9l4-6 4 6"/></svg></span><span class="nt-label">Themes</span></button>
+        <button class="nav-tab" id="navTraining" type="button" data-page="training" title="Training" aria-label="Training"><span class="nt-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 9 10-5 10 5-10 5zM6 11v6q6 5 12 0v-6M22 9v7"/></svg></span><span class="nt-label">Training</span></button>
         <button class="nav-tab" id="navAdmin" type="button" data-page="admin" hidden><span class="nt-icon admin-knight-icon" aria-hidden="true"><svg viewBox="0 0 64 64" width="30" height="30" xmlns="http://www.w3.org/2000/svg" focusable="false"><defs><linearGradient id="knightSteel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".42" stop-color="#cfd9e6"/><stop offset=".75" stop-color="#7b8b9f"/><stop offset="1" stop-color="#e8f0f6"/></linearGradient><linearGradient id="knightField" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#213858"/><stop offset="1" stop-color="#0b152b"/></linearGradient></defs><circle cx="32" cy="32" r="30" fill="url(#knightField)" stroke="#c7a65e" stroke-width="2"/><path d="M18 53 21 44 13 39 16 32 12 23 18 15 30 10 41 14 47 23 50 34 46 39 52 52Z" fill="url(#knightSteel)" stroke="#42546b" stroke-width="2"/><path d="m23 18 10-7 10 7 4 12-5-4-6-10-8 12-9 3z" fill="#f5f7fa" stroke="#8494a8" stroke-width="1.3"/><path d="m19 31 16-4 11 5-5 5-19-1z" fill="#17253b" stroke="#9eafc4" stroke-width="1.5"/><path d="m29 35 3 16 10-13-5 2-3 7-1-13z" fill="#5e7188"/><path d="m18 51 11-6 7 7 9-9 4 10" fill="none" stroke="#f1dfad" stroke-width="2"/><path d="m30 10 2-7 5 7" fill="#d9c18b" stroke="#66522c" stroke-width="1"/></svg></span><span class="nt-label">Admin</span></button>
       </nav>
     </div>
@@ -2515,9 +2535,9 @@ body:not(.game-focus) header.topnav .nav-tabs .nav-tab:not([hidden]){min-width:4
       </div>
     </section>
   </div>
+  <section class="page" id="pageTraining"><div style="max-width:560px;margin:24px auto;text-align:center"><h2>Training · آموزش</h2><p id="kfTrainingLoadStatus" role="status">Loading training… / در حال بارگیری آموزش…</p><button type="button" class="nav-tab" id="kfTrainingRetry" hidden>Retry · تلاش دوباره</button></div></section>
   <div class="page active" id="pageHome">
 <section class="crown-hero" aria-label="Kingsfall Chess"><div class="crown-hero-copy"><h1>Kingsfall Chess</h1><p>Every King Can Fall.</p></div><svg class="crown-hero-knight" viewBox="0 0 220 230" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="crown-hero-metal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f8e9c9"/><stop offset=".48" stop-color="#e4bc83"/><stop offset="1" stop-color="#946347"/></linearGradient></defs><g fill="none" stroke="#e9c58f" opacity=".27"><circle cx="110" cy="114" r="95"/><circle cx="110" cy="114" r="84"/><path d="M110 8v212M4 114h212M35 39l150 150M185 39 35 189" stroke-dasharray="2 7"/></g><g class="crown-hero-piece" transform="translate(22 26) scale(1.76)"><path d="M32.3 88Q32.3 82.7 33.6 78.3Q34.9 73.9 36.5 71.6Q37.4 70.4 39.1 68.4Q40.9 66.4 43.8 63.5Q47.3 60 48.8 57.8Q50.2 55.6 50.2 53.3Q50.2 52.3 50 51.4H49.6Q49.5 52.3 48 53.9Q46.5 55.5 44.4 56.1Q43.3 56.5 41.5 56.7Q39.7 57 37.3 57.2Q36 58.1 34.5 59.6Q33 61.1 31.4 63.3Q28.2 67.5 25.6 67.5Q22.8 67.5 21 66.8Q19.2 66.2 18.1 64.5L13.3 56.8Q14 55.4 14.8 53.2Q15.7 51.1 16.6 48.4Q17.6 45.6 18.6 43.6Q19.7 41.6 20.5 40.5Q22.4 38.1 23.6 33.5Q24.5 30.3 25.3 28.3Q26.1 26.3 27.6 24.8Q29.2 23.3 32.2 21.7Q33.2 18.6 33.2 15.1Q33.2 13.4 32.9 11.7Q32.7 10 32.3 8.3H34.9Q40.6 10.5 41.8 15.9H42.4Q42.9 14.9 43.1 12.6Q43.3 10.3 43.3 8.8Q43.3 7.9 43.2 6.9Q43.2 5.9 43.1 5.2H46.9Q50.1 6.9 52.1 10.5Q54 14 54 18.1Q60.7 20 66.7 24.9Q72.7 29.9 77.2 37.6Q81.6 45.2 83.7 55.2Q85.2 62.6 86 70.6Q86.7 78.5 86.7 87V88ZM72.2 80.8H79.4Q79.4 72.3 78.5 64.3Q77.5 56.4 75.6 49.7Q73.7 43 70.4 38.4Q68 35 65.6 32.4Q63.1 29.8 60.5 28.2L59.5 28.8Q64 32.6 67 37.2Q70 41.8 71.5 48.7Q73 55.6 73 66.6Q73 70.6 72.8 74.2Q72.7 77.7 72.2 80.8ZM34.7 34.6Q36.1 34.6 37.4 33.6Q38.7 32.5 40.1 32.5L40.9 32.6V31.6L37.9 30.8Q37.3 30.5 36.6 30.4Q35.9 30.3 35.2 30.3Q33.5 30.3 32.3 31Q31.2 31.6 31.2 32.8V33.6L31.3 34Q32.2 34.6 34.7 34.6ZM23.9 57.9Q24.2 56.4 25.4 54.4Q26.6 52.4 28.7 50.8L28.3 50.3Q25.3 50.4 23.4 51.9Q21.5 53.3 20.9 55.5Q21.4 56.4 22.3 57.1Q23.2 57.8 23.9 57.9Z" fill="url(#crown-hero-metal)" stroke="#251923" stroke-width="1.1" stroke-linejoin="round"/></g><path d="M68 210h84" stroke="#d7a876" opacity=".6"/></svg></section>
-
   <div class="champion-banner" id="championBanner">
     <span class="champion-trophy">🏆</span>
     <img id="championAvatar" alt="Champion avatar">
@@ -3375,8 +3395,27 @@ async function startKingsfall(){
     }
   }
   window.Chess = KingsfallChess;
-  const kingsfallChunks = ["assets/core-start.js","assets/vip.js?v=league-second-chance-20261203","assets/core-game.js?v=tournament-entry-20261206","assets/analysis.js?v=c4a3fd5","assets/core-final.js?v=wallet-header-20261202","assets/chat.js","assets/i18n.js?v=history-pgn-20261204"];
+  const kingsfallChunks = ["assets/core-start.js","assets/vip.js?v=league-second-chance-20261203","assets/core-game.js?v=training-nav-stable-20261209","assets/analysis.js?v=c4a3fd5","assets/core-final.js?v=wallet-header-20261202","assets/chat.js","assets/i18n.js?v=history-pgn-20261204"];
   for(const source of kingsfallChunks) await loadScript(source);
+  // The Training tab and its page are part of the initial HTML. Loading the
+  // optional lesson module must never remove them or skip the tab.
+  let trainingLoad=null;
+  window.kfEnsureTraining=function(){
+    if(window.kfTrainingReady===true)return Promise.resolve(true);
+    if(trainingLoad)return trainingLoad;
+    const status=document.getElementById("kfTrainingLoadStatus");
+    const retry=document.getElementById("kfTrainingRetry");
+    if(status)status.textContent="Loading training… / در حال بارگیری آموزش…";
+    if(retry)retry.hidden=true;
+    trainingLoad=loadScript("assets/training-1400.js?v=20261209-training-responsive-11").then(()=>window.kfTrainingReady===true).catch(error=>{console.warn(error);return false;}).then(ready=>{
+      if(!ready){if(status)status.textContent="Training could not load. / بارگیری آموزش ناموفق بود.";if(retry)retry.hidden=false;}
+      return ready;
+    }).finally(()=>{trainingLoad=null;});
+    return trainingLoad;
+  };
+  document.getElementById("navTraining").onclick=()=>{if(!document.body.classList.contains("game-focus")){showPage("training");window.scrollTo(0,0);}};
+  document.getElementById("kfTrainingRetry").onclick=()=>window.kfEnsureTraining();
+  await window.kfEnsureTraining();
   // Quick Play AI practice only: use a dedicated local Stockfish worker.
   // Its suggestions are accepted only for the authenticated human's own
   // unranked bot session, exact server FEN, and legal bot turn.
