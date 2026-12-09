@@ -2238,7 +2238,7 @@ const defenseRawCases=[
    "Look beyond your own plan",
    "فراتر از نقشه خودت نگاه کن"
   ],
-  "fen": "r1b2rk1/pp3ppp/2Nqp3/2P4n/1bp5/3BP3/PP2NPPP/R1BQ1RK1 b - - 0 11",
+  "fen": "r1b2rk1/pp3ppp/2Nqp3/7n/1bp5/3BP3/PP2NPPP/R1BQ1RK1 b - - 0 11",
   "good": "d6c5",
   "bad": [
    "a7a6",
@@ -2259,8 +2259,8 @@ const defenseRawCases=[
   ],
   "target": "d6",
   "why": [
-   "White's bishop d3 hides the queen on d1. Bxh7+ forces a response and opens the d-file. After Kxh7, Qxd6 wins the queen. Qxc5 takes the queen out of the line.",
-   "فیل d3 سفید جلوی وزیر d1 است. Bxh7+ هم کیش می‌دهد و هم ستون d را باز می‌کند. پس از Kxh7، حرکت Qxd6 وزیر را می‌گیرد. Qxc5 وزیر سیاه را از ستون خطر خارج می‌کند."
+   "White's bishop d3 hides the queen on d1. Bxh7+ forces a response and opens the d-file. After Kxh7, Qxd6 wins the queen. Qc5 takes the queen out of the line.",
+   "فیل d3 سفید جلوی وزیر d1 است. Bxh7+ هم کیش می‌دهد و هم ستون d را باز می‌کند. پس از Kxh7، حرکت Qxd6 وزیر را می‌گیرد. Qc5 وزیر سیاه را از ستون خطر خارج می‌کند."
   ]
  },
  {
