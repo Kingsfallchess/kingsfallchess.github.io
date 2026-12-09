@@ -91,6 +91,7 @@ function showPage(name){
   if(name==="vip"||name==="vipOffer")return openVerifiedVipPage(request);
   vipSessionId=null;
   displayPage(name);
+  if(name==="training"&&typeof window.kfEnsureTraining==="function")window.kfEnsureTraining();
 }
 function displayPage(name){
   if(name === "admin" && window.kfIsNativeApp) return;
@@ -121,7 +122,7 @@ $("navTable").onclick = function(){ showPage("table"); };
   var SWIPE_MIN=70, SWIPE_MAX_TIME=700;
   function blocked(e){
     return document.body.classList.contains("game-focus") || !!document.querySelector("dialog[open]") ||
-      !!(e.target && e.target.closest && e.target.closest("#board,#kfTrainingBoard,#kfIntroBoard,input,textarea,select"));
+      !!(e.target && e.target.closest && e.target.closest("#board,#pageTraining,input,textarea,select"));
   }
   document.addEventListener("touchstart",function(e){
     gesture=null;
@@ -154,7 +155,7 @@ $("navTable").onclick = function(){ showPage("table"); };
       });
     }
     else if(dx<0&&current.id==="pageTraining"&&canAdmin)showPage("admin");
-    else if(dx>0&&current.id==="pageAdmin"&&canAdmin)showPage($("pageTraining")?"training":"vip");
+    else if(dx>0&&current.id==="pageAdmin"&&canAdmin)showPage("training");
     else if(dx>0&&current.id==="pageTraining")showPage("vip");
     else if(dx>0&&isThemes)showPage("honors");
     else if(dx>0&&current.id==="pageHonors")showPage("table");
