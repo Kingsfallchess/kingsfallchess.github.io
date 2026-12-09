@@ -2571,6 +2571,16 @@ body.game-focus:not(.kf-wc-title) .game-fullscreen :is(.gfs-topbar,.gfs-bottomba
 /* Retain previous anti-freeze changes: no ongoing decorative animation or new scripts. */
 @media(prefers-reduced-motion:reduce){#pageHome :is(.crown-hero,.quickplay,#tournamentBtn,#leagueBtn,#rouletteBtn,#bloodbladeBtn){transition:none!important;animation:none!important}}
 </style>
+<style id="kf-training-tab-stable">
+/* Keep the same tab geometry and icon in all navigation states. */
+body:not(.game-focus) header.topnav .nav-tabs #navTraining .nt-icon{display:inline-grid;place-items:center;flex:none;width:22px;height:22px}
+body:not(.game-focus) header.topnav .nav-tabs #navTraining .nt-icon svg{display:block;width:20px;height:20px;flex:none}
+@media(max-width:700px){
+body:not(.game-focus) header.topnav .nav-tabs .nav-tab:not([hidden]){position:static!important;inset:auto!important;transform:none!important;opacity:1!important;pointer-events:auto!important;flex:1 1 0;min-width:0;touch-action:manipulation}
+body:not(.game-focus) header.topnav .nav-tabs #navTraining .nt-icon svg{width:22px;height:22px}
+body:not(.game-focus) header.topnav .nav-tabs .nav-tab .nt-label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+}
+</style>
 </head>
 <body class="kf-home-active">
 <div id="kfTabGate"><p id="kfTabMessage" role="status"></p><button type="button" id="kfTabRetry" class="btn" hidden></button></div>
@@ -3462,6 +3472,21 @@ body.game-focus:not(.kf-wc-title) .game-fullscreen :is(.gfs-topbar,.gfs-bottomba
 </section>
 
 <script type="module">
+let kfTrainingNavReady=false,kfTrainingNavPending=false;
+function kfOpenTrainingTab(){
+  if(document.body.classList.contains("game-focus"))return;
+  if(!kfTrainingNavReady){kfTrainingNavPending=true;return;}
+  const active=document.getElementById("pageTraining")?.classList.contains("active");
+  if(active&&window.kfTrainingReady===true&&typeof window.kfTrainingOpenHub==="function"){
+    window.kfTrainingOpenHub();
+  }else if(active){
+    void window.kfEnsureTraining();
+  }else{
+    showPage("training");
+  }
+  window.scrollTo(0,0);
+}
+document.getElementById("navTraining").addEventListener("click",kfOpenTrainingTab);
 async function startKingsfall(){
   function loadScript(source){
     return new Promise((resolve,reject)=>{
@@ -3510,14 +3535,15 @@ async function startKingsfall(){
     const retry=document.getElementById("kfTrainingRetry");
     if(status)status.textContent="Loading training… / در حال بارگیری آموزش…";
     if(retry)retry.hidden=true;
-    trainingLoad=loadScript("assets/training-1400.js?v=20261209-training-responsive-11").then(()=>window.kfTrainingReady===true).catch(error=>{console.warn(error);return false;}).then(ready=>{
+    trainingLoad=loadScript("assets/training-1400.js?v=20261209-training-nav-fixed-12").then(()=>window.kfTrainingReady===true).catch(error=>{console.warn(error);return false;}).then(ready=>{
       if(!ready){if(status)status.textContent="Training could not load. / بارگیری آموزش ناموفق بود.";if(retry)retry.hidden=false;}
       return ready;
     }).finally(()=>{trainingLoad=null;});
     return trainingLoad;
   };
-  document.getElementById("navTraining").onclick=()=>{if(!document.body.classList.contains("game-focus")){showPage("training");window.scrollTo(0,0);}};
   document.getElementById("kfTrainingRetry").onclick=()=>window.kfEnsureTraining();
+  kfTrainingNavReady=true;
+  if(kfTrainingNavPending){kfTrainingNavPending=false;kfOpenTrainingTab();}
   // Optional lesson validation is CPU-heavy; initialize only on entering Training.
   // The existing showPage("training") and retry controls call kfEnsureTraining.
   if(document.getElementById("pageTraining")?.classList.contains("active")) void window.kfEnsureTraining();
