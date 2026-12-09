@@ -2594,6 +2594,16 @@ body:not(.theme-ocean):not([class*="vip-board-"]):not(.kf-wc-title) #board .squa
 body:not(.theme-ocean):not([class*="vip-board-"]):not(.kf-wc-title) #board .square.dark .dot{background:#e5c28a99}
 body:not(.theme-ocean):not([class*="vip-board-"]):not(.kf-wc-title) #board .square.dark .ring{border-color:#e5c28acc}
 </style>
+<style id="kf-game-panel-spacing">
+/* Symmetric outer spacing; preserve the square board and existing panel sizes. */
+@media (min-height: 500px) {
+  body.game-focus:not(.kf-wc-title) #gfsBoardWrap { margin-top: 8px; margin-bottom: 8px; }
+  body.game-focus:not(.kf-wc-title) #gfsBoardWrap #board { width: min(100%, calc(100vh - 236px)); }
+}
+@media (max-width: 900px) and (min-height: 500px) {
+  body.game-focus:not(.kf-wc-title) #gfsBoardWrap #board { width: min(100%, calc(100vh - 216px)); width: min(100%, calc(100dvh - 216px)); }
+}
+</style>
 <link rel="preload" as="image" href="assets/crown-royal-hd.webp">
 <link rel="preload" as="image" href="assets/crown-royal-white-rim.webp">
 </head>
