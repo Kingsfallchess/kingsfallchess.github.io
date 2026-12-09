@@ -89,7 +89,7 @@ const lessons=[
   "alternatives": {
    "13": [
     {
-     "line": "d5 cxd5",
+     "line": "d5 cxd5 Nxd5 Nxd5 Qxd5 Be3",
      "title": [
       "Black challenges the center with ...d5",
       "سیاه با d5 مرکز را به چالش می‌کشد"
@@ -102,7 +102,7 @@ const lessons=[
    ],
    "25": [
     {
-     "line": "Qd7 Nb6",
+     "line": "Qd7 Nb6 Qd8 Nxa8 Qxa8 Qd2",
      "title": [
       "The queen retreats to d7 instead of exchanging",
       "وزیر به جای تعویض به d7 عقب می‌رود"
@@ -198,7 +198,7 @@ const lessons=[
   "alternatives": {
    "13": [
     {
-     "line": "d5 cxd5",
+     "line": "d5 cxd5 Nxd5 Nxd5 Qxd5 Be3",
      "title": [
       "Black plays ...d5 instead",
       "سیاه به جای گرفتن، d5 بازی می‌کند"
@@ -211,7 +211,7 @@ const lessons=[
    ],
    "25": [
     {
-     "line": "Bxd5 cxd5",
+     "line": "Bxd5 cxd5 Qd7 Qd2 Rac8 Rxc8",
      "title": [
       "Black exchanges the attacking knight",
       "سیاه اسب مهاجم را تعویض می‌کند"
@@ -319,7 +319,7 @@ const lessons=[
   "alternatives": {
    "5": [
     {
-     "line": "Bc5 Bg2",
+     "line": "Bc5 Bg2 O-O Nf3 Re8 O-O",
      "title": [
       "Black develops the bishop early",
       "سیاه فیل را زود توسعه می‌دهد"
@@ -332,7 +332,7 @@ const lessons=[
    ],
    "21": [
     {
-     "line": "Bf7 dxe5",
+     "line": "Bf7 dxe5 fxe5 Ng5 Bg6 Qb3+",
      "title": [
       "Black retreats the bishop instead of capturing",
       "سیاه به جای گرفتن، فیل را عقب می‌برد"
@@ -345,7 +345,7 @@ const lessons=[
    ],
    "31": [
     {
-     "line": "Bd5 Nxd5",
+     "line": "Bd5 Nxd5 cxd5 Qd2 Bf8 Bf3",
      "title": [
       "Black puts the bishop on d5",
       "سیاه فیل را در d5 می‌گذارد"
@@ -441,7 +441,7 @@ const lessons=[
   "alternatives": {
    "7": [
     {
-     "line": "dxc4 e3",
+     "line": "dxc4 e3 a6 Bxc4 b5 Bd3",
      "title": [
       "Black accepts the Queen's Gambit",
       "سیاه گامبی وزیر را می‌پذیرد"
@@ -454,7 +454,7 @@ const lessons=[
    ],
    "25": [
     {
-     "line": "Ne4 Nxe4",
+     "line": "Ne4 Nxe4 Bxe4 Bxe4 cxd4 Qxd4",
      "title": [
       "Black centralizes the knight on e4",
       "سیاه اسب را در e4 مرکزی می‌کند"
@@ -546,7 +546,7 @@ const lessons=[
   "alternatives": {
    "13": [
     {
-     "line": "exd4 Nxd4",
+     "line": "exd4 Nxd4 Re8 e4 Nc6 Be3",
      "title": [
       "Black immediately exchanges on d4",
       "سیاه فوراً در d4 تعویض می‌کند"
@@ -559,7 +559,7 @@ const lessons=[
    ],
    "15": [
     {
-     "line": "exd4 Nxd4",
+     "line": "exd4 Nxd4 Re8 Be3 Nc5 Qc2",
      "title": [
       "Black exchanges after e4",
       "سیاه پس از e4 در d4 تعویض می‌کند"
@@ -652,7 +652,7 @@ const lessons=[
   "alternatives": {
    "9": [
     {
-     "line": "b5 axb5",
+     "line": "b5 axb5 cxb5 Nxb5 e6 e3",
      "title": [
       "Black tries to hold the extra pawn",
       "سیاه می‌خواهد پیاده اضافی را حفظ کند"
@@ -665,7 +665,7 @@ const lessons=[
    ],
    "21": [
     {
-     "line": "Bxe4 Nxe4",
+     "line": "Bxe4 Nxe4 Nxe4 Qxe4 Nf6 Qe2",
      "title": [
       "Black takes the central e4-pawn",
       "سیاه پیاده مرکزی e4 را می‌گیرد"
@@ -753,7 +753,7 @@ const lessons=[
   "alternatives": {
    "9": [
     {
-     "line": "d6 Nf3",
+     "line": "d6 Nf3 O-O O-O c6 b3",
      "title": [
       "Black delays castling and plays ...d6",
       "سیاه قلعه را عقب می‌اندازد و d6 بازی می‌کند"
@@ -766,7 +766,7 @@ const lessons=[
    ],
    "19": [
     {
-     "line": "c5 dxc5",
+     "line": "c5 dxc5 dxc5 Rad1 Be6 Qc2",
      "title": [
       "Black challenges the center with ...c5",
       "سیاه با c5 مرکز را به چالش می‌کشد"
@@ -854,7 +854,7 @@ const lessons=[
   "alternatives": {
    "13": [
     {
-     "line": "c5 d5",
+     "line": "c5 d5 exd5 cxd5 d6 e4",
      "title": [
       "Black challenges d4 with ...c5",
       "سیاه با c5 به d4 فشار می‌آورد"
@@ -867,7 +867,7 @@ const lessons=[
    ],
    "17": [
     {
-     "line": "c6 Bf4",
+     "line": "c6 Bf4 Nbd7 Rc1 Re8 e3",
      "title": [
       "Black reinforces d5 with ...c6",
       "سیاه با c6 از d5 حمایت می‌کند"
@@ -955,7 +955,7 @@ const lessons=[
   "alternatives": {
    "13": [
     {
-     "line": "d6 Bd2",
+     "line": "d6 Bd2 Bxc3 Bxc3 Be6 b3",
      "title": [
       "Black keeps the bishop on b4",
       "سیاه فیل را در b4 نگه می‌دارد"
@@ -968,7 +968,7 @@ const lessons=[
    ],
    "17": [
     {
-     "line": "Bg4 h3",
+     "line": "Bg4 h3 Bxf3 Bxf3 Qd7 Bg2",
      "title": [
       "Black pins or pressures the f3-knight",
       "سیاه به اسب f3 فشار می‌آورد"
@@ -1073,7 +1073,7 @@ const lessons=[
   "alternatives": {
    "6": [
     {
-     "line": "b4 Qxb4",
+     "line": "b4 Qxb4 Rb1 Qd6 Nf3 Nf6",
      "title": [
       "Leonhardt Gambit: White attacks the queen with b4",
       "گامبی لئونهارت: سفید با b4 به وزیر حمله می‌کند"
@@ -1086,7 +1086,7 @@ const lessons=[
    ],
    "10": [
     {
-     "line": "Ne5 Bf5",
+     "line": "Ne5 Bf5 Bc4 e6 O-O Nbd7",
      "title": [
       "White centralizes the knight instead of Bc4",
       "سفید به جای Bc4 اسب را مرکزی می‌کند"
@@ -1099,7 +1099,7 @@ const lessons=[
    ],
    "28": [
     {
-     "line": "d5 cxd5",
+     "line": "d5 cxd5 Bxd5 Nxd5 Rxd5 Nf6",
      "title": [
       "White advances d5 instead of exchanging on e5",
       "سفید به جای تعویض e5، d5 پیش می‌رود"
@@ -1212,7 +1212,7 @@ const lessons=[
   "alternatives": {
    "6": [
     {
-     "line": "Nf3 Nf6",
+     "line": "Nf3 Nf6 d4 c6 Bc4 Bf5",
      "title": [
       "White develops Nf3 before d4",
       "سفید قبل از d4 اسب f3 را توسعه می‌دهد"
@@ -1225,7 +1225,7 @@ const lessons=[
    ],
    "12": [
     {
-     "line": "Ne5 e6",
+     "line": "Ne5 e6 O-O Nbd7 Nxd7 Qxd7",
      "title": [
       "White puts the knight on e5 before castling",
       "سفید پیش از قلعه اسب را به e5 می‌برد"
@@ -1238,7 +1238,7 @@ const lessons=[
    ],
    "24": [
     {
-     "line": "Bxb5 cxb5",
+     "line": "Bxb5 cxb5 Nxb5 Rab8 c4 a6",
      "title": [
       "White sacrifices the bishop on b5",
       "سفید فیل را در b5 قربانی می‌کند"
@@ -1338,7 +1338,7 @@ const lessons=[
   "alternatives": {
    "4": [
     {
-     "line": "d4 cxd4",
+     "line": "d4 cxd4 Qxd4 Nc6 Qd1 Bf5",
      "title": [
       "White forms a d4/e5 pawn chain",
       "سفید زنجیره d4 و e5 می‌سازد"
@@ -1351,7 +1351,7 @@ const lessons=[
    ],
    "14": [
     {
-     "line": "Nxd4 Bxd1",
+     "line": "Nxd4 Bxd1 Rxd1 Ng6 Bxc6+ bxc6",
      "title": [
       "White forgets the queen behind the knight",
       "سفید وزیر پشت اسب را فراموش می‌کند"
@@ -1364,7 +1364,7 @@ const lessons=[
    ],
    "26": [
     {
-     "line": "Na4 Qa5",
+     "line": "Na4 Qa5 b3 Rac8 Bd2 Qd8",
      "title": [
       "White attacks the queen with Na4",
       "سفید با Na4 وزیر را تهدید می‌کند"
@@ -1453,7 +1453,7 @@ const lessons=[
   "alternatives": {
    "4": [
     {
-     "line": "Nc3 Nxd5",
+     "line": "Nc3 Nxd5 Nxd5 Qxd5 d4 Nc6",
      "title": [
       "White develops Nc3 instead of d4",
       "سفید به جای d4 اسب c3 را توسعه می‌دهد"
@@ -1466,7 +1466,7 @@ const lessons=[
    ],
    "8": [
     {
-     "line": "Nc3 Bg7",
+     "line": "Nc3 Bg7 Nxd5 Qxd5 Be2 O-O",
      "title": [
       "White develops Nc3 rather than pushing c4",
       "سفید به جای c4 اسب را توسعه می‌دهد"
@@ -1479,7 +1479,7 @@ const lessons=[
    ],
    "18": [
     {
-     "line": "h3 Bxf3",
+     "line": "h3 Bxf3 Bxf3 e5 dxe5 Nxe5",
      "title": [
       "White asks the bishop to retreat",
       "سفید با h3 فیل را تهدید می‌کند"
@@ -1567,7 +1567,7 @@ const lessons=[
   "alternatives": {
    "6": [
     {
-     "line": "dxc6 Nxc6",
+     "line": "dxc6 Nxc6 Nc3 e5 Nf3 Bc5",
      "title": [
       "White accepts the c6 gambit",
       "سفید گامبی c6 را می‌پذیرد"
@@ -1580,7 +1580,7 @@ const lessons=[
    ],
    "12": [
     {
-     "line": "Be2 e6",
+     "line": "Be2 e6 O-O Be7 cxd5 Nxd5",
      "title": [
       "White develops instead of exchanging on d5",
       "سفید به جای تعویض d5 فیل را توسعه می‌دهد"
@@ -1638,7 +1638,7 @@ const lessons=[
   "alternatives": {
    "12": [
     {
-     "line": "dxc5 Bxc5",
+     "line": "dxc5 Bxc5 O-O Nc6 a3 a5",
      "title": [
       "If White captures on c5",
       "اگر سفید پیاده c5 را بگیرد"
@@ -1649,7 +1649,7 @@ const lessons=[
      ]
     },
     {
-     "line": "cxd5 exd5",
+     "line": "cxd5 exd5 O-O Nc6 a3 Bxc3",
      "title": [
       "If White captures on d5",
       "اگر سفید پیاده d5 را بگیرد"
@@ -1660,7 +1660,7 @@ const lessons=[
      ]
     },
     {
-     "line": "Bxh7+ Nxh7",
+     "line": "Bxh7+ Nxh7 O-O Nc6 a3 Ba5",
      "title": [
       "If White sacrifices on h7 prematurely",
       "اگر سفید زودهنگام در h7 قربانی بدهد"
@@ -1718,7 +1718,7 @@ const lessons=[
   "alternatives": {
    "6": [
     {
-     "line": "cxd5 exd5",
+     "line": "cxd5 exd5 Nc3 c6 Bg5 Be7",
      "title": [
       "White chooses the Exchange Variation",
       "سفید شاخه تعویضی را انتخاب می‌کند"
@@ -1731,7 +1731,7 @@ const lessons=[
    ],
    "10": [
     {
-     "line": "Bxf6 Bxf6",
+     "line": "Bxf6 Bxf6 e3 c6 Bd3 Nd7",
      "title": [
       "White exchanges the f6-knight",
       "سفید اسب f6 را تعویض می‌کند"
@@ -1789,7 +1789,7 @@ const lessons=[
   "alternatives": {
    "4": [
     {
-     "line": "Nc3 Bg7",
+     "line": "Nc3 Bg7 e4 d6 Nf3 O-O",
      "title": [
       "White develops Nc3 instead of e3",
       "سفید به جای e3 اسب c3 را توسعه می‌دهد"
@@ -1802,7 +1802,7 @@ const lessons=[
    ],
    "12": [
     {
-     "line": "dxc5 dxc5",
+     "line": "dxc5 dxc5 Qxd8 Rxd8 Nc3 Nc6",
      "title": [
       "White captures the c5-pawn",
       "سفید پیاده c5 را می‌گیرد"
@@ -1856,7 +1856,7 @@ const lessons=[
   "alternatives": {
    "4": [
     {
-     "line": "c4 Bg7",
+     "line": "c4 Bg7 Nc3 O-O e4 d6",
      "title": [
       "White chooses c4 rather than London",
       "سفید به جای لندن c4 بازی می‌کند"
@@ -1869,7 +1869,7 @@ const lessons=[
    ],
    "10": [
     {
-     "line": "c4 c5",
+     "line": "c4 c5 d5 e6 Nc3 exd5",
      "title": [
       "White challenges the center before castling",
       "سفید پیش از قلعه مرکز را به چالش می‌کشد"
@@ -2016,18 +2016,18 @@ function renderAlternativeArrows(board,files,ranks){
 }
 // A side example has its own chess instance. It never changes the chapter,
 // main-line ply, progress, history, mastery or game state.
-function validatedExample(option){try{const sample=new window.Chess();for(const san of lesson.moves.slice(0,ply)){if(!sample.move(san))return null;}const steps=[];for(const san of option.line.split(" ")){const m=sample.move(san);if(!m)return null;steps.push({from:m.from,to:m.to,san:m.san});}return steps.length===2?steps:null;}catch(e){return null;}}
+function validatedExample(option){try{const sample=new window.Chess();for(const san of lesson.moves.slice(0,ply)){if(!sample.move(san))return null;}const steps=[];for(const san of option.line.split(" ")){const m=sample.move(san);if(!m)return null;steps.push({from:m.from,to:m.to,san:m.san});}return steps.length===6?steps:null;}catch(e){return null;}}
 function beginExample(option,steps){const sample=new window.Chess();for(const san of lesson.moves.slice(0,ply)){if(!sample.move(san))return;}preview={option,steps,game:sample,index:0,played:[]};selected=null;hint=false;advanceExample();}
 function advanceExample(){if(!preview)return;if(preview.index===preview.steps.length){preview=null;render();return;}const step=preview.steps[preview.index];if(!preview.game.move({from:step.from,to:step.to})){preview=null;render();return;}preview.played.push(step);preview.index++;render();}
 function renderAlternatives(){const box=el("Alternatives");box.replaceChildren();const options=mode==="study"&&lesson&&lesson.alternatives?.[ply]||[];box.hidden=!options.length&&!preview;if(box.hidden)return;
 const title=document.createElement("h2");title.textContent=tr("What if your opponent plays differently?","اگر حریف حرکت دیگری انجام دهد چه؟");box.append(title);const caveat=document.createElement("p");caveat.className="kf-tr-muted";caveat.textContent=tr("Illustrative replies, not forced or engine-certified best moves. A different opponent move is not necessarily a mistake.","پاسخ‌های نمونه آموزشی؛ نه حرکات اجباری یا بهترین حرکت تأییدشده با موتور. حرکت متفاوت حریف لزوماً اشتباه نیست.");box.append(caveat);
-if(preview){const complete=preview.index===preview.steps.length;const info=document.createElement("p");info.textContent=complete?pickText(preview.option.note):tr("Example only. Tap Next to see our answer.","فقط یک نمونه است؛ حرکت بعدی را بزن تا پاسخ خودمان را ببینی.");box.append(info);
+if(preview){const complete=preview.index===preview.steps.length;const info=document.createElement("p");info.textContent=complete?pickText(preview.option.note):tr("Example continuation: tap Next for each move.","ادامه نمونه: برای دیدن هر حرکت، دکمه حرکت بعدی را بزن.");box.append(info);
 const back=document.createElement("button");back.type="button";back.className="kf-tr-action";back.textContent=tr("Return to main line","بازگشت به خط اصلی");back.onclick=()=>{preview=null;render();};box.append(back);
-el("Turn").textContent=tr("Side example · main progress paused","نمونه فرعی · پیشرفت خط اصلی متوقف است");
+el("Turn").textContent=tr("Side example · ","نمونه فرعی · ")+preview.index+" / "+preview.steps.length+tr(" · main progress paused"," · پیشرفت خط اصلی متوقف است");
 const i=preview.index-1;el("Last").textContent=(Math.floor((ply+i)/2)+1)+((ply+i)%2?"... ":". ")+preview.played[i].san;
-el("Next").textContent=complete?tr("Return to main line","بازگشت به خط اصلی"):tr("Show our answer","نمایش پاسخ ما");el("Next").disabled=false;["Back","Hint","Restart","Study","Practice"].forEach(key=>el(key).disabled=true);
-el("Feedback").textContent=complete?pickText(preview.option.note):tr("Opponent played ","حریف بازی کرد: ")+preview.played[0].san;return;}
-for(const option of options){const steps=validatedExample(option);if(!steps)continue;const text=document.createElement("p");text.textContent=pickText(option.title)+": "+steps[0].san+" → "+steps[1].san+" — "+pickText(option.note);box.append(text);const button=document.createElement("button");button.type="button";button.className="kf-tr-action";button.style.width="100%";button.style.marginBottom="8px";button.textContent=tr("Show on board: ","نمایش روی تخته: ")+steps[0].san+" → "+steps[1].san;button.onclick=()=>beginExample(option,steps);box.append(button);}}
+el("Next").textContent=complete?tr("Return to main line","بازگشت به خط اصلی"):preview.game.turn()===lesson.side?tr("Show our answer","نمایش پاسخ ما"):tr("Opponent’s next move","حرکت بعدی حریف");el("Next").disabled=false;["Back","Hint","Restart","Study","Practice"].forEach(key=>el(key).disabled=true);
+el("Feedback").textContent=complete?pickText(preview.option.note):((ply+i)%2===0?"w":"b")===lesson.side?tr("Our move: ","حرکت ما: ")+preview.played[i].san:tr("Opponent played ","حریف بازی کرد: ")+preview.played[i].san;return;}
+for(const option of options){const steps=validatedExample(option);if(!steps)continue;const text=document.createElement("p");text.textContent=pickText(option.title)+": "+steps.map(m=>m.san).join(" → ")+" — "+pickText(option.note);box.append(text);const button=document.createElement("button");button.type="button";button.className="kf-tr-action";button.style.width="100%";button.style.marginBottom="8px";button.textContent=tr("Show 6 moves on board: ","نمایش ۶ نیم‌حرکت روی تخته: ")+steps.map(m=>m.san).join(" → ");button.onclick=()=>beginExample(option,steps);box.append(button);}}
 function renderFeedback(){const s=lesson&&lesson.steps[ply];const next=s?(game.turn()!==lesson.side?tr("Opponent to move. Tap Next move to see the reply.","نوبت حریف است؛ برای دیدن پاسخ، حرکت بعدی را بزن."):mode==="study"?tr("Next: ","حرکت بعد: ")+pickText(s.note)+" · "+s.san:tr("Your move. Find the lesson’s best-fit response.","نوبت توست؛ حرکت مناسب این درس را پیدا کن.")):"";el("Feedback").textContent=feedback?pickText(feedback)+(next?"\n"+next:""):next||tr("Choose a lesson.","یک درس انتخاب کن.");}
 function libraryButton(cls,icon,title,subtitle,tail,action){const btn=document.createElement("button");btn.className=cls;btn.type="button";const mark=document.createElement("span");mark.className=cls==="kf-tr-course"?"kf-tr-course-mark":cls==="kf-tr-chapter"?"kf-tr-chapter-number":"kf-tr-folder-icon";mark.textContent=icon;mark.setAttribute("aria-hidden","true");const copy=document.createElement("span"),strong=document.createElement("strong"),small=document.createElement("small");strong.textContent=title;small.textContent=subtitle;copy.append(strong,small);const end=document.createElement("span");end.textContent=tail;end.setAttribute("aria-hidden","true");if(tail==="✓")end.className="kf-tr-mastered";btn.append(mark,copy,end);btn.onclick=action;return btn;}
 function progressLabel(items){return items.filter(l=>done.has(l.id)).length+" / "+items.length+tr(" mastered"," مسلط");}
