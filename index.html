@@ -2594,7 +2594,7 @@ body:not(.theme-ocean):not([class*="vip-board-"]):not(.kf-wc-title) #board .squa
 body:not(.theme-ocean):not([class*="vip-board-"]):not(.kf-wc-title) #board .square.dark .dot{background:#e5c28a99}
 body:not(.theme-ocean):not([class*="vip-board-"]):not(.kf-wc-title) #board .square.dark .ring{border-color:#e5c28acc}
 </style>
-<link rel="preload" as="image" href="assets/crown-royal-reference-atlas.png">
+<link rel="preload" as="image" href="assets/crown-royal-hd.webp">
 </head>
 <body class="kf-home-active">
 <div id="kfTabGate"><p id="kfTabMessage" role="status"></p><button type="button" id="kfTabRetry" class="btn" hidden></button></div>
@@ -3537,7 +3537,7 @@ async function startKingsfall(){
     }
   }
   window.Chess = KingsfallChess;
-  const kingsfallChunks = ["assets/core-start.js","assets/vip.js?v=crown-royal-20261209","assets/core-game.js?v=crown-royal-reference-20261209","assets/analysis.js?v=c4a3fd5","assets/core-final.js?v=crown-stable-piece-20261209","assets/chat.js","assets/i18n.js?v=history-pgn-20261204"];
+  const kingsfallChunks = ["assets/core-start.js","assets/vip.js?v=crown-royal-20261209","assets/core-game.js?v=crown-royal-hd-20261209","assets/analysis.js?v=c4a3fd5","assets/core-final.js?v=crown-stable-piece-20261209","assets/chat.js","assets/i18n.js?v=history-pgn-20261204"];
   for(const source of kingsfallChunks) await loadScript(source);
   // The Training tab and its page are part of the initial HTML. Loading the
   // optional lesson module must never remove them or skip the tab.
