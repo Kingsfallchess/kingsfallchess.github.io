@@ -590,13 +590,23 @@ function kfCrownRoyalSvg(p,colorOverride){
   }
   return '<svg class="piece" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" role="img" aria-label="'+(w?"White ":"Black ")+names[p.type]+'" xmlns="http://www.w3.org/2000/svg">'+a.join("")+'</svg>';
 }
+/* Crown Royal Reference: approved transparent sprites extracted from original art.
+   Fixed 48px cells, a single preloaded PNG, same SVG wrapper as other themes.
+   Non-classic color options retain their existing vector renderer. */
+function kfCrownReferenceSvg(p){
+  var col={r:0,n:1,b:2,q:3,k:4,p:5}[p.type],row=p.color==="w"?1:0;
+  if(col===undefined)return "";
+  var src="assets/crown-royal-reference-atlas.png";
+  return '<svg class="piece" viewBox="0 0 48 48" preserveAspectRatio="xMidYMid meet" role="img" aria-label="'+(row?"White ":"Black ")+names[p.type]+'" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" style="overflow:hidden;filter:none">'
+    +'<image x="'+(-48*col)+'" y="'+(-48*row)+'" width="288" height="96" preserveAspectRatio="none" href="'+src+'" xlink:href="'+src+'"/></svg>';
+}
 function svg(p,styleOverride,colorOverride){
   if(document.body.classList.contains("kf-wc-title")&&!styleOverride&&!colorOverride){styleOverride="classic";colorOverride="standard";}
   var style=styleOverride||window.kfVipPieceStyle||"classic";
   var color=colorOverride||window.kfVipPieceColor||"standard";
   var key=style+":"+color+":"+p.color+p.type;
   if(_svgCache[key])return _svgCache[key];
-  if(style==="crownroyal"){var royalArt=kfCrownRoyalSvg(p,color);_svgCache[key]=royalArt;return royalArt;}
+  if(style==="crownroyal"){var royalArt=color==="standard"?kfCrownReferenceSvg(p):kfCrownRoyalSvg(p,color);_svgCache[key]=royalArt;return royalArt;}
   if(style==="heritage"){var original=vipHeritageSvg(p,color);_svgCache[key]=original;return original;}
   if(style==="silhouette"){var traced=vipSilhouetteSvg(p,color);_svgCache[key]=traced;return traced;}
   if(style==="dualclassic"){var exact=vipDualClassicSvg(p,color);_svgCache[key]=exact;return exact;}
