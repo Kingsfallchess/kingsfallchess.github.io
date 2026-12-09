@@ -2468,6 +2468,15 @@ body:not(.game-focus) header.topnav .nav-tabs .nav-tab:not([hidden]){min-width:4
 @media(max-width:700px){body:not(.game-focus) header.topnav .nav-tabs .nav-tab:not([hidden]){transform:none!important;opacity:1!important;pointer-events:auto!important;min-width:0;flex:1 1 0}body:not(.game-focus) header.topnav .nav-tabs .nav-tab .nt-label{font-size:clamp(9px,2.6vw,11px);overflow-wrap:anywhere}body:not(.game-focus) header.topnav .nav-tabs::before,body:not(.game-focus) header.topnav .nav-tabs::after{display:none!important}}
 html.kf-native-app #navAdmin,#navAdmin[hidden],body.game-focus #navTraining{display:none!important}
 </style>
+<style id="kf-crown-perf">
+/* Avoid continuous decorative repainting, particularly on mobile GPUs. */
+#pageHome .champion-trophy,#pageHome .roulette-btn .rb-icon,#pageHome .tourn-btn.live,header.topnav .get-vip-btn{animation:none;will-change:auto}
+#pageHome .crown-hero,#pageHome .quickbar,#pageHome .quickplay{animation:none}
+#pageHome :is(.arena-knight,.crown-hero-knight,.cup-mark,.league-crest,.mode-emblem,.champion-trophy){filter:none}
+#pageHome :is(.quickbar,.quickplay,#tournamentBtn,#leagueBtn,#rouletteBtn,#bloodbladeBtn){transition:border-color .15s,background-color .15s}
+@media (hover:none),(pointer:coarse){#pageHome :is(.quickplay,#tournamentBtn,#leagueBtn,#rouletteBtn,#bloodbladeBtn):hover{transform:none;filter:none}dialog::backdrop,#authDialog,.account-gate,#vsOverlay{backdrop-filter:none;-webkit-backdrop-filter:none}}
+@media(prefers-reduced-motion:reduce){#pageHome :is(.quickbar,.quickplay,#tournamentBtn,#leagueBtn,#rouletteBtn,#bloodbladeBtn){transition:none!important}}
+</style>
 </head>
 <body class="kf-home-active">
 <div id="kfTabGate"><p id="kfTabMessage" role="status"></p><button type="button" id="kfTabRetry" class="btn" hidden></button></div>
@@ -3415,7 +3424,9 @@ async function startKingsfall(){
   };
   document.getElementById("navTraining").onclick=()=>{if(!document.body.classList.contains("game-focus")){showPage("training");window.scrollTo(0,0);}};
   document.getElementById("kfTrainingRetry").onclick=()=>window.kfEnsureTraining();
-  await window.kfEnsureTraining();
+  // Optional lesson validation is CPU-heavy; initialize only on entering Training.
+  // The existing showPage("training") and retry controls call kfEnsureTraining.
+  if(document.getElementById("pageTraining")?.classList.contains("active")) void window.kfEnsureTraining();
   // Quick Play AI practice only: use a dedicated local Stockfish worker.
   // Its suggestions are accepted only for the authenticated human's own
   // unranked bot session, exact server FEN, and legal bot turn.
