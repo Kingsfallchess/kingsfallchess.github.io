@@ -1956,7 +1956,7 @@ const store="kf_opening_training_1400_v1";
 let done=new Set();try{const a=JSON.parse(localStorage.getItem(store)||"[]");if(Array.isArray(a))done=new Set(a.filter(x=>typeof x==="string"));}catch(e){}
 const groups=[
 {id:"english",title:["English Opening","گشایش انگلیسی"],side:["White repertoire","آموزش سفید"],icon:"♔",match:l=>l.id.startsWith("english-")},
-{id:"scandinavian",title:["Scandinavian Defense","دفاع اسکاندیناوی"],side:["Black repertoire · against e4","آموزش سیاه · مقابل e4"],icon:"♚",match:l=>l.id.startsWith("scandi-")},
+{id:"scandinavian",title:["Against e4","مقابل e4"],side:["Black repertoire · Scandinavian Defense","آموزش سیاه · دفاع اسکاندیناوی"],icon:"♚",match:l=>l.id.startsWith("scandi-")},
 {id:"indian",title:["Against d4","مقابل d4"],side:["Black repertoire · Nimzo, QGD, London","آموزش سیاه · نیمزو، گامبی وزیر، لندن"],icon:"♞",match:l=>["nimzo","qgd","london","london-late"].includes(l.id)}
 ];
 const repertoires=[{id:"w",title:["When we play White","وقتی سفید هستیم"],icon:"♔"},{id:"b",title:["When we play Black","وقتی سیاه هستیم"],icon:"♚"}];
