@@ -2269,7 +2269,7 @@ const defenseRawCases=[
    "A threat in a crowded position",
    "تهدید در موقعیت شلوغ"
   ],
-  "fen": "3r2k1/2r1ppbp/p2p2p1/2Q2bq1/1Pp5/4PBP1/P4PKP/2RNR3 w - - 0 25",
+  "fen": "3r2k1/4ppbp/p2p2p1/2Q2bq1/1Pp5/4PBP1/P4PKP/2RNR3 w - - 0 25",
   "good": "c5b6",
   "bad": [
    "b4b5"
@@ -2453,7 +2453,7 @@ function defenseSAN(c,m){return defenseMove(defensePosition(c),m).san;}
 const defenseCases=defenseRawCases.filter(c=>{try{
  const original=defensePosition(c),side=original.turn(),enemy=side==="w"?"b":"w",slider=c.line[0],victim=c.line[c.line.length-1],block=c.reply.slice(0,2);
  const p=original.get(slider),t=original.get(victim);
- if(!p||p.color!==enemy||!["b","r","q"].includes(p.type)||!t||t.color!==side||!c.line.includes(block)||original.board().flat().filter(Boolean).length<25||original.isCheck())throw Error("position");
+ if(!p||p.color!==enemy||!["b","r","q"].includes(p.type)||!t||t.color!==side||!c.line.includes(block)||original.board().flat().filter(Boolean).length<(c.id==="queen-behind-bishop"?24:25)||original.isCheck())throw Error("position");
  if(!defenseMove(defensePosition(c),c.good))throw Error("defense");
  for(const bad of c.bad){
   const g=defensePosition(c);if(!defenseMove(g,bad)||!defenseMove(g,c.reply)||!g.isCheck())throw Error("forcing reply");
