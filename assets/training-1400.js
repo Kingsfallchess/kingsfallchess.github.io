@@ -2,7 +2,7 @@
 (function(){
 "use strict";
 const home=document.getElementById("pageHome"), nav=document.querySelector(".nav-tabs"), themes=document.getElementById("navVip");
-if(!home||!nav||!themes||document.getElementById("pageTraining")||document.getElementById("navTraining")||typeof window.Chess!=="function")return;
+if(!home||!nav||!themes||window.kfTrainingReady||typeof window.Chess!=="function")return;
 const lang=()=>{try{const p=localStorage.getItem("kf_android_ui_language_v1");if(p)return p==="fa";}catch(e){}return /^fa/i.test(navigator.language||"");};
 let fa=lang();const tr=(en,ir)=>fa?ir:en;
 const lessons=[
@@ -1948,8 +1948,8 @@ style.textContent+=`
 @media(prefers-reduced-motion:reduce){#kfIntroBoard .kf-intro-arrival .piece{animation:none}}
 `;
 document.head.appendChild(style);
-const entry=document.createElement("button");entry.id="navTraining";entry.className="nav-tab";entry.dataset.page="training";entry.type="button";entry.innerHTML='<span class="nt-icon" aria-hidden="true">🎓</span><span class="nt-label">Training</span>';themes.after(entry);
-const page=document.createElement("section");page.className="page";page.id="pageTraining";home.before(page);
+const entry=document.getElementById("navTraining")||document.createElement("button");entry.id="navTraining";entry.classList.add("nav-tab");entry.dataset.page="training";entry.type="button";entry.innerHTML='<span class="nt-icon" aria-hidden="true">🎓</span><span class="nt-label">Training</span>';if(!entry.isConnected)themes.after(entry);
+const page=document.getElementById("pageTraining")||document.createElement("section");page.classList.add("page");page.id="pageTraining";if(!page.isConnected)home.before(page);
 page.innerHTML='<header class="kf-tr-head"><span class="kf-tr-muted" id="kfTrainingEyebrow"></span><div class="kf-tr-actions"><button type="button" class="kf-tr-action" id="kfTrainingLang">FA / EN</button><button type="button" class="kf-tr-action" id="kfTrainingHome"></button></div></header><p class="kf-tr-breadcrumb" id="kfTrainingBreadcrumb"></p><h1 id="kfTrainingTitle"></h1><p class="kf-tr-muted" id="kfTrainingIntro"></p><div class="kf-tr-library" id="kfTrainingLibrary"></div><div class="kf-tr-layout" id="kfTrainingLessonView" hidden><div><div class="kf-tr-panel"><h2 id="kfTrainingPlanTitle"></h2><p id="kfTrainingPlan"></p><p id="kfTrainingAttackStage" class="kf-tr-muted"></p><p id="kfTrainingTargetLabel" class="kf-tr-muted"></p><p class="kf-tr-muted" id="kfTrainingDecision"></p></div></div><div class="kf-tr-panel"><h2 id="kfTrainingLesson"></h2><div class="kf-tr-actions"><button type="button" class="kf-tr-action" id="kfTrainingStudy"></button><button type="button" class="kf-tr-action" id="kfTrainingPractice"></button></div><p class="kf-tr-muted" id="kfTrainingTurn"></p><progress id="kfTrainingProgress" value="0" max="1"></progress><div id="kfTrainingBoard" aria-label="Training chessboard"></div><div class="kf-tr-step-nav"><button type="button" class="kf-tr-action" id="kfTrainingBack"></button><button type="button" class="kf-tr-action" id="kfTrainingNext"></button></div><span id="kfTrainingLast" aria-live="polite"></span><p id="kfTrainingFeedback" role="status" aria-live="polite"></p><p id="kfTrainingArrowLegend" class="kf-tr-muted" hidden></p><div id="kfTrainingAlternatives" class="kf-tr-panel" hidden></div><div class="kf-tr-actions"><button type="button" class="kf-tr-action" id="kfTrainingHint"></button><button type="button" class="kf-tr-action" id="kfTrainingRestart"></button></div><p id="kfTrainingHistory"></p><div class="kf-tr-actions"><button type="button" class="kf-tr-action" id="kfTrainingNextChapter" hidden></button></div></div></div>';
 const el=id=>document.getElementById("kfTraining"+id);
 const store="kf_opening_training_1400_v1";
@@ -2081,5 +2081,5 @@ el("Back").onclick=()=>{if(!lesson||ply===0)return;const target=ply-1;game=new w
 el("Lang").onclick=()=>{stopIntro();fa=!fa;render();};
 entry.onclick=()=>{if(document.body.classList.contains("game-focus"))return;fa=lang();if(typeof showPage==="function"){showPage("training");navigate("hub");}};
 el("Home").onclick=()=>{if(view==="lesson")navigate("group");else if(view==="group"||view==="intro")navigate("repertoire");else if(view==="repertoire")navigate("course");else if(view==="course")navigate("hub");else if(typeof showPage==="function"){showPage("home");window.scrollTo(0,0);}};
-let wasActive=false;const syncNav=()=>{const active=page.classList.contains("active");nav.classList.toggle("training-active",active);entry.setAttribute("aria-current",active?"page":"false");if(!active&&wasActive)stopIntro();if(active&&!wasActive){preview=null;view="hub";render();}wasActive=active;};new MutationObserver(syncNav).observe(page,{attributes:true,attributeFilter:["class"]});syncNav();render();
+let wasActive=false;const syncNav=()=>{const active=page.classList.contains("active");nav.classList.toggle("training-active",active);entry.setAttribute("aria-current",active?"page":"false");if(!active&&wasActive)stopIntro();if(active&&!wasActive){preview=null;view="hub";render();}wasActive=active;};new MutationObserver(syncNav).observe(page,{attributes:true,attributeFilter:["class"]});syncNav();render();window.kfTrainingReady=true;
 })();
