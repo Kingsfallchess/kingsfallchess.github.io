@@ -36,7 +36,7 @@ var vipPieceColors = [
   {id:"jade",name:"Jade",white:"#eafff2",black:"#1f6b57"},
   {id:"frost",name:"Frost",white:"#eefbff",black:"#4f6d7a"}
 ];
-var vipSelectedBoard = "default", vipSelectedPiece = "crownroyal",vipSelectedColor="standard";
+var vipSelectedBoard = "default", vipSelectedPiece = "classic",vipSelectedColor="standard";
 function vipGetSaved(key,allowed,fallback){
   try {var val=localStorage.getItem(key);return allowed.some(function(a){return a.id===val;})?val:fallback;}catch(e){return fallback;}
 }
@@ -58,7 +58,7 @@ function vipColors(colorId,white){
 }
 function vipApplyAppearance(board,piece,color){
   board=vipBoardThemes.some(function(t){return t.id===board;})?board:"default";
-  piece=vipPieceStyles.some(function(t){return t.id===piece;})?piece:"crownroyal";
+  piece=vipPieceStyles.some(function(t){return t.id===piece;})?piece:"classic";
   color=vipPieceColors.some(function(t){return t.id===color;})?color:"standard";
   vipBoardThemes.forEach(function(t){document.body.classList.remove("vip-board-"+t.id);});
   if(board!=="default")document.body.classList.add("vip-board-"+board);
@@ -105,10 +105,10 @@ function vipInit(){
   vipSelectedBoard=vipGetSaved("kf_vip_board",vipBoardThemes,"default");
   var oldPiece="";
   try{oldPiece=localStorage.getItem("kf_vip_piece")||"";}catch(e){}
-  vipSelectedPiece=vipPieceStyles.some(function(t){return t.id===oldPiece;})?oldPiece:"crownroyal";
+  vipSelectedPiece=vipPieceStyles.some(function(t){return t.id===oldPiece;})?oldPiece:"classic";
   var priorColor=(oldPiece==="royal"||oldPiece==="neon")?oldPiece:"standard";
   vipSelectedColor=vipGetSaved("kf_vip_piece_color",vipPieceColors,priorColor);
-  vipApplyAppearance('default','crownroyal','standard');
+  vipApplyAppearance('default','classic','standard');
   vipRenderStudio();
 }
 
@@ -230,7 +230,7 @@ $("vipThemeCancel").onclick=function(){if(!vipPurchaseBusy)$("vipThemeDialog").c
 $("vipThemeDialog").addEventListener("cancel",function(e){if(vipPurchaseBusy)e.preventDefault();});
 $("vipThemeDialog").addEventListener("close",function(){vipPendingPurchase=null;});
 $("vipReset").onclick=function(){
-  vipSelectedBoard="default";vipSelectedPiece="crownroyal";vipSelectedColor="standard";
+  vipSelectedBoard="default";vipSelectedPiece="classic";vipSelectedColor="standard";
   vipApplyAppearance(vipSelectedBoard,vipSelectedPiece,vipSelectedColor);
   try{
     localStorage.removeItem("kf_vip_board");
