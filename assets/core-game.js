@@ -37,20 +37,20 @@ var vipAuthVersion=0;
 async function refreshThemeAppearance(user){
   const revision=++vipAuthVersion;
   if(!user||user.is_anonymous){
-    clearTimeout(vipExpiryTimer);vipApplyAppearance("default","crownroyal","standard");return;
+    clearTimeout(vipExpiryTimer);vipApplyAppearance("default","classic","standard");return;
   }
   try{
     const {data,error}=await sb.rpc("kf_monthly_vip",{activate:false});
     if(revision!==vipAuthVersion)return;
     if(error||typeof data?.active!=="boolean")throw Error();
     if(data.active){
-      vipApplyAppearance(vipGetSaved("kf_vip_board",vipBoardThemes,"default"),vipGetSaved("kf_vip_piece",vipPieceStyles,"crownroyal"),vipGetSaved("kf_vip_piece_color",vipPieceColors,"standard"));
+      vipApplyAppearance(vipGetSaved("kf_vip_board",vipBoardThemes,"default"),vipGetSaved("kf_vip_piece",vipPieceStyles,"classic"),vipGetSaved("kf_vip_piece_color",vipPieceColors,"standard"));
       vipScheduleExpiry(data,user.id);
     }else{
-      clearTimeout(vipExpiryTimer);vipApplyAppearance("default","crownroyal","standard");
+      clearTimeout(vipExpiryTimer);vipApplyAppearance("default","classic","standard");
     }
     if($("pageVip").classList.contains("active"))vipPaintSubscription(data);
-  }catch(e){if(revision===vipAuthVersion)vipApplyAppearance("default","crownroyal","standard");}
+  }catch(e){if(revision===vipAuthVersion)vipApplyAppearance("default","classic","standard");}
 }
 async function openVerifiedVipPage(request){
   const user=currentUser;
@@ -603,7 +603,7 @@ function kfCrownReferenceSvg(p){
 }
 function svg(p,styleOverride,colorOverride){
   if(document.body.classList.contains("kf-wc-title")&&!styleOverride&&!colorOverride){styleOverride="classic";colorOverride="standard";}
-  var style=styleOverride||window.kfVipPieceStyle||"crownroyal";
+  var style=styleOverride||window.kfVipPieceStyle||"classic";
   var color=colorOverride||window.kfVipPieceColor||"standard";
   var key=style+":"+color+":"+p.color+p.type;
   if(_svgCache[key])return _svgCache[key];
