@@ -575,6 +575,13 @@ async function kfEnsurePlaySession(){
   if(!sb)throw new Error("Supabase is unavailable.");
   var existing=await withTimeout(sb.auth.getSession(),9000);
   if(existing.error)throw existing.error;
+  // A Telegram entry must never fall back to a guest, even if its session expires.
+  if(document.documentElement.classList.contains("kf-telegram-play")){
+    const session=existing.data?.session;
+    if(!session?.user||session.user.is_anonymous)throw new Error("Telegram account required. Reopen the game from the bot.");
+    currentUser=session.user;
+    return session;
+  }
   if(existing.data&&existing.data.session&&existing.data.session.user){
     const session=existing.data.session;
     if(!session.user.is_anonymous || await kfGuestIsLive(session)){
