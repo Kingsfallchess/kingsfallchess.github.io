@@ -20,7 +20,9 @@
     if(onlineGameId&&onlineGame?.status==="active")return;
     busy=true;attempted=true;stopped=false;refresh();
     try{
-      await kfEnsurePlaySession();
+      const auth=await sb.auth.getSession();
+      if(auth.error||!auth.data.session||auth.data.session.user.is_anonymous){say("برای ادامه بازی را دوباره از تلگرام باز کنید.",{error:true});return;}
+      currentUser=auth.data.session.user;
       if(!onlineGameId&&!autoJoinChecked)await checkActiveGameAndJoin();
       if(!onlineGameId&&!focus()&&!kfQueueSearching)await startQuickPlay();
     }catch(err){console.warn("Telegram Quick Play failed",err?.message||"unknown");}
