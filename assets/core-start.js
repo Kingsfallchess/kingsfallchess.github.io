@@ -5,7 +5,16 @@ var SUPABASE_URL = "https://cyqactlxetfjyjvklpox.supabase.co";
 var SUPABASE_KEY = "sb_publishable_5kPdWhNs53AY_PB29pRGBw_pvXiB0_k";
 var REDIRECT = "https://kingsfallchess.github.io/";
 var kfRecoveryRequested = /(?:[?&#])(?:type=recovery|kf_reset=1)(?:[&#]|$)/i.test(window.location.search + window.location.hash);
-var sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+// Telegram sessions must never inherit or overwrite the ordinary website account.
+var kfTelegramEntry = document.documentElement.classList.contains("kf-telegram-play");
+var kfTelegramStorage;
+if(kfTelegramEntry){
+  try{kfTelegramStorage=window.sessionStorage; kfTelegramStorage.getItem("kf-telegram-storage-check");}
+  catch{const values=new Map();kfTelegramStorage={getItem:k=>values.get(k)??null,setItem:(k,v)=>values.set(k,v),removeItem:k=>values.delete(k)};}
+}
+var sb = window.supabase ? (kfTelegramEntry ?
+  window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{storageKey:"kf-telegram-auth-v1",storage:kfTelegramStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}}) :
+  window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)) : null;
 
 function $(id){ return document.getElementById(id); }
 
