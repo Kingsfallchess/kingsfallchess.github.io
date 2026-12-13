@@ -4,7 +4,10 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kingsfall — Every King Can Fall.</title>
 <script>
-if(new URLSearchParams(location.search).get("telegram")==="play"){
+// Telegram may append signed launch data to the fragment even for a plain root URL.
+if(new URLSearchParams(location.search).get("telegram")==="play" ||
+   new URLSearchParams(location.hash.slice(1)).has("tgWebAppData") ||
+   new URLSearchParams(location.search).has("tgWebAppData")){
   document.documentElement.classList.add("kf-telegram-play");
   const tgScript=document.createElement("script");
   tgScript.src="https://telegram.org/js/telegram-web-app.js";
@@ -2631,7 +2634,7 @@ body:not(.theme-ocean):not([class*="vip-board-"]):not(.kf-wc-title) #board .squa
 </head>
 <body class="kf-home-active">
 <div id="kfTabGate"><p id="kfTabMessage" role="status"></p><button type="button" id="kfTabRetry" class="btn" hidden></button></div>
-<div id="kfTelegramLobby" lang="fa" dir="rtl"><section><div style="font-size:44px" aria-hidden="true">♚</div><h1 dir="ltr">KINGSFALL</h1><p id="kfTelegramStatus" role="status" aria-live="polite">در حال اتصال به کینگزفال…</p><button type="button" class="btn" id="kfTelegramAgain" hidden>شروع بازی</button><button type="button" class="btn" id="kfTelegramCancel" hidden>لغو جستجو</button></section></div>
+<div id="kfTelegramLobby" lang="fa" dir="rtl"><section><div style="font-size:44px" aria-hidden="true">♚</div><h1 dir="ltr">KINGSFALL</h1><p id="kfTelegramStatus" role="status" aria-live="polite">در حال اتصال به کینگزفال…</p><small style="display:block;opacity:.7">Telegram · Auth v3</small><button type="button" class="btn" id="kfTelegramAgain" hidden>شروع بازی</button><button type="button" class="btn" id="kfTelegramCancel" hidden>لغو جستجو</button></section></div>
 <div id="kfToastWrap"></div>
 <div class="wrap">
   <header class="topnav">
@@ -3571,16 +3574,16 @@ async function startKingsfall(){
     }
   }
   window.Chess = KingsfallChess;
-  const kingsfallChunks = ["assets/core-start.js?v=telegram-auth-20261213","assets/vip.js?v=classic-default-20261212","assets/core-game.js?v=classic-default-20261212","assets/analysis.js?v=c4a3fd5","assets/core-final.js?v=crown-stable-piece-20261209","assets/chat.js","assets/i18n.js?v=history-pgn-20261204"];
+  const kingsfallChunks = ["assets/core-start.js?v=telegram-auth-20261213-3","assets/vip.js?v=classic-default-20261212","assets/core-game.js?v=classic-default-20261212","assets/analysis.js?v=c4a3fd5","assets/core-final.js?v=telegram-guard-20261213-3","assets/chat.js","assets/i18n.js?v=history-pgn-20261204"];
   if(document.documentElement.classList.contains("kf-telegram-play")){
-    await loadScript("assets/core-start.js?v=telegram-auth-20261213");
-    await loadScript("assets/telegram-auth.js?v=1");
+    await loadScript("assets/core-start.js?v=telegram-auth-20261213-3");
+    await loadScript("assets/telegram-auth.js?v=3");
     if(!await window.kfTelegramAuthenticate())return;
     for(const source of kingsfallChunks.slice(1))await loadScript(source);
   }else{
     for(const source of kingsfallChunks)await loadScript(source);
   }
-  if(document.documentElement.classList.contains("kf-telegram-play"))await loadScript("assets/telegram-play.js?v=2");
+  if(document.documentElement.classList.contains("kf-telegram-play"))await loadScript("assets/telegram-play.js?v=3");
   // The Training tab and its page are part of the initial HTML. Loading the
   // optional lesson module must never remove them or skip the tab.
   let trainingLoad=null;
