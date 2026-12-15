@@ -1,4 +1,4 @@
-name: Verify early d5 fork in Icelandic gambit
+name: Why not capture the queen in Icelandic gambit
 on:
   push:
     branches: [analysis/scandinavian-stockfish-check]
@@ -6,69 +6,35 @@ permissions:
   contents: read
 jobs:
   analyze:
-    name: Audit ${{ matrix.name }}
     runs-on: ubuntu-latest
-    timeout-minutes: 5
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - name: early-d5-main
-            launch: 17
-            moves: "e2e4 d7d5 e4d5 g8f6 c2c4 e7e6 d5e6 c8e6 d2d4 f8b4 c1d2 d8e7 d2b4 e7b4 b1d2 b8c6 d4d5 e8c8 d1b3 f6d5 c4d5 d8d5 b3c3 d5c5 a2a3 c5c3 a3b4 c3c2"
-          - name: early-d5-takes-knight
-            launch: 17
-            moves: "e2e4 d7d5 e4d5 g8f6 c2c4 e7e6 d5e6 c8e6 d2d4 f8b4 c1d2 d8e7 d2b4 e7b4 b1d2 b8c6 d4d5 e8c8 d5c6"
-          - name: early-d5-takes-bishop
-            launch: 17
-            moves: "e2e4 d7d5 e4d5 g8f6 c2c4 e7e6 d5e6 c8e6 d2d4 f8b4 c1d2 d8e7 d2b4 e7b4 b1d2 b8c6 d4d5 e8c8 d5e6"
+    timeout-minutes: 3
     steps:
       - uses: actions/checkout@v4
-      - name: Run repository Stockfish 19
-        env:
-          CASE_NAME: ${{ matrix.name }}
-          LAUNCH: ${{ matrix.launch }}
-          MOVES: ${{ matrix.moves }}
-        shell: bash
+      - name: Run Stockfish 19
         run: |
           python3 - <<'PY'
-          import os, subprocess, re
+          import subprocess
           p=subprocess.Popen(['node','engine/stockfish-19-lite-single.js'],stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,bufsize=1)
           def send(x):
               p.stdin.write(x+'\n')
               p.stdin.flush()
           def until(prefix):
-              lines=[]
               for line in p.stdout:
-                  line=line.strip()
-                  lines.append(line)
-                  if line.startswith(prefix): return lines
+                  if line.startswith(('id name','bestmove')) or ('depth 20 ' in line and ' score ' in line): print(line.strip(),flush=True)
+                  if line.startswith(prefix): return
               raise RuntimeError('Engine stopped')
           send('uci')
-          print('\n'.join(x for x in until('uciok') if x.startswith('id name')),flush=True)
+          until('uciok')
           send('setoption name Hash value 64')
-          send('setoption name MultiPV value 1')
+          send('setoption name MultiPV value 3')
           send('isready')
           until('readyok')
-          moves=os.environ['MOVES'].split()
-          launch=int(os.environ['LAUNCH'])
-          for i in range(max(3,launch-7),len(moves)+1):
-              depth=14 if i<launch-1 else 18
-              send('position startpos moves '+' '.join(moves[:i]))
-              send('d')
-              fenlines=until('Checkers:')
-              fen=next(x[5:] for x in fenlines if x.startswith('Fen: '))
-              fields=fen.split()
-              expected='w' if i%2==0 else 'b'
-              if fields[1]!=expected or int(fields[5])!=i//2+1: raise RuntimeError('Illegal UCI line at '+str(i)+' '+fen)
-              send('go depth '+str(depth))
-              result=until('bestmove')
-              info=[x for x in result if x.startswith('info depth ') and ' score ' in x and ' pv ' in x][-1]
-              m=re.search(r'score (cp|mate) (-?\d+)',info)
-              score=int(m[2])*(1 if expected=='w' else -1)
-              best=result[-1].split()[1]
-              nextmove=moves[i] if i<len(moves) else 'END'
-              print('AUDIT',os.environ['CASE_NAME'],'ply='+str(i),'depth='+str(depth),'white_'+m[1]+'='+str(score),'played='+moves[i-1],'next='+nextmove,'best='+best,'pv='+info.split(' pv ')[-1],flush=True)
+          base='e2e4 d7d5 e4d5 g8f6 c2c4 e7e6 d5e6 c8e6 d2d4 f8b4 c1d2 d8e7 d2b4 e7b4 b1d2 b8c6 g1f3 e8c8 d4d5 f6d5 a2a3 b4b2 a1b1 b2c3 b1b3 h8e8 f1e2 c6d4'
+          for label,extra in [('ROOT',''),('AFTER Rxc3','b3c3'),('AFTER Nxc3','b3c3 d5c3'),('AFTER Nxd4','f3d4')]:
+              print('TEST '+label,flush=True)
+              send('position startpos moves '+base+(' '+extra if extra else ''))
+              send('go depth 20')
+              until('bestmove')
           send('quit')
           p.wait(timeout=10)
           PY
