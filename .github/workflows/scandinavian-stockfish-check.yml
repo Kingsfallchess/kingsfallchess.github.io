@@ -1,0 +1,44 @@
+name: Scandinavian Stockfish position check
+on:
+  push:
+    branches: [analysis/scandinavian-stockfish-check]
+permissions:
+  contents: read
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run repository Stockfish 19
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import subprocess
+          p=subprocess.Popen(['node','engine/stockfish-19-lite-single.js'],stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,bufsize=1)
+          def send(x):
+              p.stdin.write(x+'\n')
+              p.stdin.flush()
+          def until(prefix):
+              for line in p.stdout:
+                  print(line.strip(),flush=True)
+                  if line.startswith(prefix): return
+              raise RuntimeError('Engine stopped')
+          send('uci')
+          until('uciok')
+          send('setoption name Hash value 64')
+          send('setoption name MultiPV value 3')
+          send('isready')
+          until('readyok')
+          fen='r3k2r/2qn1ppp/2p1pn2/p4b2/1p1P4/P2B1N2/1PPBQPPP/1K1R3R w kq - 0 15'
+          print('BEFORE Bxf5',flush=True)
+          send('position fen '+fen)
+          send('go depth 18')
+          until('bestmove')
+          print('AFTER Bxf5 (black to move)',flush=True)
+          send('position fen '+fen+' moves d3f5')
+          send('go depth 18')
+          until('bestmove')
+          send('quit')
+          p.wait(timeout=10)
+          PY
