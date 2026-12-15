@@ -1,4 +1,4 @@
-name: Why not capture the queen in Icelandic gambit
+name: Verify Icelandic gambit capture branches
 on:
   push:
     branches: [analysis/scandinavian-stockfish-check]
@@ -6,35 +6,60 @@ permissions:
   contents: read
 jobs:
   analyze:
+    name: Audit ${{ matrix.name }}
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: pawn-capture
+            moves: "c4d5 d4b3 d1b3 c3b3 d2b3 e6d5"
+          - name: queen-capture
+            moves: "b3c3 d5c3 f3d4 c3d1 d4e6 d1c3"
     steps:
       - uses: actions/checkout@v4
-      - name: Run Stockfish 19
+      - name: Analyze with repository Stockfish 19
+        env:
+          BRANCH_MOVES: ${{ matrix.moves }}
+          CASE_NAME: ${{ matrix.name }}
         run: |
           python3 - <<'PY'
-          import subprocess
+          import subprocess,os,re
           p=subprocess.Popen(['node','engine/stockfish-19-lite-single.js'],stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,bufsize=1)
           def send(x):
               p.stdin.write(x+'\n')
               p.stdin.flush()
           def until(prefix):
+              lines=[]
               for line in p.stdout:
-                  if line.startswith(('id name','bestmove')) or ('depth 20 ' in line and ' score ' in line): print(line.strip(),flush=True)
-                  if line.startswith(prefix): return
+                  line=line.strip()
+                  lines.append(line)
+                  if line.startswith(prefix): return lines
               raise RuntimeError('Engine stopped')
           send('uci')
-          until('uciok')
+          print('\n'.join(x for x in until('uciok') if x.startswith('id name')),flush=True)
           send('setoption name Hash value 64')
-          send('setoption name MultiPV value 3')
+          send('setoption name MultiPV value 1')
           send('isready')
           until('readyok')
-          base='e2e4 d7d5 e4d5 g8f6 c2c4 e7e6 d5e6 c8e6 d2d4 f8b4 c1d2 d8e7 d2b4 e7b4 b1d2 b8c6 g1f3 e8c8 d4d5 f6d5 a2a3 b4b2 a1b1 b2c3 b1b3 h8e8 f1e2 c6d4'
-          for label,extra in [('ROOT',''),('AFTER Rxc3','b3c3'),('AFTER Nxc3','b3c3 d5c3'),('AFTER Nxd4','f3d4')]:
-              print('TEST '+label,flush=True)
-              send('position startpos moves '+base+(' '+extra if extra else ''))
-              send('go depth 20')
-              until('bestmove')
+          base='e2e4 d7d5 e4d5 g8f6 c2c4 e7e6 d5e6 c8e6 d2d4 f8b4 c1d2 d8e7 d2b4 e7b4 b1d2 b8c6 g1f3 e8c8 d4d5 f6d5 a2a3 b4b2 a1b1 b2c3 b1b3 h8e8 f1e2 c6d4'.split()
+          extra=os.environ['BRANCH_MOVES'].split()
+          for i in range(len(extra)+1):
+              moves=base+extra[:i]
+              send('position startpos moves '+' '.join(moves))
+              send('d')
+              fen=next(x[5:] for x in until('Checkers:') if x.startswith('Fen: '))
+              fields=fen.split()
+              turn='w' if len(moves)%2==0 else 'b'
+              if fields[1]!=turn or int(fields[5])!=len(moves)//2+1: raise RuntimeError('Illegal UCI line: '+fen)
+              depth=20 if i in (0,1,2,len(extra)) else 18
+              send('go depth '+str(depth))
+              result=until('bestmove')
+              info=[x for x in result if x.startswith('info depth ') and ' score ' in x and ' pv ' in x][-1]
+              m=re.search(r'score (cp|mate) (-?\d+)',info)
+              score=int(m[2])*(1 if turn=='b' else -1)
+              print('AUDIT',os.environ['CASE_NAME'],'ply='+str(i),'depth='+str(depth),'black_'+m[1]+'='+str(score),'played='+(extra[i-1] if i else 'Nd4'),'next='+(extra[i] if i<len(extra) else 'END'),'best='+result[-1].split()[1],'pv='+info.split(' pv ')[-1],flush=True)
           send('quit')
           p.wait(timeout=10)
           PY
