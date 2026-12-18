@@ -43,6 +43,16 @@
     cards.map(([action,label,detail],i)=>'<button class="kf-tile" data-go="'+action+'"><i style="background-position:'+i%3*50+'% '+(i<3?0:100)+'%"></i><b>'+label+'</b><small>'+detail+'</small></button>').join('')+
     '<div class="kf-hint">'+svg('M9 12V4a2 2 0 0 1 4 0v6q1-3 3-1 2-1 3 1 3 0 3 3v3q0 4-4 6H9L3 14q-1-4 3-2l3 3')+'<span>برای چرخاندن تخته، آن را بکشید</span></div>'
   header.after(landing)
+  const notice = document.createElement('div')
+  notice.className = 'kf-notice'
+  notice.setAttribute('role','status')
+  landing.append(notice)
+  let timer
+  function notify(message){
+    clearTimeout(timer)
+    notice.textContent = message
+    timer = setTimeout(()=>{ notice.textContent = '' },4000)
+  }
   const stage = get('royalStage')
   let revision = 0, dispose, playing = false
   function stop(){
@@ -57,6 +67,7 @@
     const host = document.createElement('div')
     stage.replaceChildren(host)
     try {
+      if(!window.WebGL2RenderingContext) return
       const scene = await import('./royal-scene.js')
       if(current !== revision) return
       const cleanup = await scene.mount(host)
@@ -101,6 +112,11 @@
   async function activate(event){
     const action = event.target.closest('[data-go]')?.dataset.go
     if(!action) return
+    if(action === 'tournamentBtn'){
+      get(action).click()
+      if(!get('tournDialog').open) notify('اطلاعات تورنمنت فعلاً در دسترس نیست. کمی بعد دوباره تلاش کنید.')
+      return
+    }
     if(action === 'play' || action === 'quickPlay'){
       toGame()
       if(action === 'quickPlay') get(action).click()

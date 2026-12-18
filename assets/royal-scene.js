@@ -17,7 +17,8 @@ function painted(size, draw) {
 
 // A high dynamic range studio with a cool skylight and warm strip lights.
 function sky() {
-  const pixels = new Float32Array(512*256*4)
+  // Encode radiance as normalized bytes so filtering works without OES_texture_float_linear.
+  const pixels = new Uint8ClampedArray(512*256*4)
   for (let y=0; y<256; y++) for (let x=0; x<512; x++) {
     const u=x/512, v=y/256, i=(y*512+x)*4
     const ramp=t=>Math.max(0, Math.min(1,t))
@@ -27,9 +28,9 @@ function sky() {
     let cool = (light(.37,.45)+light(.90,.92)+light(.69,.714))*6.3+.031
     cool+=3*(ramp((v-.81)/.18)+strip(v,.68,.71,.04))
     warm+=1.4*(ramp((.18-v)/.1)+strip(v,.48,.489,.015))
-    pixels.set([warm+cool*.52,warm*.56+cool*.78,warm*.24+cool,1],i)
+    pixels.set([warm+cool*.52,warm*.56+cool*.78,warm*.24+cool,10].map(v=>v*25.5),i)
   }
-  const map=new T.DataTexture(pixels,512,256,T.RGBAFormat,T.FloatType)
+  const map=new T.DataTexture(new Uint8Array(pixels.buffer),512,256,T.RGBAFormat)
   map.mapping=T.EquirectangularReflectionMapping
   map.needsUpdate=true
   return map
@@ -37,6 +38,7 @@ function sky() {
 
 function build(scene,world,small) {
   scene.environment=sky()
+  scene.environmentIntensity=10
   const metal=(color,roughness=.21,metalness=.94,map=null)=>
     new T.MeshStandardMaterial({color,roughness,metalness,map})
   const gold=metal(0xffac27,.17), silver=metal(0xadc6ee,.16), onyx=metal(0x18263d,.27,.68)
