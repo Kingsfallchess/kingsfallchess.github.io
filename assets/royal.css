@@ -1,0 +1,98 @@
+@font-face{font-family:Vazirmatn;src:url(royal-fa.woff2) format('woff2');font-weight:100 900;font-display:swap}
+.wrap>#royalHome,header.topnav .kf-brand,header.topnav .kf-menu{display:none}
+html[data-royal]{--bar:clamp(64px,9svh,84px);background:#030b18;color-scheme:dark}
+html[data-royal] body{padding:0!important;margin:0!important;background:linear-gradient(#030a17bb,#040c1bea),url(royal-sky.webp) center/cover fixed!important;min-height:100svh}
+html[data-royal] body::before,html[data-royal] body::after,html[data-royal] .topnav-left,html[data-royal=home] #pageHome{display:none!important}
+html[data-royal] body>.wrap{max-width:none!important;margin:0!important;padding:0!important;width:100%!important}
+html[data-royal=inner] .wrap>.page.active{max-width:1180px;margin:auto;padding:20px clamp(12px,3vw,40px) 90px}
+html[data-royal] body:not(.game-focus) header.topnav{
+  position:relative!important;inset:auto!important;display:flex!important;direction:ltr;align-items:center;justify-content:space-between;
+  height:auto!important;min-height:var(--bar);margin:0!important;padding:6px 3.4vw!important;gap:12px;
+  background:linear-gradient(115deg,#050811,#020611 60%,#080e1c)!important;border:0!important;
+  border-bottom:1px solid #85bfff40!important;border-radius:0!important;box-shadow:0 6px 24px #02081677!important;z-index:10
+}
+html[data-royal] header.topnav .topnav-right{order:3;position:static!important;width:auto!important;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+html[data-royal] body header.topnav :is(#signIn,#signUp){font:600 14px Vazirmatn,sans-serif;min-height:40px;padding:4px 16px;border:1px solid #ffcf77aa!important;border-radius:24px;color:white!important;background:#080e1c!important}
+html[data-royal] body header.topnav #signUp{background:linear-gradient(125deg,#ffe8aa,#efae46)!important;color:#241707!important}
+html[data-royal] .kf-brand,html[data-royal] .kf-menu{display:flex;align-items:center;background:none;border:0;padding:0;color:white;gap:12px}
+.kf-brand strong{font:700 clamp(17px,1.9vw,32px)/1 Georgia,serif;text-shadow:0 2px 6px #000}
+.kf-brand small{display:block;color:#ffca66;font:500 .54em/1.3 Georgia;letter-spacing:.84em;text-align:left}
+.kf-brand span{color:#ffca55;font:bold 40px/.85 Georgia;display:grid;justify-items:center;text-shadow:0 0 16px #f99a1a66}
+.kf-brand svg{width:37px;height:20px;fill:#f4b745;margin-bottom:-2px}
+html[data-royal] .kf-menu{gap:1vw}
+.kf-menu button,#royalHome button{font-family:Vazirmatn,sans-serif;color:#f8fbff;letter-spacing:normal;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-direction:column}
+.kf-menu button:not([hidden]){background:none;border:1px solid transparent;border-radius:40px;min-width:6vw;padding:3px 12px;font-size:14px;line-height:1.55;gap:1px}
+.kf-menu button[hidden]{display:none}
+.kf-menu svg{width:25px;height:25px}
+.kf-menu button.current,.kf-menu button:hover{color:#ffd47d;background:#291c10;border-color:#ffc251;box-shadow:inset 0 0 13px #ff960757,0 0 10px #fda52147}
+.kf-menu button.current{flex-direction:row;gap:10px;padding:10px 24px}
+html[data-royal] button:focus-visible{outline:3px solid #a1e6ff;outline-offset:3px}
+html[data-royal=home] #royalHome{
+  display:block;position:relative;overflow:hidden;isolation:isolate;
+  height:max(570px,calc(100svh - var(--bar)));background:url(royal-sky.webp) center/100% 100% no-repeat;
+  --w:min(16vw,26svh);--h:min(21%,14vw)
+}
+#royalStage{position:absolute;inset:0 21% 9%;background:url(royal-still.webp) center/contain no-repeat}
+.interactive #royalStage{background:none}
+#royalStage>div{width:100%;height:100%}
+#royalHome .kf-tile{
+  position:absolute;width:var(--w);height:var(--h);left:calc(50% - min(33vw,55svh) - var(--w)/2);top:17%;
+  padding:4px;gap:1%;border-radius:clamp(14px,1.65vw,34px);border:1.6px solid transparent;
+  background:linear-gradient(147deg,#334363ea,#070e1eee 30%,#060b17fa 69%,#302419f7) padding-box,
+    linear-gradient(140deg,#ffe9b7,#8196bf 25%,#384461 53%,#ffd986 85%,#ffb93d) border-box;
+  box-shadow:inset 3px 2px 8px #fff3d124,inset 0 -3px 8px #ff9a1470,0 3px 6px #ff9d20b0,0 10px 25px #000c;
+  transform:translateY(-50%) rotate(var(--angle,15deg));transition:transform .23s ease-out,filter .23s ease-out;
+}
+#royalHome .kf-tile::after{content:'';position:absolute;bottom:-2px;left:8%;width:48%;height:3px;background:linear-gradient(90deg,transparent,#ffffe5,transparent);filter:drop-shadow(0 0 5px #ff8c09)}
+#royalHome .kf-tile:nth-of-type(n+4){left:auto;right:calc(50% - min(33vw,55svh) - var(--w)/2);--angle:-15deg}
+#royalHome .kf-tile:nth-of-type(2){left:calc(50% - min(36vw,60svh) - var(--w)/2);top:45%;--angle:5deg}
+#royalHome .kf-tile:nth-of-type(5){right:calc(50% - min(36vw,60svh) - var(--w)/2);top:45%;--angle:-5deg}
+#royalHome .kf-tile:nth-of-type(3){top:73%;--angle:-12deg}
+#royalHome .kf-tile:nth-of-type(6){top:73%;--angle:12deg}
+.kf-tile i{width:auto;height:48%;aspect-ratio:1;background:url(royal-icons.webp) 0 0/300% 200%;filter:drop-shadow(0 4px 4px #000)}
+.kf-tile b{font-size:clamp(16px,min(1.7vw,3vh),32px);line-height:1.55}
+.kf-tile small,.kf-hint{font:400 clamp(12px,1.1vw,20px)/1.7 Vazirmatn,sans-serif;color:#e3eaf6}
+.kf-hint{display:none;position:absolute;bottom:4%;left:50%;transform:translateX(-50%);align-items:center;flex-direction:column;text-shadow:0 2px 5px #000;background:radial-gradient(ellipse,#020818c9,transparent 71%);padding:0 32px;white-space:nowrap;pointer-events:none}
+.interactive .kf-hint{display:flex}
+.kf-hint svg{height:32px;width:32px}
+.kf-hint::before,.kf-hint::after{content:"⟶";position:absolute;top:-8px;left:16%;font:36px Georgia;transform:scaleX(1.6)}
+.kf-hint::after{left:auto;right:16%;transform:scaleX(-1.6)}
+@media(hover:hover){
+ #royalHome .kf-tile:hover{transform:translateY(-52%) rotate(0) scale(1.06);filter:brightness(1.2)}
+}
+@media(max-width:980px),(max-aspect-ratio:6/5){
+ html[data-royal]{--bar:119px}
+ html[data-royal] body:not(.game-focus) header.topnav{flex-wrap:wrap;gap:5px;padding:6px 3vw!important}
+ html[data-royal] .kf-menu{order:4;justify-content:space-evenly;width:100%;gap:0}
+ .kf-menu button:not([hidden]),.kf-menu button.current{flex-direction:column;padding:4px 8px;font-size:12px;gap:0;min-width:48px;border-radius:15px}
+ .kf-menu svg{width:21px;height:21px}
+ .kf-brand span{font-size:31px}.kf-brand svg{width:28px;height:16px}
+ html[data-royal] .kf-brand{gap:6px}
+ html[data-royal] body header.topnav :is(#signIn,#signUp){padding:3px 10px;font-size:13px}
+ html[data-royal=home] #royalHome{display:grid;height:auto;min-height:calc(100svh - var(--bar));grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:min(86vw,56svh) repeat(3,minmax(92px,1fr));gap:12px;padding:0 5vw 74px;background:#050d1c}
+ #royalHome:before{content:'';position:absolute;inset:0 0 auto;height:min(88vw,58svh);background:linear-gradient(transparent 84%,#050d1c),url(royal-sky.webp) center/cover;z-index:-1}
+ #royalStage{position:relative;inset:auto;grid-column:1/-1;margin:0 -4vw 28px}
+ #royalHome .kf-tile:nth-of-type(n){position:relative;inset:auto;transform:none;width:100%;height:100%;gap:0;box-shadow:inset 0 -2px 6px #ffad392b,0 2px 5px #0008}
+ #royalHome .kf-tile:nth-of-type(4){grid-area:2/2}
+ #royalHome .kf-tile:nth-of-type(5){grid-area:3/2}
+ #royalHome .kf-tile:nth-of-type(6){grid-area:4/2}
+ .kf-tile i{height:42px}
+ .kf-tile small{font-size:11px}
+ .kf-hint{top:calc(min(86vw,56svh) - 46px);bottom:auto}
+ .kf-hint svg{width:21px;height:21px}
+ .kf-hint::after,.kf-hint::before{font-size:24px;top:-7px}
+}
+@media(prefers-reduced-motion:reduce){#royalHome .kf-tile{transition:none}}
+html[data-royal] .kf-brand,html[data-royal] .kf-menu{direction:ltr}
+html[data-royal] .kf-brand{cursor:pointer}
+html[data-royal] .kf-menu button{cursor:pointer}
+#royalStage canvas{direction:ltr}
+@media(min-width:981px) and (min-aspect-ratio:6/5){
+ #royalHome .kf-tile{height:min(23%,15vw);width:min(16vw,28svh)}
+ .kf-hint{bottom:5%;font-size:clamp(14px,1.22vw,21px)}
+}
+@media(max-width:440px){
+ html[data-royal] header.topnav .topnav-right{gap:4px}
+ html[data-royal] body header.topnav :is(#signIn,#signUp,#buyTokensBtn){font-size:12px;padding:3px 8px;min-width:0}
+ html[data-royal] .kf-brand strong{font-size:15px}
+}

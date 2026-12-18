@@ -2631,6 +2631,10 @@ body:not(.theme-ocean):not([class*="vip-board-"]):not(.kf-wc-title) #board .squa
 </style>
 <link rel="preload" as="image" href="assets/crown-royal-hd.webp">
 <link rel="preload" as="image" href="assets/crown-royal-white-rim.webp">
+<link rel="stylesheet" href="assets/royal.css">
+<link rel="stylesheet" href="assets/royal-interiors.css">
+<script defer src="assets/royal.js"></script>
+<script defer src="assets/royal-interiors.js"></script>
 </head>
 <body class="kf-home-active">
 <div id="kfTabGate"><p id="kfTabMessage" role="status"></p><button type="button" id="kfTabRetry" class="btn" hidden></button></div>
@@ -3594,7 +3598,7 @@ async function startKingsfall(){
     const retry=document.getElementById("kfTrainingRetry");
     if(status)status.textContent="Loading training… / در حال بارگیری آموزش…";
     if(retry)retry.hidden=true;
-    trainingLoad=loadScript("assets/training-1400.js?v=20261215-attacks-10").then(()=>window.kfTrainingReady===true).catch(error=>{console.warn(error);return false;}).then(ready=>{
+    trainingLoad=loadScript("assets/training-1400.js?v=royal-1").then(()=>window.kfTrainingReady===true).catch(error=>{console.warn(error);return false;}).then(ready=>{
       if(!ready){if(status)status.textContent="Training could not load. / بارگیری آموزش ناموفق بود.";if(retry)retry.hidden=false;}
       return ready;
     }).finally(()=>{trainingLoad=null;});

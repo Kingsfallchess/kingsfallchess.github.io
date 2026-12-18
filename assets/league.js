@@ -249,7 +249,7 @@
   panel.replaceChildren(population, message, button);
   const availability = document.createElement('div');
   panel.append(availability);
-  const leagueHourLocale = () => window.kfGetLanguage?.() === 'fa' ? 'fa-IR' : 'en-GB';
+  const leagueHourLocale = () => persianLeague() ? 'fa-IR' : 'en-GB';
   function leagueWindowsOverlap(a,b) {
     const aStart=Date.parse(a?.start),aEnd=Date.parse(a?.end);
     const bStart=Date.parse(b?.start),bEnd=Date.parse(b?.end);
@@ -416,7 +416,7 @@
     const secs=total%60;
     const num=n=>String(n).padStart(2,'0');
     const result=(days>0?days+' '+label('d','روز')+'  ':'')+num(hours)+':'+num(mins)+':'+num(secs);
-    return window.kfGetLanguage?.()==='fa' ? result.replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[Number(d)]) : result;
+    return persianLeague() ? result.replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[Number(d)]) : result;
   }
   function updateLeagueCountdowns() {
     if (panel.hidden || document.hidden || !availability.isConnected) {
@@ -526,7 +526,7 @@
         cancelled:label('Cancelled','لغوشده'),
         won:label('Finished','تمام‌شده')
       };
-      const matchDateFmt=new Intl.DateTimeFormat(window.kfGetLanguage?.()==='fa'?'fa-IR':'en-GB',{
+      const matchDateFmt=new Intl.DateTimeFormat(persianLeague()?'fa-IR':'en-GB',{
         day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'
       });
       for (let day=1;day<=group.round;day++) {
@@ -535,7 +535,7 @@
         section.className='kf-schedule-day';
         section.open=day===group.round;
         const summary=document.createElement('summary');
-        summary.textContent=label('Day ','روز ')+day.toLocaleString(window.kfGetLanguage?.()==='fa'?'fa-IR':'en-US');
+        summary.textContent=label('Day ','روز ')+day.toLocaleString(persianLeague()?'fa-IR':'en-US');
         const chevron=document.createElement('span');
         chevron.className='kf-schedule-chevron';
         chevron.textContent='▾';
@@ -917,7 +917,7 @@
     if (!group.can_edit) return;
     const studio = document.createElement('div');
     studio.className = 'kf-league-studio';
-    studio.dir = window.kfGetLanguage?.() === 'fa' ? 'rtl' : 'ltr';
+    studio.dir = persianLeague() ? 'rtl' : 'ltr';
     table.after(studio);
 
     function makeCard(number, en, fa, hintEn, hintFa) {
@@ -1117,8 +1117,12 @@
 
   }
   let sequence = 0;
+  function persianLeague() {
+    return window.kfGetLanguage?.() === 'fa' ||
+      (document.documentElement.hasAttribute('data-royal') && panel.closest('#leagueDialog')?.lang === 'fa');
+  }
   function label(en, fa) {
-    return window.kfGetLanguage?.() === 'fa' ? fa : en;
+    return persianLeague() ? fa : en;
   }
 
   function setLeagueAction(caption, level) {
@@ -1127,7 +1131,7 @@
     if (!Number.isSafeInteger(numericLevel) || numericLevel < 1) return;
     const badge = document.createElement('span');
     badge.className = 'kf-league-level';
-    const formatted = numericLevel.toLocaleString(window.kfGetLanguage?.() === 'fa' ? 'fa-IR' : 'en-US', { useGrouping: false });
+    const formatted = numericLevel.toLocaleString(persianLeague() ? 'fa-IR' : 'en-US', { useGrouping: false });
     badge.textContent = label('Level ' + formatted, 'سطح ' + formatted);
     button.appendChild(badge);
   }
@@ -1144,7 +1148,7 @@
       caption = label('Player count unavailable.', 'تعداد بازیکنان فعلاً در دسترس نیست.');
     }
     if (request !== sequence || panel.hidden) return;
-    population.dir = window.kfGetLanguage?.() === 'fa' ? 'rtl' : 'ltr';
+    population.dir = persianLeague() ? 'rtl' : 'ltr';
     population.textContent = caption;
     population.hidden = false;
   }
@@ -1244,7 +1248,7 @@
           if (Array.isArray(reply.data.roster)) renderWaitingGroup(reply.data.roster);
           monitorLeague();
         }
-        panel.dir = window.kfGetLanguage?.() === 'fa' ? 'rtl' : 'ltr';
+        panel.dir = persianLeague() ? 'rtl' : 'ltr';
         message.textContent = joined
           ? label('Level ' + level + ' · Your place on the waiting list: ' + position + '. The 24-hour clock has not started.', 'سطح ' + level + ' · جایگاهت در صف پیش‌ثبت‌نام: ' + position + '. هنوز مهلت ۲۴ ساعته شروع نشده.')
           : label('Pre-register for an 18-day league with ten players of compatible levels. The highest eligible group has priority. Missing an availability deadline before completing your games results in expulsion, loss of one level (minimum 1), and removal of all your league results.', 'پیش‌ثبت‌نام لیگ ۱۸ روزه با ده بازیکن دارای سطح‌های سازگار. اولویت با بالاترین گروه واجد شرایط است. انتخاب نکردن ساعت تا پایان مهلت، پیش از تکمیل بازی‌ها، باعث اخراج، سقوط یک سطح (حداقل سطح ۱) و حذف تمام نتایج لیگ شما می‌شود.');

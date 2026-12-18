@@ -1,0 +1,272 @@
+/* Only the lobby and non-playing surfaces receive these tokens. */
+html[data-royal] :is(#pageTraining,#pageTable,#pageHonors,#pageVip,#pageVipOffer,#pageAdmin,
+  #authDialog,#profileDialog,#tokenShopDialog,#tournDialog,#leagueDialog,#vipThemeDialog,
+  #kfChatPage,#accountGate,#kfWcDialog,#adminWinsEditor,#analysisDialog) {
+  --panel-bg1:#10223d;
+  --panel-bg2:#070f20;
+  --royal-panel:linear-gradient(145deg,#142c4c,#081327);
+  --line:#9ac8fc30;
+  --line2:#9ac8fc52;
+  --text:#f4f8ff;
+  --muted:#b7c8e1;
+  --gold:#ffce72;
+  --gold2:#ffe1a3;
+  --gold3:#c08837;
+  --royal-gold:var(--gold);
+  --btn-bg:#163052;
+  --btn-hover:#244572;
+  --rim:inset 0 1px #e4f0ff52,0 16px 46px #0007;
+  --glass:radial-gradient(ellipse at 92% -12%,#265080ac,transparent 58%),linear-gradient(155deg,#0d1d35f7,#060d1bf5);
+  color:var(--text);
+  font-family:Vazirmatn,system-ui,sans-serif;
+  color-scheme:dark;
+}
+html[data-royal] :is(.page:not(#pageHome),#authForm,#profileForm,#kfChatPage,#leagueDialog,#tournDialog,#tokenShopDialog,#vipThemeDialog) :is(button,input,textarea,select,h1,h2,h3) {
+  font-family:inherit;
+  letter-spacing:normal;
+}
+html[data-royal] :is(.page:not(#pageHome),#authForm,#profileForm,#kfChatPage,dialog) :focus-visible {
+  outline:3px solid #ffdb86;
+  outline-offset:3px;
+}
+html[data-royal=inner] :is(#pageTable .lb-wrap,#pageHonors .honors-container,#pageTraining,#pageAdmin .admin-wrap,#pageVip .vip-studio,#pageVipOffer .vip-studio) {
+  width:100%;
+  max-width:1100px;
+  margin:clamp(14px,3vw,42px) auto 48px;
+  padding:clamp(14px,3vw,36px);
+  background:var(--glass);
+  border:1px solid #b1ceff55;
+  border-top-color:#f6cb7e;
+  border-radius:20px;
+  box-shadow:var(--rim);
+  box-sizing:border-box;
+}
+html[data-royal=inner] :is(#pageTable .lb-head h2,#pageHonors .honors-head h1,#pageTraining #kfTrainingTitle,#pageAdmin .admin-heading h1) {
+  color:#fff6e6;
+  font:800 clamp(23px,3.2vw,38px)/1.45 Vazirmatn,system-ui,sans-serif;
+  text-wrap:balance;
+}
+html[data-royal=inner] :is(#pageTable .lb-head,#pageHonors .honors-head,#pageAdmin .admin-heading) {
+  border-bottom:1px solid var(--line2);
+  padding-block-end:20px;
+  margin-block-end:20px;
+}
+html[data-royal] :is(#pageHonors,#pageTable,#pageVip,#pageVipOffer,#pageAdmin,#authDialog,#profileDialog,#tokenShopDialog,#vipThemeDialog) :is(.lb-refresh,.btn:not(.gold,.danger),.close) {
+  min-height:40px;
+  background:var(--btn-bg);
+  border:1px solid var(--line2);
+  border-radius:10px;
+  color:var(--text);
+}
+html[data-royal] :is(#pageVip,#pageVipOffer,#authDialog,#profileDialog,#tokenShopDialog,#vipThemeDialog,#leagueDialog,#tournDialog,#kfChatPage)
+  :is(.btn.gold,.kf-league-save,.tourn-actions button.primary,#kfChatSend) {
+  background:linear-gradient(#ffe7b0,#f6ba56);
+  border:1px solid #fff1bc;
+  color:#171624;
+  min-height:44px;
+  text-shadow:none;
+  font-weight:800;
+  box-shadow:0 6px 20px #0004;
+}
+
+/* Rankings keep matching column tracks across the header and scroll area. */
+html[data-royal=inner] #pageTable :is(.lb-head .lb-sub,.lb-loading,.lb-empty) {
+  color:var(--muted);
+  font-size:14px;
+  line-height:1.9;
+}
+html[data-royal=inner] #pageTable .lb-table-head {
+  background:#1b3658;
+  color:#e4eeff;
+  align-items:center;
+  letter-spacing:0;
+}
+html[data-royal=inner] #pageTable .lb-table-head span:nth-child(2),
+html[data-royal=inner] #pageTable .lb-sort-menu button { text-align:start }
+html[data-royal=inner] #pageTable .lb-sort-menu { inset-inline:0 auto }
+html[data-royal=inner] #pageTable .lb-row { background:#0d1c32;border-color:var(--line) }
+html[data-royal=inner] #pageTable .lb-row:nth-child(even) { background:#12253e }
+html[data-royal=inner] #pageTable .lb-row.me { background:#443726 }
+html[data-royal=inner] #pageTable .lb-row:hover { background:#203e61 }
+html[data-royal=inner] #pageTable .lb-user img { border-color:#a1c9ff80 }
+html[data-royal=inner] #pageTable .lb-row:first-child .lb-user img { border-color:var(--gold) }
+html[data-royal=inner] #pageTable .lb-stat.overall { color:#ffe19b }
+html[data-royal=inner] #pageHonors .honors-grid { gap:28px 12px }
+html[data-royal=inner] #pageHonors .honors-sub { color:var(--gold2);font-size:14px }
+html[data-royal=inner] #pageHonors .honors-avatar {
+  border:2px solid #a2c3e6;
+  outline:1px solid #8abeff59;
+  outline-offset:4px;
+  margin:6px;
+}
+html[data-royal=inner] #pageHonors .honors-champion:first-child {
+  grid-column:1/-1;
+  padding:22px;
+  background:radial-gradient(ellipse closest-side,#c283324d,transparent);
+}
+html[data-royal=inner] #pageHonors .honors-champion:first-child .honors-avatar {
+  width:114px;height:114px;
+  border-color:var(--gold);
+  outline-color:#d6a350;
+}
+html[data-royal=inner] #pageHonors .honors-champion:first-child .honors-name { font-size:20px;color:var(--gold2) }
+html[data-royal=inner] #pageHonors .honors-name { font-size:15px }
+
+/* Academy. Leave square dimensions, coordinates and analysis overlays to training. */
+html[data-royal=inner] #pageTraining .kf-tr-head { border-bottom:1px solid var(--line2);padding-bottom:16px }
+html[data-royal=inner] #pageTraining .kf-tr-head .kf-tr-actions { margin:0 }
+html[data-royal=inner] #pageTraining #kfTrainingEyebrow { color:var(--gold);font-size:17px;font-weight:800 }
+html[data-royal=inner] #pageTraining #kfTrainingIntro { margin:0 0 24px;font-size:15px;line-height:1.9 }
+html[data-royal=inner] #pageTraining :is(.kf-tr-panel,.kf-tr-folder,.kf-tr-chapter,.kf-tr-intro-card) {
+  background:linear-gradient(105deg,#132745,#0b192e)!important;
+  border-color:var(--line2)!important;
+  line-height:1.8;
+}
+html[data-royal=inner] #pageTraining .kf-tr-course {
+  background:linear-gradient(100deg,#051126e8,#142d52d4),url(royal-sky.webp) center 65%/cover!important;
+  border-color:#e6bd77!important;
+  min-height:clamp(130px,17vw,195px);
+  padding:clamp(12px,3vw,36px);
+  box-shadow:inset 0 1px #fff3,0 12px 30px #0004;
+}
+html[data-royal=inner] #pageTraining .kf-tr-course-mark {
+  color:var(--gold2);
+  font-size:clamp(45px,7vw,86px);
+  text-shadow:0 3px #935c1b,0 7px 15px #0009;
+}
+html[data-royal=inner] #pageTraining :is(.kf-tr-folder,.kf-tr-chapter,.kf-tr-course) :is(strong,small) { line-height:1.65 }
+html[data-royal=inner] #pageTraining .kf-tr-folder-icon { color:var(--gold2) }
+html[data-royal=inner] #pageTraining .kf-tr-course-progress { padding-block-start:12px }
+html[data-royal=inner] #pageTraining progress { accent-color:var(--gold);height:12px }
+html[data-royal=inner] #pageTraining :is(.kf-tr-action,.kf-tr-choice)[aria-pressed=true] {
+  background:#473b2c;
+  border-color:var(--gold);
+}
+
+/* Appearance studio. Keep live sample visible alongside controls on wider screens. */
+html[data-royal=inner] #pageVip .vip-studio h3 { font-size:18px;margin:12px 0;color:#ffdea2 }
+html[data-royal=inner] #pageVip .vip-choice:not(.selected) { background:#091729;border-color:var(--line2) }
+html[data-royal=inner] #pageVip .vip-choice.selected {
+  background:linear-gradient(150deg,#57442e,#2b2420);
+  border-color:var(--gold);
+}
+html[data-royal=inner] #pageVip .vip-preview-board { box-shadow:0 14px 36px #0008,0 0 0 1px #ecc07d }
+html[data-royal=inner] #pageVip .vip-studio-note { text-align:center;line-height:1.8 }
+html[data-royal=inner] #pageVipOffer .vip-studio { text-align:center }
+html[data-royal=inner] #pageVipOffer #vipActivate { width:100% }
+@media(min-width:950px) {
+  html[data-royal=inner] #vipPanelThemes:not([hidden]) {
+    display:grid;
+    grid-template-columns:minmax(0,1.8fr) minmax(290px,1fr);
+    gap:10px 36px;
+    align-items:start;
+  }
+  html[data-royal=inner] #vipPanelThemes>* { grid-column:1 }
+  html[data-royal=inner] #vipPanelThemes h3:nth-of-type(4) { grid-area:1/2;text-align:center }
+  html[data-royal=inner] #vipPanelThemes #vipPreviewBoard { grid-area:2/2/6;align-self:start }
+  html[data-royal=inner] #vipPanelThemes :is(#vipSubscriptionStatus,.vip-studio-actions,.vip-studio-note) { grid-column:1/-1 }
+}
+html[data-royal=inner] #pageAdmin .admin-stats>.admin-stat {
+  background:#0b1b31;
+  border-color:var(--line);
+  border-inline-start:3px solid var(--card-accent,var(--gold));
+}
+html[data-royal=inner] #pageAdmin :is(.admin-heading,.admin-section-head) { flex-wrap:wrap }
+html[data-royal=inner] #pageAdmin :is(.admin-stat strong,.admin-chip) { font-variant-numeric:tabular-nums }
+html[data-royal=inner] #pageAdmin .admin-stat span { color:var(--muted);font-size:13px }
+html[data-royal=inner] #pageAdmin .admin-section { background:#0b1629 }
+
+/* Forms, public lobby and competitions share the material, not the game HUD. */
+html[data-royal] body:not(.game-focus) :is(#authDialog .modal,#profileDialog,#tokenShopDialog,#tournDialog,#leagueDialog,#vipThemeDialog,#kfChatPage .kf-chat-shell,#accountGate .account-gate-card,#kfWcDialog,#adminWinsEditor .admin-wins-dialog,#analysisDialog) {
+  background:var(--glass);
+  color:var(--text);
+  border-color:#efc57b9e;
+  box-shadow:var(--rim);
+}
+html[data-royal] body:not(.game-focus) :is(#authDialog,#profileDialog,#tournDialog,#leagueDialog,#kfChatPage,#analysisDialog)
+  :is(.modal-head,.tourn-head,.kf-chat-head,.an-head) {
+  background:linear-gradient(110deg,#142c4c,#1b3c63);
+  border-color:var(--line2);
+  color:var(--gold2);
+}
+html[data-royal] #authDialog .modal-head { padding:16px;border-radius:12px }
+html[data-royal] :is(#profileDialog,#authDialog) :is(input:not([type=checkbox],[type=file]),select),
+html[data-royal] #kfChatPage #kfChatInput {
+  background:#050f20;
+  color:#fff;
+  border:1px solid #557394;
+  border-radius:10px;
+  min-height:44px;
+  font-size:16px;
+}
+html[data-royal] :is(#profileDialog,#authDialog) :is(input[type=email],input[type=password]) { direction:ltr }
+html[data-royal] :is(#profileDialog,#authDialog,#kfChatPage) ::placeholder { color:#a0b6d2 }
+html[data-royal] #kfChatPage { background:#020914bd;backdrop-filter:blur(8px) }
+html[data-royal] #kfChatPage .kf-chat-message { background:#183557;border-color:var(--line2) }
+html[data-royal] #kfChatPage .kf-chat-message.mine { background:#4a3926;border-color:#ffc35b80 }
+html[data-royal] #kfChatPage .kf-chat-compose { border-color:var(--line2) }
+html[data-royal] #kfChatPage :is(.kf-chat-bottom,.kf-chat-title small,.kf-chat-meta time) { color:var(--muted) }
+html[data-royal] #kfChatPage .kf-chat-head button { min-width:40px;min-height:40px;border-color:var(--line2) }
+html[data-royal] #tournDialog .tourn-countdown-big {
+  background:radial-gradient(ellipse at bottom,#275487,#0a1934);
+  border-color:#749dd78c;
+}
+html[data-royal] #tournDialog .tourn-countdown-big .big { direction:ltr;color:var(--gold2);font-variant-numeric:tabular-nums }
+html[data-royal] #tournDialog :is(.tourn-players,.bracket-wrap,.tourn-side),
+html[data-royal] #leagueDialog #vipPanelLeague { background:#071427;border-color:var(--line) }
+html[data-royal] #leagueDialog #vipPanelLeague :is(.kf-league-card,.kf-schedule-day,.kf-league-population) { border-color:var(--line2) }
+html[data-royal] #leagueDialog #vipPanelLeague .kf-schedule-day>summary { background:#1b3658 }
+html[data-royal] #leagueDialog #vipPanelLeague .kf-schedule-match.is-mine { background:#3d3224 }
+html[data-royal] :is(#pageVip,#pageTraining,#pageTable,#pageHonors,#authForm,#profileForm)
+  :is(.btn,.vip-choice,.kf-tr-course,.kf-tr-folder,.kf-tr-chapter,.kf-tr-action,.lb-refresh):enabled {
+  transition:border-color 150ms,filter 150ms,transform 150ms ease-out;
+}
+@media(hover:hover) {
+  html[data-royal] :is(#pageVip,#pageTraining,#pageTable,#pageHonors,#authForm,#profileForm)
+    :is(.btn,.vip-choice,.kf-tr-course,.kf-tr-folder,.kf-tr-chapter,.kf-tr-action,.lb-refresh):enabled:hover {
+    border-color:var(--gold)!important;
+    filter:brightness(1.16);
+  }
+}
+@media(prefers-reduced-motion:no-preference) {
+  html[data-royal] :is(#pageVip,#pageTraining,#pageTable,#pageHonors,#authForm,#profileForm)
+    :is(.btn,.vip-choice,.kf-tr-course,.kf-tr-folder,.kf-tr-chapter,.kf-tr-action,.lb-refresh):enabled:active { transform:scale(.986) }
+}
+@media(prefers-reduced-motion:reduce) {
+  html[data-royal] :is(#pageVip,#pageTraining,#pageTable,#pageHonors,#authForm,#profileForm,#pageAdmin,#kfChatPage) button { transition:none!important }
+}
+@media(max-width:680px) {
+  html[data-royal=inner] #pageTable .lb-wrap { padding:14px 6px }
+  html[data-royal=inner] #pageTable .lb-head { padding-inline:6px }
+  html[data-royal=inner] #pageTable :is(.lb-row,.lb-table-head) {
+    grid-template-columns:20px minmax(0,1fr) 28px 26px 30px 32px 38px;
+    gap:2px;
+    padding:9px 3px;
+    font-size:10px;
+  }
+  html[data-royal=inner] #pageTable .lb-table-head span { letter-spacing:0 }
+  html[data-royal=inner] #pageTable .lb-row .lb-user { gap:4px }
+  html[data-royal=inner] #pageTable .lb-user img { width:24px;height:24px }
+  html[data-royal=inner] #pageTable .lb-sort-menu { inset-inline:0 auto }
+  html[data-royal=inner] #pageTraining .kf-tr-head .kf-tr-actions { flex:auto }
+  html[data-royal=inner] #pageTraining .kf-tr-head .kf-tr-actions button { padding:8px;font-size:14px }
+  html[data-royal=inner] #pageTraining .kf-tr-course { gap:8px }
+  html[data-royal=inner] #pageAdmin .admin-stats { grid-template-columns:repeat(2,minmax(0,1fr)) }
+}
+html[data-royal] body:not(.game-focus) #kfChatLauncher {
+  background:#091a31;
+  border-color:#efc57b;
+  color:#ffe4a8;
+  font-size:0;
+  bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;
+}
+html[data-royal] body:not(.game-focus,.kf-chat-open) #kfChatLauncher { opacity:.9 }
+html[data-royal] #kfChatLauncher::before {
+  content:"";
+  width:24px;
+  height:24px;
+  background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffe4a8' stroke-width='1.7' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M6 3h12a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3h-8l-6 4v-5q-1-1-1-3V6a3 3 0 0 1 3-3ZM8 9h8m-8 4h5'/%3E%3C/svg%3E");
+}
+html[data-royal=inner] #pageTraining { width:calc(100% - 24px) }
+html[data-royal=inner] #pageTable .lb-list { background:#09172b }
+html[data-royal] #authDialog :is(label,.switch,.switch button) { font-size:14px }

@@ -3,7 +3,7 @@
 "use strict";
 const home=document.getElementById("pageHome"), nav=document.querySelector(".nav-tabs"), themes=document.getElementById("navVip");
 if(!home||!nav||!themes||window.kfTrainingReady||typeof window.Chess!=="function")return;
-const lang=()=>{try{const p=localStorage.getItem("kf_android_ui_language_v1");if(p)return p==="fa";}catch(e){}return /^fa/i.test(navigator.language||"");};
+const lang=()=>{try{const p=localStorage.getItem("kf_android_ui_language_v1");if(p)return p==="fa";}catch(e){}return true;};
 let fa=lang();const tr=(en,ir)=>fa?ir:en;
 const lessons=[
  {
