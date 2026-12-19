@@ -72,26 +72,33 @@ html[data-royal=home] #royalHome{
  /* Opposing arcs leave the entire centre available for touch rotation. */
  html[data-royal=home] #royalHome{
    height:max(510px,calc(100svh - var(--bar)));
-   --w:clamp(112px,28vw,190px);
-   --h:clamp(84px,17%,160px);
-   --edge:clamp(60px,19vw,154px);
-   --inset:calc(24% - var(--w)/2);
+   --w:min(22vw,174px);
+   --h:min(20vw,14svh,148px);
+   --row-gap:min(25vw,18svh,188px);
+   --edge:min(19.5vw,154px);
+   --inset:4vw;
    background-size:max(100%,115svh) 100%;
  }
- #royalStage{inset:23% calc(var(--edge) + 1vw) 31%}
- #royalHome .kf-tile{left:var(--inset);top:18%;gap:3px;padding:3px}
- #royalHome .kf-tile:nth-of-type(n+4){left:auto;right:var(--inset)}
- #royalHome .kf-tile:nth-of-type(3),#royalHome .kf-tile:nth-of-type(6){top:74%}
+ #royalStage{inset:19% calc(var(--edge) + 1vw) 25%}
+ #royalHome .kf-tile{
+   left:var(--inset);top:calc(47% - var(--row-gap));--angle:10deg;
+   gap:1px;padding:2px;border-radius:clamp(10px,3vw,20px)
+ }
+ #royalHome .kf-tile:nth-of-type(n+4){left:auto;right:var(--inset);--angle:-10deg}
+ #royalHome .kf-tile:is(:nth-of-type(3),:nth-of-type(6)){top:calc(47% + var(--row-gap))}
+ #royalHome .kf-tile:nth-of-type(3){--angle:-10deg}
+ #royalHome .kf-tile:nth-of-type(6){--angle:10deg}
  #royalHome .kf-tile:is(:nth-of-type(2),:nth-of-type(5)){
-   top:46%;width:var(--edge);--angle:0deg
+   top:47%;width:var(--edge);height:calc(var(--h) * 1.08);--angle:0deg
  }
  #royalHome .kf-tile:nth-of-type(2){left:1.5%}
  #royalHome .kf-tile:nth-of-type(5){right:1.5%}
- .kf-tile i{height:min(47%,12vw)}
- .kf-tile small{font-size:clamp(11px,1.8vw,14px)}
- .kf-tile:is(:nth-of-type(2),:nth-of-type(5)) small{display:none}
- .kf-tile:is(:nth-of-type(2),:nth-of-type(5)) b{font-size:clamp(11px,3vw,17px);line-height:1.55;white-space:normal}
- .kf-hint{bottom:5%;font-size:clamp(13px,2vw,17px)}
+ .kf-tile i{height:55%}
+ .kf-tile small{display:none}
+ .kf-tile:is(:nth-of-type(2),:nth-of-type(5)) i{height:44%}
+ #royalHome .kf-tile b{font-size:clamp(11px,3vw,18px);line-height:1.5;white-space:normal}
+ .kf-hint{bottom:6%;font-size:clamp(13px,2vw,17px)}
+ .kf-hint span{background:#040b19eb;box-shadow:0 0 8px 4px #040b19;border-radius:8px}
  .kf-hint svg{width:21px;height:21px}
  .kf-hint::after,.kf-hint::before{font-size:24px;top:-7px}
 }
@@ -117,7 +124,6 @@ html[data-royal] body header.topnav #buyTokensBtn{font-family:Vazirmatn,sans-ser
 .kf-hint::after{transform:scaleX(-1)}
 @media(max-width:980px),(max-aspect-ratio:6/5){
  .kf-menu button:not([hidden]){line-height:20px}
- .kf-tile b{font-size:clamp(14px,3.8vw,20px);line-height:1.55}
  .kf-tile small,.kf-hint{line-height:18px}
  .kf-hint::before,.kf-hint::after{top:5px;width:38px;height:12px}
  html[data-royal=home] body:not(.game-focus) #kfChatLauncher{position:absolute!important;bottom:10px!important}
@@ -129,15 +135,9 @@ html[data-royal] body header.topnav #buyTokensBtn{font-family:Vazirmatn,sans-ser
 }
 
 @media(max-width:600px){
- html[data-royal=home] #royalHome{--w:33vw;--inset:10%;background-size:155% 100%}
- .kf-tile small{display:none}
- #royalHome .kf-tile{border-radius:16px}
- #royalHome .kf-tile:is(:nth-of-type(2),:nth-of-type(5)){height:clamp(86px,15%,124px)}
- .kf-tile i{height:min(54%,15vw)}
- .kf-tile:is(:nth-of-type(2),:nth-of-type(5)) i{height:min(46%,12vw)}
+ html[data-royal=home] #royalHome{background-size:155% 100%}
 }
 @media(max-width:980px) and (orientation:landscape){
- html[data-royal=home] #royalHome{--w:21vw;--inset:6%;--h:20%;background-size:100% 100%}
- #royalStage{inset:2% 21% 10%}
- .kf-tile small{display:none}
+ html[data-royal=home] #royalHome{--w:20vw;--inset:5%;--h:18%;--row-gap:23%;background-size:100% 100%}
+ #royalStage{inset:4% 21% 10%}
 }
