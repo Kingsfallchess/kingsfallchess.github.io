@@ -50,7 +50,7 @@ html[data-royal=home] #royalHome{
  transition:background-color .2s ease-out;--angle:16deg
 }
 #royalHome .kf-tile:nth-child(2){
- top:31.6%;height:36.8%;width:77%;left:0;--angle:0deg;
+ top:30.5%;height:39%;width:80%;left:0;--angle:0deg;
  clip-path:polygon(6% 0,100% 12%,100% 88%,6% 100%,0 50%)
 }
 #royalHome .kf-tile:nth-child(3){
