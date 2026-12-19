@@ -137,3 +137,20 @@ html[data-royal] body header.topnav #buyTokensBtn{font-family:Vazirmatn,sans-ser
  #royalStage{inset:4% 21% 10%}
 }
 .kf-tile[data-go="rouletteBtn"] i{background-image:url(royal-roulette.svg);background-size:contain;background-repeat:no-repeat}
+
+/* Align the reflected SVG shells and icon sprites to the same pixel grid.
+   An even height keeps the translated centre on a whole pixel. */
+@supports (width:round(nearest,10vw,1px)){
+ .kf-arc{
+   top:round(nearest,46%,1px);
+   width:round(nearest,var(--arc-width),1px);
+   height:round(nearest,var(--arc-height),2px);
+   left:round(nearest,var(--arc-edge),1px);
+ }
+ .kf-arc+.kf-arc{right:round(nearest,var(--arc-edge),1px)}
+ @media(max-width:980px),(max-aspect-ratio:6/5){
+   .kf-arc{top:round(nearest,47%,1px)}
+   .kf-tile i{height:round(nearest,44%,2px)}
+   #royalHome .kf-tile b{line-height:round(nearest,1.4em,1px)}
+ }
+}
