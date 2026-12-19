@@ -30,26 +30,38 @@ html[data-royal] button:focus-visible{outline:3px solid #a1e6ff;outline-offset:3
 html[data-royal=home] #royalHome{
   display:block;position:relative;overflow:hidden;isolation:isolate;
   height:max(570px,calc(100svh - var(--bar)));background:url(royal-sky.webp) center/100% 100% no-repeat;
-  --w:min(16vw,26svh);--h:min(21%,14vw)
+  --arc-width:min(23vw,37svh);--arc-height:85%;--arc-edge:max(3vw,calc(50% - 77svh))
 }
 #royalStage{position:absolute;inset:0 21% 9%;background:url(royal-still.webp) center/contain no-repeat}
 .interactive #royalStage{background:none}
 #royalStage>div{width:100%;height:100%}
-#royalHome .kf-tile{
-  position:absolute;width:var(--w);height:var(--h);left:calc(50% - min(33vw,55svh) - var(--w)/2);top:17%;
-  padding:4px;gap:1%;border-radius:clamp(14px,1.65vw,34px);border:1.6px solid transparent;
-  background:linear-gradient(147deg,#334363ea,#070e1eee 30%,#060b17fa 69%,#302419f7) padding-box,
-    linear-gradient(140deg,#ffe9b7,#8196bf 25%,#384461 53%,#ffd986 85%,#ffb93d) border-box;
-  box-shadow:inset 3px 2px 8px #fff3d124,inset 0 -3px 8px #ff9a1470,0 3px 6px #ff9d20b0,0 10px 25px #000c;
-  transform:translateY(-50%) rotate(var(--angle,15deg));transition:transform .23s ease-out,filter .23s ease-out;
+/* A single continuous glass shell per side. The three hit areas follow its gold seams. */
+.kf-arc{
+ position:absolute;top:46%;transform:translateY(-50%);left:var(--arc-edge);
+ width:var(--arc-width);height:var(--arc-height);pointer-events:none
 }
-#royalHome .kf-tile::after{content:'';position:absolute;bottom:-2px;left:8%;width:48%;height:3px;background:linear-gradient(90deg,transparent,#ffffe5,transparent);filter:drop-shadow(0 0 5px #ff8c09)}
-#royalHome .kf-tile:nth-of-type(n+4){left:auto;right:calc(50% - min(33vw,55svh) - var(--w)/2);--angle:-15deg}
-#royalHome .kf-tile:nth-of-type(2){left:calc(50% - min(36vw,60svh) - var(--w)/2);top:45%;--angle:5deg}
-#royalHome .kf-tile:nth-of-type(5){right:calc(50% - min(36vw,60svh) - var(--w)/2);top:45%;--angle:-5deg}
-#royalHome .kf-tile:nth-of-type(3){top:73%;--angle:-12deg}
-#royalHome .kf-tile:nth-of-type(6){top:73%;--angle:12deg}
-.kf-tile i{width:auto;height:48%;aspect-ratio:1;background:url(royal-icons.webp) 0 0/300% 200%;filter:drop-shadow(0 4px 4px #000)}
+.kf-arc::before{content:'';position:absolute;inset:0;background:url(royal-arc.svg) center/100% 100% no-repeat;
+ filter:drop-shadow(0 0 4px #ffae46aa) drop-shadow(0 7px 10px #000b)}
+.kf-arc+.kf-arc{left:auto;right:var(--arc-edge);transform:translateY(-50%) scaleX(-1)}
+#royalHome .kf-tile{
+ position:absolute;left:8%;top:1%;width:90%;height:35%;padding:0 6%;gap:1%;
+ pointer-events:auto;border:0;border-radius:0;background:none;box-shadow:none;
+ clip-path:polygon(30% 0,100% 24%,78% 100%,0 88%);
+ transition:background-color .2s ease-out;--angle:16deg
+}
+#royalHome .kf-tile:nth-child(2){
+ top:31.6%;height:36.8%;width:77%;left:0;--angle:0deg;
+ clip-path:polygon(6% 0,100% 12%,100% 88%,6% 100%,0 50%)
+}
+#royalHome .kf-tile:nth-child(3){
+ top:64%;--angle:-16deg;clip-path:polygon(0 12%,78% 0,100% 76%,30% 100%)
+}
+.kf-tile>*{transform:rotate(var(--angle))}
+.kf-arc+.kf-arc .kf-tile>*{transform:rotate(var(--angle)) scaleX(-1)}
+.kf-tile:first-child i,.kf-tile:last-child small{translate:6% 0}
+.kf-tile:first-child b,.kf-tile:first-child small,.kf-tile:last-child i{translate:-6% 0}
+#royalHome .kf-tile:focus-visible{background:#96caff45;outline:0}
+.kf-tile i{width:auto;height:38%;aspect-ratio:1;background:url(royal-icons.webp) 0 0/300% 200%;filter:drop-shadow(0 4px 4px #000)}
 .kf-tile b{font-size:clamp(16px,min(1.7vw,3vh),32px);line-height:1.55}
 .kf-tile small,.kf-hint{font:400 clamp(12px,1.1vw,20px)/1.7 Vazirmatn,sans-serif;color:#e3eaf6}
 .kf-hint{display:none;position:absolute;bottom:4%;left:50%;transform:translateX(-50%);align-items:center;flex-direction:column;text-shadow:0 2px 5px #000;background:radial-gradient(ellipse,#020818c9,transparent 71%);padding:0 32px;white-space:nowrap;pointer-events:none}
@@ -58,7 +70,7 @@ html[data-royal=home] #royalHome{
 .kf-hint::before,.kf-hint::after{content:"⟶";position:absolute;top:-8px;left:16%;font:36px Georgia;transform:scaleX(1.6)}
 .kf-hint::after{left:auto;right:16%;transform:scaleX(-1.6)}
 @media(hover:hover){
- #royalHome .kf-tile:hover{transform:translateY(-52%) rotate(0) scale(1.06);filter:brightness(1.2)}
+ #royalHome .kf-tile:hover{background-color:#ffcc7c22;filter:brightness(1.2)}
 }
 @media(max-width:980px),(max-aspect-ratio:6/5){
  html[data-royal]{--bar:119px}
@@ -72,31 +84,15 @@ html[data-royal=home] #royalHome{
  /* Opposing arcs leave the entire centre available for touch rotation. */
  html[data-royal=home] #royalHome{
    height:max(510px,calc(100svh - var(--bar)));
-   --w:min(22vw,174px);
-   --h:min(20vw,14svh,148px);
-   --row-gap:min(25vw,18svh,188px);
-   --edge:min(19.5vw,154px);
-   --inset:4vw;
+   --arc-width:min(27vw,228px);--arc-height:min(76vw,78%,640px);--arc-edge:1.2%;
    background-size:max(100%,115svh) 100%;
  }
- #royalStage{inset:19% calc(var(--edge) + 1vw) 25%}
- #royalHome .kf-tile{
-   left:var(--inset);top:calc(47% - var(--row-gap));--angle:10deg;
-   gap:1px;padding:2px;border-radius:clamp(10px,3vw,20px)
- }
- #royalHome .kf-tile:nth-of-type(n+4){left:auto;right:var(--inset);--angle:-10deg}
- #royalHome .kf-tile:is(:nth-of-type(3),:nth-of-type(6)){top:calc(47% + var(--row-gap))}
- #royalHome .kf-tile:nth-of-type(3){--angle:-10deg}
- #royalHome .kf-tile:nth-of-type(6){--angle:10deg}
- #royalHome .kf-tile:is(:nth-of-type(2),:nth-of-type(5)){
-   top:47%;width:var(--edge);height:calc(var(--h) * 1.08);--angle:0deg
- }
- #royalHome .kf-tile:nth-of-type(2){left:1.5%}
- #royalHome .kf-tile:nth-of-type(5){right:1.5%}
- .kf-tile i{height:55%}
+ #royalStage{inset:19% 21% 25%}
+ .kf-arc{top:47%}
+ .kf-tile i{height:44%}
  .kf-tile small{display:none}
- .kf-tile:is(:nth-of-type(2),:nth-of-type(5)) i{height:44%}
- #royalHome .kf-tile b{font-size:clamp(11px,3vw,18px);line-height:1.5;white-space:normal}
+ #royalHome .kf-tile b{font-size:clamp(10.5px,2.95vw,18px);line-height:1.4;white-space:normal}
+ .kf-tile:last-child b{translate:6% 0}
  .kf-hint{bottom:6%;font-size:clamp(13px,2vw,17px)}
  .kf-hint span{background:#040b19eb;box-shadow:0 0 8px 4px #040b19;border-radius:8px}
  .kf-hint svg{width:21px;height:21px}
@@ -108,7 +104,6 @@ html[data-royal] .kf-brand{cursor:pointer}
 html[data-royal] .kf-menu button{cursor:pointer}
 #royalStage canvas{direction:ltr}
 @media(min-width:981px) and (min-aspect-ratio:6/5){
- #royalHome .kf-tile{height:min(23%,15vw);width:min(16vw,28svh)}
  .kf-hint{bottom:5%;font-size:clamp(14px,1.22vw,21px)}
 }
 @media(max-width:440px){
@@ -138,6 +133,6 @@ html[data-royal] body header.topnav #buyTokensBtn{font-family:Vazirmatn,sans-ser
  html[data-royal=home] #royalHome{background-size:155% 100%}
 }
 @media(max-width:980px) and (orientation:landscape){
- html[data-royal=home] #royalHome{--w:20vw;--inset:5%;--h:18%;--row-gap:23%;background-size:100% 100%}
+ html[data-royal=home] #royalHome{--arc-width:25vw;--arc-edge:2%;background-size:100% 100%}
  #royalStage{inset:4% 21% 10%}
 }

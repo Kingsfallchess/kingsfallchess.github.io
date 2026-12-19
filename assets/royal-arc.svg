@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 300" preserveAspectRatio="none">
+ <defs>
+  <linearGradient id="glass" x2=".95" y2=".38">
+   <stop stop-color="#476289"/><stop offset=".18" stop-color="#192940"/>
+   <stop offset=".55" stop-color="#070e1b"/><stop offset=".86" stop-color="#0e1624"/>
+   <stop offset="1" stop-color="#412909"/>
+  </linearGradient>
+  <linearGradient id="gold" x2=".27" y2="1">
+   <stop stop-color="#ffe2b3"/><stop offset=".22" stop-color="#8fadd4"/>
+   <stop offset=".34" stop-color="#fff5bb"/><stop offset=".42" stop-color="#e59433"/>
+   <stop offset=".55" stop-color="#ffe7a3"/><stop offset=".7" stop-color="#fff9db"/>
+   <stop offset=".79" stop-color="#a1713b"/><stop offset="1" stop-color="#ffc367"/>
+  </linearGradient>
+  <path id="shell" d="M37 10 Q42 0 53 5 L110 27 Q121 31 116 43 Q56 150 116 257 Q121 269 110 273 L53 295 Q42 300 37 290 Q-34 150 37 10Z"/>
+  <clipPath id="inside"><use href="#shell"/></clipPath>
+  <path id="seam" d="M4 95 L95 109"/>
+  <filter id="blur" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="3"/></filter>
+ </defs>
+ <use href="#shell" fill="url(#glass)"/>
+ <g clip-path="url(#inside)" fill="none" stroke="#ff9e26" filter="url(#blur)" opacity=".8" stroke-width="4">
+  <use href="#shell"/><use href="#seam"/><use href="#seam" transform="translate(0 300) scale(1 -1)"/>
+ </g>
+ <g fill="none" stroke-linecap="round">
+  <use href="#shell" stroke="url(#gold)" stroke-width="1.8"/>
+  <g stroke="#ffda91" stroke-width="1.4">
+   <path d="M7.5 95.5 L91 108.4 M7.5 204.5 L91 191.6"/>
+  </g>
+ </g>
+</svg>

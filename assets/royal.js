@@ -40,7 +40,11 @@
   landing.dir = 'rtl'
   landing.lang = 'fa'
   landing.innerHTML = '<div id="royalStage" aria-label="تخته شطرنج سه‌بعدی"></div>'+
-    cards.map(([action,label,detail],i)=>'<button class="kf-tile" data-go="'+action+'"><i style="background-position:'+i%3*50+'% '+(i<3?0:100)+'%"></i><b>'+label+'</b><small>'+detail+'</small></button>').join('')+
+    [0,3].map(offset=>'<div class="kf-arc">'+
+      cards.slice(offset,offset+3).map(([action,label,detail],index)=>{
+        const i = offset + index
+        return '<button class="kf-tile" data-go="'+action+'"><i style="background-position:'+i%3*50+'% '+(i<3?0:100)+'%"></i><b>'+label+'</b><small>'+detail+'</small></button>'
+      }).join('')+'</div>').join('')+
     '<div class="kf-hint">'+svg('M9 12V4a2 2 0 0 1 4 0v6q1-3 3-1 2-1 3 1 3 0 3 3v3q0 4-4 6H9L3 14q-1-4 3-2l3 3')+'<span>برای چرخاندن تخته، آن را بکشید</span></div>'
   header.after(landing)
   const notice = document.createElement('div')
