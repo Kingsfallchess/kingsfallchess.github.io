@@ -21,7 +21,7 @@
     ['tournamentBtn','تورنمنت‌ها','شرکت در مسابقات آنلاین'],
     ['navTraining','آموزش','تقویت مهارت‌های شطرنج'],
     ['leagueBtn','لیگ رتبه‌بندی','صعود در جدول لیگ'],
-    ['tactics','پازل‌های تاکتیکی','تمرین دفاع در وسط بازی'],
+    ['rouletteBtn','رولت','بازی با گشایش تصادفی'],
     ['navVip','تم‌ها و ظاهر','شخصی‌سازی محیط بازی']
   ]
   const brand = document.createElement('button')
@@ -113,7 +113,7 @@
     window.dispatchEvent(new Event('resize'))
   }
   get('navHome').addEventListener('click',()=>{ playing = false; queueMicrotask(sync) })
-  async function activate(event){
+  function activate(event){
     const action = event.target.closest('[data-go]')?.dataset.go
     if(!action) return
     if(action === 'tournamentBtn'){
@@ -121,19 +121,16 @@
       if(!get('tournDialog').open) notify('اطلاعات تورنمنت فعلاً در دسترس نیست. کمی بعد دوباره تلاش کنید.')
       return
     }
-    if(action === 'play' || action === 'quickPlay'){
-      toGame()
-      if(action === 'quickPlay') get(action).click()
+    if(action === 'rouletteBtn' && (get(action).hidden || get(action).disabled)){
+      notify('رولت در حال حاضر در دسترس نیست.')
       return
     }
-    if(action === 'tactics'){
-      get('navTraining').click()
-      if(await window.kfEnsureTraining?.() && get('pageTraining').classList.contains('active')){
-        window.kfTrainingOpenHub()
-        document.querySelector('#kfTrainingLibrary .kf-tr-course')?.click()
-        document.querySelector('#kfTrainingLibrary .kf-tr-repertoire:nth-child(3)')?.click()
-      }
-    } else get(action).click()
+    if(['play','quickPlay','rouletteBtn'].includes(action)){
+      toGame()
+      if(action !== 'play') get(action).click()
+      return
+    }
+    get(action).click()
     window.scrollTo(0,0)
   }
   nav.onclick = landing.onclick = activate

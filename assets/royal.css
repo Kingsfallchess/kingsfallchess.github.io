@@ -136,3 +136,4 @@ html[data-royal] body header.topnav #buyTokensBtn{font-family:Vazirmatn,sans-ser
  html[data-royal=home] #royalHome{--arc-width:25vw;--arc-edge:2%;background-size:100% 100%}
  #royalStage{inset:4% 21% 10%}
 }
+.kf-tile[data-go="rouletteBtn"] i{background-image:url(royal-roulette.svg);background-size:contain;background-repeat:no-repeat}
